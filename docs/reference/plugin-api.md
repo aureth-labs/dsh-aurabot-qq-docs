@@ -8,13 +8,20 @@
 
 `ctx.updateConfig(patch)` 合并当前实例的配置，按 Schema 校验后保存，也接受一个从当前配置计算补丁的函数。超出范围或类型不符会抛出异常，整次更新都不会落盘。附加实例的配置只保存它覆盖的字段；主实例的密码字段不会继承。面板保存同样会检查当前插件的 Schema。
 
+每次读取 `ctx.root.config` 都会取得当前的全局配置。写全局配置使用 `ctx.updateConfig(patch, 'root')`。实例工作目录为 `ctx.baseDir`，其中的 `data` 子目录与 `ctx.dataDir()` 对应。读取插件随包文件使用 `ctx.pluginDir`。
+
+HTTP 请求插件提供 `ctx.http.fetch/get/post/put/patch/delete/head(url, init?)`，返回 Fetch Response。在 HTTP 请求配置页可以按插件 ID 或实例 ID 指定 HTTP 代理。
+
 ## 在指定会话发送和读取流水
 
-在指令或中间件中，用 `await session.send(content)` 回复当前会话。定时任务可以保存 `session.target`，稍后用 `ctx.sendTo(target, content)` 投递。目标保留平台、机器人实例、会话类型和平台原始 ID，文件、图片和语音都通过元素树发送。
+`session.isDirect` 使用适配器提供的会话类型。`session.send(content)` 返回消息 ID 数组，可传给 `session.bot.deleteMessage(session.channelId, ids)`。同一机器人批量发送使用 `ctx.broadcast(bot, channelIds, content)`。读取会话访问身份可以调用 `ctx.isOwner(session, { detail: true })`，返回 owner、whitelisted、blacklisted 或 ordinary。
+
+在指令或中间件中，用 `await session.send(content)` 回复当前会话。定时任务可以保存 `session.target`，稍后用 `ctx.bots.get(target.botId, target.platform)` 取回对应的机器人并投递。目标保留平台、机器人实例、会话类型和平台原始 ID，文件、图片和语音都通过元素树发送。
 
 ```ts
 const target = { platform: 'telegram', botId: 'office', type: 'private', id: '42' } as const
-await ctx.sendTo(target, h.text('提醒时间到了'), { proactive: true })
+const bot = ctx.bots.get(target.botId, target.platform)
+if (bot) await bot.sendPrivateMessage(target.id, h.text('提醒时间到了'), { proactive: true })
 const entries = ctx.chatLog.read(target, '2026-11-27')
 ```
 
@@ -32,7 +39,7 @@ const entries = ctx.chatLog.read(target, '2026-11-27')
 | `session.execute(text)` | 继承当前身份并再次执行消息管线 |
 | `ctx.isOwner(session)` | 按平台、用户和授权的 Bot 实例判断主人 |
 | `ctx.llm.generate({ text, system? })` | 调用宿主配置的模型 |
-| `ctx.think(prompt, options)` | 发起带人格的后台模型回合 |
+| `ctx.think(bot, session.target, prompt, options)` | 发起带人格的后台模型回合 |
 
 ## 消息和平台
 
