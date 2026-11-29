@@ -52,9 +52,9 @@ export function apply(ctx: Ctx) {
 
 ## 按功能选接口
 
-- 注册用户指令用 ctx.command(...).description(...).action(...)。给当前会话发文字或媒体用 session.send(...)，媒体元素由 SDK 的 h 构造。需要后续输入时可使用 session.prompt 或 session.promptMessage。
+- 注册用户指令用 ctx.command(...).description(...).action(...)。给当前会话发文字或媒体用 session.send(...)，媒体元素由 SDK 的 h 构造。session.prompt(60000) 等待文字；session.prompt(60000, { question: "请发送动图", elements: true }) 登记等待并发送提示，返回的消息元素可用 h.select 选取。插件实例结束时，框架自动取消等待和 ctx.ffmpeg.run 启动的进程。其他异步 API 可接收 ctx.signal。
 - 处理普通消息用 ctx.middleware(async (session, next) => { ... })。无需处理的消息继续执行 next()。按 session.platform、session.bot 和 session.target 区分平台和账号。
-- 给模型增加工具用 ctx.tool({ name, description, parameters, execute })。parameters 写 JSON Schema，execute 返回模型可读的结果。模型选择调用工具，用户输入指令则由 command 处理。
+- 固定 AI 工具从 @aurabot/plugin-api 导入 defineTool、Schema 和类型 Context，导出 inject = ["tools"]，在 apply(ctx) 中调用 ctx.tools.define(defineTool({ name, description, args: Schema.object({ ... }), run }))。由 Schema 校验并填入默认参数。随会话权限改变的工具可用 ctx.tool(where => ...) 动态提供。模型选择调用工具，用户输入指令则由 command 处理。
 - 调用模型使用 ctx.llm 上对应服务。图片、视频分别使用 ctx.llm.generateImage、ctx.llm.generateVideo。读取可选能力前先检查它是否可用。
 - 给自定义面板提供数据用 ctx.server.get 或 ctx.server.post。运行期间取当前配置用 ctx.config。注册定时任务、监听和清理用 ctx.setTimeout、ctx.setInterval、ctx.on、ctx.effect。
 - 仅配置字段通常只需导出 config。Schema.string、number、boolean、union、array 和 object 描述字段类型，default 设默认值，description 写用途。表格可用 Schema.array(Schema.object({...})).role('table')。
