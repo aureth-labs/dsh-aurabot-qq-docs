@@ -19,6 +19,8 @@ https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins
 
 ## 插件目录结构
 
+服务性社区插件默认按服务命名。包名短名用 ffmpeg、puppeteer；文本转语音、数据库和适配器分别用 tts-xxx、database-xxx 和 adapter-xxx，xxx 写具体实现。FFmpeg 的显示名保留原有大小写。
+
 package.json 的 name 使用自己的 @scope/name，main 指向编译入口 lib/index.js，aurabot.api 为数字 2。有自定义面板时，aurabot.panel 指向构建出的 dist/panel.js。保留模板的 type、scripts、devDependencies 与 tsconfig.json。
 
 - src/index.ts 导出插件名、配置及 apply。标准设置由 Schema 自动生成。

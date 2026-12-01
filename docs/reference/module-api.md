@@ -13,4 +13,4 @@
 
 通过 `ctx` 注册的资源随插件停用而回收。自行创建的资源应在 `ctx.effect` 中登记清理；耗时工作可观察 `ctx.signal`。支持多实例的插件应按实例隔离配置、账号和数据。
 
-[SDK 接口参考](./plugin-api) · [模板文件树](../dev/anatomy)
+[社区服务插件命名](../dev/market-publish#社区服务插件命名) · [SDK 接口参考](./plugin-api) · [模板文件树](../dev/anatomy)
