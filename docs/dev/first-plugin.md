@@ -1,26 +1,34 @@
-# 第一个 TypeScript 插件
+# 写第一个插件
 
-在插件模板仓库打开 `modules/hello/src/index.ts`。插件导出名字、配置和启动函数。下面的指令收到 `/hello 小雪` 时，在原会话发送「你好，小雪」。
+从模板仓的 `modules/ping` 开始。它只有一个指令，适合先验证编译、加载与回复，再增加配置和 UI。
 
-```ts
+~~~sh
+git clone https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template.git
+cd dsh-aurabot-qq-plugins-template/modules/ping
+npm install
+npm run check
+npm test
+~~~
+
+下面就是模板使用的注册方式。`apply` 在插件启动时运行，`action` 在收到匹配的指令时运行。`session.send` 自动回复到当前机器人和会话。
+
+~~~ts
 import { Schema, type Ctx } from '@aurabot/plugin-api'
 
-export const name = 'hello'
-export const config = Schema.object({ greeting: Schema.string().default('你好').title('问候语') })
+export const name = 'ping'
+export const config = Schema.object({})
 
-export function apply(ctx: Ctx, config: { greeting: string }) {
-  ctx.command('hello <text:string>').action(async ({ session }, text) => {
-    await session.send(`${config.greeting}，${text}`)
-  })
+export function apply(ctx: Ctx) {
+  ctx.command('ping')
+    .description('检查机器人是否在线')
+    .action(({ session }) => session.send('pong'))
 }
-```
+~~~
 
-在模板根目录运行 `npm --prefix modules/hello install`，再运行 `npm --prefix modules/hello run build`。SDK 随模板提供。复制插件目录至宿主数据目录的 `modules/hello/`，在模块列表查看启动状态，然后从在线适配器的会话发送指令。
+## 在沙盒里调用
 
-保存 greeting 后要让闭包取得新的配置快照，可沿用模板清单中的 `aurabot.reloadOnConfig: true`。需要即时读取当前设置的处理函数也可以访问 `ctx.config`。
+构建后确认 `package.json` 的 `main` 指向 `lib/index.js`。把插件放入本地插件目录，启用后打开管理功能页，在指令列表找到 `ping`。进入聊天沙盒，用实例配置的指令前缀调用它。收到 `pong` 后即可继续增加功能。
 
-[本地开发与打包](./module-quickstart) · [插件接口](../reference/plugin-api)
+复制模板目录创建新插件时，同时更新包名、显示名和版本。保留仓库根目录的 `vendor/`，模板通过相对路径安装项目提供的 SDK 包。
 
-配置字段可用 `title()` 设置表单标签、`description()` 说明用途；多行字符串用 `role('textarea')`。需要管理接口时，可在同一路径分别注册 `ctx.server.get()` 和 `ctx.server.post()`。两个方法默认都受面板鉴权保护，插件实例停止时会一并注销。
-
-插件可用 `ctx.command('moderate').authority(3).action(...)` 限制指令等级，别名和 `session.execute()` 同样受限。`await session.authorize(userId, level)` 会在写入时重新核对操作者权限，仅允许 5 级用户管理同一平台、同一实例的用户。
+[查看本地加载步骤](./module-quickstart) · [给插件加配置面板](./panel)

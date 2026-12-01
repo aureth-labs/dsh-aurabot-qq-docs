@@ -1,23 +1,8 @@
-# 本地开发与打包
+# 在本机加载插件
 
-## 开发目录
+1. 在插件所属的 `modules/<插件>/` 目录运行 `npm install`、`npm run check` 和 `npm run build`。确认清单中的后端和面板产物均存在。
+2. 在 AuraBot 的「插件 → 已安装」查看本地插件目录。把这个插件的清单、后端产物、面板产物及运行依赖放在一起。源码模板仓的 `modules/` 是开发目录，运行实例的插件安装位置由该实例决定。
+3. 让控制台重新扫描插件，进入它的设置页，保存配置并启用。在日志中查看启动结果。
+4. 在沙盒验证正常输入、无效输入和停用后的行为。有自定义面板时，再验证配置重开后仍保留、恢复默认后草稿正确。
 
-AuraBot 从数据目录的 `modules/` 加载插件。面板新建的插件直接生成 TypeScript 入口。已有项目可以把插件放入 `modules/<name>/`，在 package.json 的 main 指定 `src/index.ts`。未生成编译产物时，加载器也会查找 `index.ts` 和 `src/index.ts`。
-
-源码支持 Node 可擦除的 TypeScript 语法。相对导入可以写 NodeNext 的 `.js` 扩展名。保存同包的辅助文件也会触发重载。需要额外编译的语法及第三方依赖由作者在发行阶段处理。
-
-## 构建发行包
-
-在模板根目录执行以下命令。
-
-```sh
-npm --prefix modules/hello install
-npm --prefix modules/hello run check
-npm run dry-run
-```
-
-检查 dist 下的 ZIP。包根目录应有 package.json，main 应指向 ZIP 内的 ESM 文件。只有自定义业务页面需要附带面板脚本。普通设置的字段、初值和表单由配置 Schema 生成。
-
-修改插件 version 后，模板工作流可以将该版本发布为 Release。市场按作者清单中的下载地址、字节数和 SHA-256 标识工件。
-
-[第一个 TypeScript 插件](./first-plugin) · [市场发布](./market-publish)
+如果能加载后端却看不到面板，先核对 `aurabot.panel` 与 ZIP 中的文件路径，再核对面板入口的默认导出。

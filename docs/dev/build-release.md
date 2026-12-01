@@ -1,58 +1,14 @@
-# 构建与发布
+# 构建与发布插件
 
-发布包应由 CI 从源码构建。仓库保存源码、清单和构建脚本，Release 保存供用户下载的 zip。
+在模板仓中，每个插件有独立的版本号、清单、测试和产物。从仓库根目录可以这样验收自动回复示例。
 
-::: warning V1 示例
+~~~sh
+npm --prefix modules/auto-reply install
+npm --prefix modules/auto-reply run check
+npm --prefix modules/auto-reply test
+npm run dry-run
+~~~
 
-以下构建和发布流程属于 V1，仅用于维护现有模块，对当前 V2 开发没有参考价值。V2 插件接口和发布流程尚未定稿。
-:::
+开发依赖中的 `@aurabot/plugin-api` 来自仓库的 `vendor/`。发布给宿主的插件通过 SDK 包名导入接口。`lib/index.js` 是后端入口，有自定义面板的插件还需要 `dist/panel.js`。
 
-## 本地检查
-
-仓库统一使用 pnpm：
-
-```bash
-pnpm install --frozen-lockfile
-pnpm check
-pnpm build
-```
-
-构建过程负责：
-
-1. 清理旧的 `lib/` 和 `dist/`。
-2. 将 `src/` 编译到 `lib/`。
-3. 将存在的 `client/` 编译到 `dist/`。
-4. 转换面板产物格式并生成市场需要的清单。
-
-## CI 发版
-
-```text
-修改源码并更新 version
-  └─ 推送默认分支
-       └─ CI 检查、构建并打包
-            └─ 发布 Release
-                 └─ 回写 artifact 的 URL、sha256 和 size
-```
-
-发布脚本按目录检查版本变化。未升版本的插件不应重复发布。
-
-zip 只包含运行所需产物、清单、README 和许可证，不包含 `node_modules`。客户端依据 `sha256` 和大小校验下载结果。
-
-## 市场索引
-
-市场读取收录清单中的 `package.json`，校验字段和发布产物，然后生成 `market.json`。单个条目失败时应写入报告，不影响其他条目。
-
-## 版本管理
-
-- 更新：修改源码并提升 `version`。
-- 撤回：删除对应 Release，并按市场流程更新索引。
-- 改名：视为新标识，需要检查配置和数据迁移。
-
-## 不要提交的内容
-
-| 内容 | 原因 |
-| --- | --- |
-| `lib/`、`dist/` | 应由 CI 生成 |
-| `node_modules/` | 体积大且可能包含平台相关文件 |
-| 手工修改的校验值 | 容易导致下载校验失败 |
-| CommonJS 入口 | 当前新格式只接受 ESM |
+发行前核对 ZIP 的 `package.json`、入口、README 和 LICENSE。模板的发布脚本根据插件版本生成 Release 产物，并把下载地址、大小和 SHA-256 写入清单。更新插件时递增该插件的版本号。详见[市场收录](./market-publish)。

@@ -1,117 +1,27 @@
-# 插件结构
+# 插件目录与构建入口
 
-本页描述当前 TypeScript 模板和 V1 模块接口。V2 的 `ctx` 写法见[V2 插件接口设计](../reference/plugin-api.md)。
+模板仓可以同时维护多个插件。每个 `modules/<目录>/package.json` 对应一个独立发布包，`name` 是带作用域的包名。以下是 `auto-reply` 模板中与编写插件直接相关的文件。
 
-::: warning V1 示例
+~~~text
+modules/auto-reply/
+├── package.json               # main、aurabot.api、aurabot.panel
+├── src/index.ts               # Schema、配置、apply(ctx, config)
+├── client/
+│   ├── client.ts              # 导出面板入口
+│   ├── Panel.tsx              # 表单、状态和交互
+│   ├── panel.css              # 面板样式
+│   ├── host.d.ts              # 宿主注入的前端接口
+│   └── styles.d.ts            # CSS 文本模块的类型
+├── tsconfig.json              # 后端类型检查
+├── tsconfig.client.json       # 面板类型检查
+├── build.mjs                  # 编译后端及独立面板
+└── test/auto-reply.test.mjs
+~~~
 
-以下代码和字段说明属于 V1，仅用于维护现有模块，对当前 V2 开发没有参考价值。V2 插件接口仍在开发中。
-:::
+后端产物在 `lib/index.js`，面板产物在 `dist/panel.js`。只需要普通字段时，导出 `config = Schema.object(...)` 即可生成设置表单。`ping` 演示纯后端指令，`bv-parse` 演示消息解析与中间件，`auto-reply` 演示规则测试和自定义面板。
 
-模板使用 `package.json` 作为清单，并在构建时生成兼容市场所需的文件。
+## 选择标识
 
-## 目录
+清单使用如 `@aurabot-plugin/ping` 的包名。`aurabot.displayName` 控制人看到的名称。插件启用后可能有多个实例，账号数据应使用 `ctx.dataDir(...)`，实例配置通过 `ctx.config` 读取。避免把显示名拼成文件名。
 
-```text
-my-plugin/
-├─ package.json
-├─ tsconfig.json
-├─ tsconfig.client.json
-├─ build.mjs
-├─ src/
-│  └─ index.ts
-├─ client/
-│  └─ panel.ts
-├─ test/
-│  └─ *.test.mjs
-├─ README.md
-└─ LICENSE
-```
-
-后台源码位于 `src/`，编译到 `lib/`。自定义面板源码位于 `client/`，编译到 `dist/`。`lib/` 和 `dist/` 都是构建产物，不放在 `src/` 中，也不提交到源码仓库。
-
-## 清单
-
-```json
-{
-  "name": "playmusic",
-  "version": "1.0.0",
-  "description": "搜索歌曲并发送语音",
-  "type": "module",
-  "packageManager": "pnpm@11.1.2",
-  "license": "MIT",
-  "main": "lib/index.js",
-  "aurabot": {
-    "displayName": "语音点歌",
-    "category": "fun",
-    "capabilities": ["network"],
-    "api": 1,
-    "minPluginVersion": "1.2.0",
-    "panel": "./dist/panel.js"
-  }
-}
-```
-
-| 字段 | 说明 |
-| --- | --- |
-| `name` | 包名，不包含作者名 |
-| `version` | 发布新版本时必须更新 |
-| `type` | 当前发布格式要求为 `module` |
-| `packageManager` | 固定 pnpm 版本；仓库统一使用 pnpm |
-| `main` | 实际加载的 JavaScript 入口 |
-| `aurabot.displayName` | 面板显示名称 |
-| `aurabot.category` | 市场分类 |
-| `aurabot.capabilities` | 能力声明 |
-| `aurabot.api` | AuraBot 接口版本 |
-| `aurabot.panel` | 可选的面板产物路径 |
-| `aurabot.artifact` | 发布流程写入的下载地址、校验值和大小 |
-
-能力声明应与实际行为一致。常见值包括 `network`、`filesystem`、`process` 或 `exec`、`plugin-internals`；支持的完整集合以当前 schema 为准。
-
-## 后台入口
-
-V1 接口使用默认导出对象：
-
-```ts
-export default {
-  id: 'playmusic',
-  name: '语音点歌',
-  version: '1.0.0',
-  api: 1,
-  setup(api) {
-    api.tool(({ chat }) => {
-      if (!chat || chat.kind === 'system') return []
-      return api.defineTool({
-        name: 'play_music',
-        description: '按关键词搜索歌曲',
-        properties: {
-          keyword: { type: 'string', description: '歌名或歌手' },
-        },
-        required: ['keyword'],
-        execute: async ({ keyword }) => ({ ok: true, keyword }),
-      })
-    })
-
-    api.route('/status', () => ({ ok: true }))
-  },
-}
-```
-
-| 接口 | 用途 |
-| --- | --- |
-| `api.tool()` | 注册模型工具 |
-| `api.route()` | 注册当前模块的面板路由 |
-| `api.log` | 写入 AuraBot 日志 |
-
-完整定义见宿主的 [API.md](https://github.com/aureth-labs/dsh-aurabot-qq/blob/main/src/modules/API.md)。
-
-## 多插件仓库
-
-```text
-repo/
-├─ modules/
-│  ├─ ping/
-│  └─ playmusic/
-└─ .github/workflows/release.yml
-```
-
-每个目录维护自己的清单、版本和构建产物。市场收录清单可以指向同一仓库中的多个 `package.json`。
+[查看模板仓的实际目录](https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/tree/main/modules)

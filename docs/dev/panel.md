@@ -1,74 +1,48 @@
-# 编写面板
+# 用 TSX 编写配置面板
 
-本页描述 V1 自定义面板。V2 计划通过 Schema 自动生成常规配置界面，自定义前端入口仍可作为扩展。
+几个开关和输入框可以直接用 Schema 生成。需要规则列表、草稿预览或「测试匹配」这样的交互时，可参考 `auto-reply` 的自定义面板。宿主提供 React、UI 组件和插件范围内的 `call`。
 
-::: warning V1 示例
+## 三个文件各负责什么
 
-以下代码和面板加载方式属于 V1，仅用于维护现有模块，对当前 V2 开发没有参考价值。V2 面板接口仍在开发中。
-:::
+`client/client.ts` 是构建入口，只导出组件。
 
-## 编译与加载
+~~~ts
+export { default } from './Panel'
+~~~
 
-```text
-client/panel.ts → dist/panel.js → 宿主执行函数体
-src/index.ts    → lib/index.js  → 宿主 import
-```
+`client/Panel.tsx` 从当前草稿读取值，在用户操作时交给宿主保存流程。以下是一个最小的单字段示例。`panel.css` 由模板的构建脚本作为文本导入，选择器使用本面板的类名约束范围。
 
-V1 面板不是由宿主直接 `import` 的 ES 模块。构建脚本需要将：
+~~~tsx
+import styles from './panel.css'
 
-```js
-export default function Panel(props) {}
-```
-
-转换为函数体形式：
-
-```js
-return function Panel(props) {}
-```
-
-## 可用全局对象
-
-| 名称 | 用途 |
-| --- | --- |
-| `React` | React API |
-| `h` | 创建元素的辅助函数 |
-| `ui` | 宿主提供的界面组件 |
-| `call(path, body?)` | 调用当前模块注册的面板路由 |
-
-这些对象由宿主注入，不在面板源码中重复导入。
-
-## 最小示例
-
-```ts
-declare const React: any
-declare const h: any
-declare const ui: any
-declare const call: (path: string, body?: any) => Promise<any>
-
-export default function Panel(props: { toast(message: string, kind?: string): void }) {
-  const [result, setResult] = React.useState<any>(null)
-
-  async function probe() {
-    try {
-      setResult(await call('/status'))
-    } catch (error) {
-      props.toast(error instanceof Error ? error.message : String(error), 'err')
-    }
-  }
-
-  return h(ui.Card, { title: '状态' },
-    h(ui.Btn, { onClick: probe }, '检查'),
-    result ? h('pre', null, JSON.stringify(result, null, 2)) : null)
+interface Settings { greeting?: string }
+interface Props {
+  settings: Settings
+  draftSettings?: Settings
+  save(patch: Settings): Promise<unknown>
 }
-```
 
-`call()` 只能访问当前模块的路由。外部网络请求应在后台完成，再通过路由向面板提供结果。
+export default function Panel({ settings, draftSettings, save }: Props) {
+  const current = draftSettings ?? settings
+  return (
+    <label className="welcome-field">
+      <style>{styles}</style>
+      问候语
+      <input value={current.greeting ?? ''} onChange={e => void save({ greeting: e.target.value })} />
+    </label>
+  )
+}
+~~~
 
-## 排查
+~~~css
+.welcome-field { display: grid; gap: .5rem; }
+.welcome-field input { min-width: 0; width: 100%; }
+~~~
 
-| 现象 | 检查项 |
-| --- | --- |
-| `React is not defined` | 是否错误打包或导入了 React |
-| 面板语法错误 | 构建产物是否仍包含 ESM 导出 |
-| 路由返回 `404` | 后台 `api.route()` 和调用路径 |
-| 修改未生效 | 是否重新构建并重新加载面板 |
+## 接上构建和后端
+
+沿用模板的 `host.d.ts`、`styles.d.ts` 和 `tsconfig.client.json`，VS Code 就能检查 JSX、配置结构与 CSS 导入。`build.mjs` 以 `client/client.ts` 打包，清单的 `aurabot.panel` 指向 `./dist/panel.js`。
+
+模板的规则测试通过 `call('/test', { text, rules })` 将**当前草稿**交给后端。后端通过 `ctx.server.post` 注册路由，并用 `await ctx.server.body(request)` 读取请求。测试规则本身无需先保存配置。
+
+[完整 TSX 示例](https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/blob/main/modules/auto-reply/client/Panel.tsx)
