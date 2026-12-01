@@ -17,7 +17,7 @@ const guide = [
   {
     text: '运行与配置',
     items: [
-      { text: '面板配置', link: '/guide/configure' },
+      { text: '配置工作台', link: '/guide/configure' },
       { text: '平台指令', link: '/guide/commands' },
     ],
   },
@@ -57,21 +57,21 @@ const features = [
 
 const dev = [
   {
-    text: '主仓库本体开发',
-    items: [
-      { text: '框架开发环境', link: '/dev/develop-framework' },
-    ],
-  },
-  {
     text: '插件开发',
     items: [
-      { text: '为什么用 TypeScript', link: '/dev/why-typescript' },
       { text: '插件结构', link: '/dev/anatomy' },
       { text: '写第一个插件', link: '/dev/first-plugin' },
+      { text: '编写面板', link: '/dev/panel' },
       { text: '快速试用模块', link: '/dev/module-quickstart' },
       { text: '构建与发布', link: '/dev/build-release' },
       { text: '发布到市场', link: '/dev/market-publish' },
-      { text: '编写面板', link: '/dev/panel' },
+      { text: '为什么用 TypeScript', link: '/dev/why-typescript' },
+    ],
+  },
+  {
+    text: '主仓库本体开发',
+    items: [
+      { text: '框架开发环境', link: '/dev/develop-framework' },
     ],
   },
   {
@@ -108,10 +108,10 @@ export default defineConfig({
     // 每个分区只给自己的侧栏，不互相串：
     // 之前「点功能后入门被排到下面」就是因为两条侧栏都把对方塞进了自己里。
     nav: [
-      { text: '入门', link: '/guide/what-is-this' },
-      { text: '功能', link: '/features/' },
-      { text: '开发', link: '/dev/first-plugin' },
-      { text: '参考', link: '/reference/plugin-api' },
+      { text: '入门', link: '/guide/what-is-this', activeMatch: '^/guide/' },
+      { text: '功能', link: '/features/', activeMatch: '^/features/' },
+      { text: '开发', link: '/dev/first-plugin', activeMatch: '^/dev/' },
+      { text: '参考', link: '/reference/plugin-api', activeMatch: '^/reference/' },
       { text: '链接', link: '/links' },
     ],
 
@@ -126,10 +126,27 @@ export default defineConfig({
 
     search: {
       provider: 'local',
-      options: { translations: {
-        button: { buttonText: '搜索文档', buttonAriaLabel: '搜索文档' },
-        modal: { displayDetails: '显示详情', resetButtonTitle: '清除搜索', noResultsText: '没有找到相关页面' },
-      } },
+      options: {
+        miniSearch: {
+          options: {
+            // VitePress serializes this function for the browser. Keep it self-contained.
+            tokenize(text: string) {
+              const terms: string[] = []
+              for (const part of text.match(/\p{Script=Han}+|(?:(?!\p{Script=Han})[\p{L}\p{N}])+/gu) ?? []) {
+                const chars = Array.from(part)
+                if (chars.length < 2 || !/\p{Script=Han}/u.test(part)) terms.push(part)
+                else for (let i = 1; i < chars.length; i++) terms.push(chars[i - 1] + chars[i])
+              }
+              return terms
+            },
+          },
+          searchOptions: { combineWith: 'AND' },
+        },
+        translations: {
+          button: { buttonText: '搜索文档', buttonAriaLabel: '搜索文档' },
+          modal: { displayDetails: '显示详情', resetButtonTitle: '清除搜索', noResultsText: '没有找到相关页面' },
+        },
+      },
     },
 
     editLink: {
