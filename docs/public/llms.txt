@@ -1,73 +1,15 @@
-# AuraBot V2 插件开发指南
+# AuraBot v2
 
-适用于从控制台「已安装」页发起的开发任务。在用户给出的插件目录工作。先读该目录下的 API.md 和 aurabot.d.ts，按当前宿主版本核对接口。先确定插件 ID、触发方式、需要的权限和预期回复。
+Use the installed @aurabot/plugin-api and the installed API.md as the version-specific contract. The framework branch is beta. Each modules/<directory> in the template repository is an independent package.
 
-## 文件放在哪里
+- Framework SDK source, declarations and API.md: https://github.com/aureth-labs/dsh-aurabot-qq-v2/tree/beta/packages/sdk
+- Working examples with the matching SDK tarball in vendor/: https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template
+- Plugin structure: https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/anatomy
+- Custom panels: https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/panel
+- Database models, queries and migrations: https://aureth-labs.github.io/dsh-aurabot-qq-docs/reference/database
+- API overview: https://aureth-labs.github.io/dsh-aurabot-qq-docs/reference/plugin-api
+- Packaging: https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/build-release
 
-- 本地插件目录可在「已安装 → 打开文件夹」找到。新建 modules/<id>/，修改已有插件时进入其现有目录。id 使用小写字母、数字和连字符。
-- 本地简单插件可使用 modules/<id>.mjs。计划进入市场的插件使用独立仓库内的 modules/<id>/package.json、src/index.ts、build.mjs、tsconfig.json、README.md 和 LICENSE。
-- 有自定义配置页面时，增加 client/panel.ts 和 tsconfig.client.json。后台编译到 lib/index.js，面板编译到 dist/panel.js。
-- 可以从官方模板仓的 modules/hello 复制构建配置。在该仓内保留 vendor/ 中的 SDK 开发包及对应 devDependencies 路径。构建时使用包管理器提供的本地 TypeScript。
-- 源码放在插件目录。运行数据通过 ctx 的数据接口保存在实例的数据目录，避免插件升级替换源码时丢失。
+Use a scoped package name, a main entry and aurabot.api in package.json. Export apply(ctx, config), name and an optional Schema from src/index.ts. Use ctx.command for commands, ctx.tool or ctx.tools.define for AI tools, ctx.server for panel routes and ctx.database for persistence. Read the current sender's permission level from session.authority. Await both ctx.chatLog.read and ctx.chatLog.append. Address messages by platform, bot instance and conversation.
 
-## 清单与配置
-
-package.json 示例：
-
-```json
-{
-  "name": "hello",
-  "version": "1.0.0",
-  "type": "module",
-  "main": "lib/index.js",
-  "description": "在当前会话回复一条问候",
-  "license": "MIT",
-  "aurabot": {
-    "api": 2,
-    "displayName": "打招呼",
-    "category": "tool",
-    "platforms": ["*"],
-    "capabilities": []
-  }
-}
-```
-
-有自定义面板时设置 aurabot.panel 为 "./dist/panel.js"。适配器声明 aurabot.kind 为 "adapter"，并列出实际支持的平台。服务插件声明 kind 为 "service"。逐项声明实际使用的 capabilities。具名导出 reusable = true 表示支持多个独立配置实例。
-
-在 src/index.ts 静态声明配置。模板的 scripts/release.mjs 在打包时调用 config.toSettings()，把表单字段写入 ZIP 内的 package.json.aurabot.settings。检查停用预览时，应安装这个 ZIP 或解压后的完整目录。让框架管理插件总开关。连接、定时器和处理器的注册都放在 apply 中，便于用户先配置再启用。
-
-```ts
-import { Schema, type Ctx } from '@aurabot/plugin-api'
-
-export const name = 'hello'
-export const config = Schema.object({
-  greeting: Schema.string().default('你好').description('问候语'),
-})
-
-export function apply(ctx: Ctx) {
-  ctx.command('hello').description('在当前会话打招呼')
-    .action(({ session }) => session.send(ctx.config.greeting))
-}
-```
-
-## 按功能选接口
-
-- 注册用户指令用 ctx.command(...).description(...).action(...)。给当前会话发文字或媒体用 session.send(...)，媒体元素由 SDK 的 h 构造。session.prompt(60000) 等待文字；session.prompt(60000, { question: "请发送动图", elements: true }) 登记等待并发送提示，返回的消息元素可用 h.select 选取。插件实例结束时，框架自动取消等待和 ctx.ffmpeg.run 启动的进程。其他异步 API 可接收 ctx.signal。
-- 处理普通消息用 ctx.middleware(async (session, next) => { ... })。无需处理的消息继续执行 next()。按 session.platform、session.bot 和 session.target 区分平台和账号。
-- 固定 AI 工具从 @aurabot/plugin-api 导入 defineTool、Schema 和类型 Context，导出 inject = ["tools"]，在 apply(ctx) 中调用 ctx.tools.define(defineTool({ name, description, args: Schema.object({ ... }), run }))。由 Schema 校验并填入默认参数。随会话权限改变的工具可用 ctx.tool(where => ...) 动态提供。模型选择调用工具，用户输入指令则由 command 处理。
-- 调用模型使用 ctx.llm 上对应服务。图片、视频分别使用 ctx.llm.generateImage、ctx.llm.generateVideo。读取可选能力前先检查它是否可用。
-- 给自定义面板提供数据用 ctx.server.get 或 ctx.server.post。运行期间取当前配置用 ctx.config。注册定时任务、监听和清理用 ctx.setTimeout、ctx.setInterval、ctx.on、ctx.effect。
-- 仅配置字段通常只需导出 config。Schema.string、number、boolean、union、array 和 object 描述字段类型，default 设默认值，description 写用途。表格可用 Schema.array(Schema.object({...})).role('table')。
-- 需要专门界面时，在 client/panel.ts 导出命名函数 export default function Panel(props)。使用宿主注入的 React、h、ui 和 call，由模板的 build.mjs 生成面板函数体。停用时仍可显示配置，依赖运行中服务的操作应显示不可用原因。
-
-## 本机检查与发布
-
-1. 在模板模块目录中按其 package.json 安装依赖，执行 npm run check、npm run build 和该插件的 npm test。确认 main、panel 指向的构建产物实际存在。
-2. 把 package.json、lib/、可选的 dist/ 和资源放进「已安装」显示的 modules/<id>/。在控制台重新检查，在停用状态修改并保存配置，然后启用插件。
-3. 在聊天沙盒验证实际消息、指令或工具调用，检查日志。停用后再发送一次，确认处理器已随实例卸载。多平台插件应验证相同会话 ID 在不同账号间的隔离。
-4. 发布前递增 package.json 的 version。从同一提交构建发行 ZIP。发布脚本生成 aurabot.artifact 的下载地址、字节数和 SHA-256，并回写发布清单。已发布包有内容变化时发布新版本。
-5. 将模块 package.json 的 GitHub 页面地址加入市场仓的 registry.jsonl。核对构建报告、下载实际 ZIP，确认其根 package.json 的 name、version 和 aurabot.api 与市场一致。最后从干净环境走一遍安装。
-
-完整接口 https://aureth-labs.github.io/dsh-aurabot-qq-docs/reference/plugin-api
-开发模板 https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template
-市场收录 https://github.com/aureth-labs/dsh-aurabot-qq-market-dev
+Use Schema for standard settings. For a custom configuration panel, follow modules/auto-reply/client/client.ts, Panel.tsx and panel.css. Compile backend and frontend with the template build script. Run npm install, npm run check and npm test inside the example package. Run npm run dry-run at the template repository root to inspect the distributable ZIP.
