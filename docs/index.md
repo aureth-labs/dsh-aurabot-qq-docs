@@ -1,23 +1,27 @@
 ---
 layout: home
-
 hero:
   name: AuraBot
-  text: 让 AI 住进群聊
-  tagline: 多平台 · 插件化 · TypeScript
+  text: 让机器人加入对话
+  tagline: 在 DeepSeek Harness 中接入聊天平台，配置机器人的人格，再用 TypeScript 扩展它的能力。
+  image:
+    src: /console/workbench.png
+    alt: AuraBot 工作台，左侧选择应用，右侧查看机器人与正在运行的插件
   actions:
     - theme: brand
-      text: 阅读文档
-      link: /guide/what-is-this
+      text: 接入机器人
+      link: /guide/install-aurabot
     - theme: alt
-      text: 插件开发
-      link: /dev/why-typescript
-
+      text: 写第一个插件
+      link: /dev/first-plugin
 features:
-  - title: 依附 DSH 的群聊回复
-    details: 回不回、怎么回，交给模型判断。
-  - title: 跨平台支持
-    details: QQ、Telegram、Discord……
-  - title: 一切皆插件
-    details: 指令、中间件、工具……
+  - title: 从沙盒到群聊
+    details: 先在聊天沙盒试一轮，再连接平台、绑定主人，放行指定的会话。
+    link: /guide/platforms/
+  - title: 做一个配置面板
+    details: 用 Schema 生成表单，或用 TSX 和独立样式表编写自己的交互。
+    link: /dev/panel
+  - title: 存下插件数据
+    details: 声明表模型，通过同一套接口在 SQLite 或 JSONL 中读写。
+    link: /reference/database
 ---

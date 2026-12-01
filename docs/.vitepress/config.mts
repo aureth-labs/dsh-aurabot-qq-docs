@@ -10,6 +10,7 @@ const guide = [
     text: '平台连接',
     items: [
       { text: '平台总览', link: '/guide/platforms/' },
+      { text: '接入 Telegram', link: '/guide/platforms/telegram' },
       { text: '接入 QQ', link: '/guide/platforms/qq' },
     ],
   },
@@ -20,7 +21,8 @@ const guide = [
       { text: '平台指令', link: '/guide/commands' },
     ],
   },
-  { text: '安装社区模块', link: '/guide/install-plugin' },
+  { text: '故障排查', link: '/guide/faq' },
+  { text: '安装社区插件', link: '/guide/install-plugin' },
 ]
 
 const features = [
@@ -48,7 +50,6 @@ const features = [
       { text: '点歌', link: '/features/music' },
       { text: 'QQ 空间', link: '/features/qzone' },
       { text: '刷 B 站', link: '/features/bilibili' },
-      { text: '桌宠', link: '/features/pet' },
       { text: '主动搭话', link: '/features/speakup' },
     ],
   },
@@ -85,11 +86,12 @@ const dev = [
 ]
 
 const reference = [
-  { text: 'V1 模块 API', link: '/reference/module-api' },
-  { text: 'V2 插件接口设计', link: '/reference/plugin-api' },
-  { text: 'V1 实现要点', link: '/reference/design' },
-  { text: '插件市场架构', link: '/reference/architecture' },
-  { text: '主框架改造清单', link: '/reference/host-changes' },
+  { text: '数据库与身份', link: '/reference/database' },
+  { text: '插件接口入口', link: '/reference/module-api' },
+  { text: 'SDK 接口参考', link: '/reference/plugin-api' },
+  { text: '消息处理管线', link: '/reference/design' },
+  { text: '框架与插件架构', link: '/reference/architecture' },
+  { text: '数据目录与升级', link: '/reference/host-changes' },
   { text: '第三方声明与致谢', link: '/reference/third-party' },
 ]
 
@@ -108,8 +110,8 @@ export default defineConfig({
     nav: [
       { text: '入门', link: '/guide/what-is-this' },
       { text: '功能', link: '/features/' },
-      { text: '开发', link: '/dev/why-typescript' },
-      { text: '参考', link: '/reference/module-api' },
+      { text: '开发', link: '/dev/first-plugin' },
+      { text: '参考', link: '/reference/plugin-api' },
       { text: '链接', link: '/links' },
     ],
 
@@ -122,7 +124,13 @@ export default defineConfig({
 
     socialLinks: [{ icon: 'github', link: 'https://github.com/aureth-labs/dsh-aurabot-qq-docs' }],
 
-    search: { provider: 'local' },
+    search: {
+      provider: 'local',
+      options: { translations: {
+        button: { buttonText: '搜索文档', buttonAriaLabel: '搜索文档' },
+        modal: { displayDetails: '显示详情', resetButtonTitle: '清除搜索', noResultsText: '没有找到相关页面' },
+      } },
+    },
 
     editLink: {
       pattern: 'https://github.com/aureth-labs/dsh-aurabot-qq-docs/edit/main/docs/:path',

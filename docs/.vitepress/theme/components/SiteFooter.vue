@@ -7,7 +7,7 @@ const columns: { title: string; links: Link[] }[] = [
   {
     title: '框架',
     links: [
-      { text: 'V1 宿主', href: 'https://github.com/aureth-labs/dsh-aurabot-qq' },
+      { text: '插件模板', href: 'https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template' },
       { text: 'V2 主框架', href: 'https://github.com/aureth-labs/dsh-aurabot-qq-v2' },
     ],
   },
@@ -35,7 +35,7 @@ function resolve(link: Link) {
     <div class="ab-footer__inner">
       <div class="ab-footer__brand">
         <p class="ab-footer__name">AuraBot</p>
-        <p class="ab-footer__tagline">住在平台里的 AI，不是关键词回复机。</p>
+        <p class="ab-footer__tagline">多平台机器人框架 · v2 文档</p>
       </div>
 
       <nav class="ab-footer__cols">
@@ -59,7 +59,7 @@ function resolve(link: Link) {
     <div class="ab-footer__legal">
       <span>
         代码
-        <a href="https://github.com/aureth-labs/dsh-aurabot-qq/blob/main/LICENSE" target="_blank" rel="noreferrer">
+        <a href="https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/beta/LICENSE" target="_blank" rel="noreferrer">
           MIT
         </a>
         ·

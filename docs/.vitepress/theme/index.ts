@@ -1,25 +1,15 @@
 import DefaultTheme from 'vitepress/theme'
 import type { Theme } from 'vitepress'
-import { useData } from 'vitepress'
-import { h } from 'vue'
+import Layout from './Layout.vue'
 import './custom.css'
-import SiteFooter from './components/SiteFooter.vue'
+import './console.css'
 import Diagram from './components/Diagram.vue'
 import ArchStack from './components/ArchStack.vue'
 import MessageFlow from './components/MessageFlow.vue'
 
 export default {
   extends: DefaultTheme,
-  Layout() {
-    const { frontmatter } = useData()
-    return h(
-      DefaultTheme.Layout,
-      null,
-      frontmatter.value.layout === 'home'
-        ? { 'layout-bottom': () => h(SiteFooter) }
-        : {},
-    )
-  },
+  Layout,
   enhanceApp({ app }) {
     app.component('Diagram', Diagram)
     app.component('ArchStack', ArchStack)
