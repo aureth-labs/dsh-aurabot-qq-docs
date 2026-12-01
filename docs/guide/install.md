@@ -19,7 +19,7 @@
 npx @deepseek-ai/dsh web
 ```
 
-默认地址为 `http://127.0.0.1:3080`。添加 `--no-open` 可禁止自动打开浏览器。Node.js 安装入口见 [Node.js 官方下载页](https://nodejs.org/zh-cn/download)。
+打开终端打印的完整 Web 登录链接。添加 `--no-open` 可禁止自动打开浏览器。Node.js 安装入口见 [Node.js 官方下载页](https://nodejs.org/zh-cn/download)。
 :::
 
 ::: details 交给 AI 安装
