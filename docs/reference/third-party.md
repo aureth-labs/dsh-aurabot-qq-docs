@@ -2,9 +2,9 @@
 
 AuraBot 主仓库采用 MIT 许可证，完整文本见主仓库的 `LICENSE`。本页记录移植、参考和运行依赖的第三方项目。涉及代码移植的部分保留对应许可原文，更新相关文件时不得删除这些声明。
 
-## 桌宠
+## 历史版本的桌宠素材
 
-桌宠模块和素材不在主仓库。署名与许可信息见[社区模块仓库](https://github.com/aureth-labs/dsh-aurabot-qq-mods)的 `modules/pet/THIRD-PARTY-NOTICES.md` 和 README。
+v2 已移除桌宠。旧版素材的许可记录保留如下。署名与许可信息见[社区模块仓库](https://github.com/aureth-labs/dsh-aurabot-qq-mods)的 `modules/pet/THIRD-PARTY-NOTICES.md` 和 README。
 
 ## 目的引擎：Mieksido/surfcore（MIT）
 
@@ -99,3 +99,7 @@ SOFTWARE.
 | OneBot v11 服务 | 见所选项目 | QQ 连接 |
 
 分发时应保留各自的许可文件。AuraBot 不提供音色模型，用户需要自行导入并确认使用授权。
+
+## 聊天消息完整性判断
+
+内置聊天插件参考了 AstrBot 社区的连续消息判断方案。上游仓库提供模型来源与实现说明。[astrbot_plugin_debounce](https://github.com/advent259141/astrbot_plugin_debounce)
