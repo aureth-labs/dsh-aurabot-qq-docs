@@ -57,8 +57,14 @@ export async function mentionSender(session: Session) {
 | 等待补充输入 | `await session.prompt(timeoutMs)` |
 | 找到指定机器人 | `ctx.bots.get(botId, platform)` |
 | 查询平台历史 | `await bot.getMessagePage(channelId, query)`，读取 `data` 和翻页游标 |
-| 查询平台能力 | `bot.supports(capability)` |
+| 查询消息元素支持情况 | `bot.supports(capability)`，例如 `bot.supports('image')`。图片、文件等元素交给适配器渲染 |
+| 查询实例方法 | `bot.supportsApi('editMessage')` 或 `bot.supportsApi('deleteMessage')` |
+| 编辑或撤回消息 | `await bot.editMessage(channelId, messageId, content)` 或 `await bot.deleteMessage(channelId, messageId)` |
 | 监听收发 | `ctx.on('message', ...)`、`ctx.on('before-send', ...)`、`ctx.on('send', ...)` |
+
+调用当前实例未实现的编辑或撤回方法时，宿主记录一条带平台、实例名和方法名的错误日志，调用方收到 `UnsupportedApiError`（`code === 'UNSUPPORTED_API'`）。例如，OneBot 支持撤回，但未实现编辑。如果插件能在缺少编辑能力时继续工作，可以先调用 `supportsApi` 选择其他操作。即使实例支持编辑，网关仍可能拒绝请求，只有 `await` 成功后才能向用户确认消息已修改。
+
+平台专属操作可用 `bot.internal.方法名(params)` 或 `bot.internal(action, params)` 调用。插件可以订阅 `login-added`、`login-updated`、`login-removed` 获取当前实例及其登录信息。
 
 ## 存储与会话流水
 
