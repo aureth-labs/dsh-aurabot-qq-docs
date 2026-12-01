@@ -1,5 +1,7 @@
 import DefaultTheme from 'vitepress/theme'
 import type { Theme } from 'vitepress'
+import DocsHome from './components/DocsHome.vue'
+import ConsoleFigure from './components/ConsoleFigure.vue'
 import Layout from './Layout.vue'
 import './custom.css'
 import './console.css'
@@ -11,6 +13,8 @@ export default {
   extends: DefaultTheme,
   Layout,
   enhanceApp({ app }) {
+    app.component('DocsHome', DocsHome)
+    app.component('ConsoleFigure', ConsoleFigure)
     app.component('Diagram', Diagram)
     app.component('ArchStack', ArchStack)
     app.component('MessageFlow', MessageFlow)
