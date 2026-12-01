@@ -1,15 +1,199 @@
-# AuraBot v2
+﻿# AuraBot v2 插件开发指南（给 AI 助手）
 
-Use the installed @aurabot/plugin-api and the installed API.md as the version-specific contract. The framework branch is beta. Each modules/<directory> in the template repository is an independent package.
+## 先做什么
 
-- Framework SDK source, declarations and API.md: https://github.com/aureth-labs/dsh-aurabot-qq-v2/tree/beta/packages/sdk
-- Working examples with the matching SDK tarball in vendor/: https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template
-- Plugin structure: https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/anatomy
-- Custom panels: https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/panel
-- Database models, queries and migrations: https://aureth-labs.github.io/dsh-aurabot-qq-docs/reference/database
-- API overview: https://aureth-labs.github.io/dsh-aurabot-qq-docs/reference/plugin-api
-- Packaging: https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/build-release
+1. 克隆模板，再进入仓库。仓库按插件划分工作区，共用根目录的锁文件和 vendor/ 中的 SDK。当前示例有 ping（指令）、remind（定时提醒）、bv-parse（消息匹配）、auto-reply（中间件及自定义面板）。
 
-Use a scoped package name, a main entry and aurabot.api in package.json. Export apply(ctx, config), name and an optional Schema from src/index.ts. Use ctx.command for commands, ctx.tool or ctx.tools.define for AI tools, ctx.server for panel routes and ctx.database for persistence. Read the current sender's permission level from session.authority. Await both ctx.chatLog.read and ctx.chatLog.append. Address messages by platform, bot instance and conversation.
+~~~sh
+git clone https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template
+cd dsh-aurabot-qq-plugins-template
+~~~
 
-Use Schema for standard settings. For a custom configuration panel, follow modules/auto-reply/client/client.ts, Panel.tsx and panel.css. Compile backend and frontend with the template build script. Run npm install, npm run check and npm test inside the example package. Run npm run dry-run at the template repository root to inspect the distributable ZIP.
+2. 在 modules/ 下复制最接近需求的示例。要做每天喝水提醒，复制 modules/remind，保留依赖路径，并把一次性定时改为按配置时间触发；确认使用的时区和重启后是否继续。改目录名、作用域包名、导出的 name、指令名和测试。若复制的清单中有 aurabot.artifact，删除旧的产物记录。
+3. 接口以本次安装的 @aurabot/plugin-api 的声明和 API.md 为准。更完整的实例可克隆公开市场仓库，对照 bilibili、qzone、web-search、database-jsonl 的实现。
+https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins
+
+## 环境要求
+
+使用 Node.js 22.18 或更高版本，启用 Corepack（corepack enable），使用仓库指定的 pnpm。若用户日常使用 DSH 桌面版，开发时另开一个独立的工作区和测试配置，避免向日常会话投递测试消息。可用 pnpm dlx @deepseek-ai/dsh web 打开 Web 实例，使用终端打印的完整登录链接。
+
+## 插件目录结构
+
+package.json 的 name 使用自己的 @scope/name，main 指向编译入口 lib/index.js，aurabot.api 为数字 2。有自定义面板时，aurabot.panel 指向构建出的 dist/panel.js。保留模板的 type、scripts、devDependencies 与 tsconfig.json。
+
+- src/index.ts 导出插件名、配置及 apply。标准设置由 Schema 自动生成。
+- client/client.ts 导出面板组件，client/Panel.tsx 编写界面，client/panel.css 保存样式。可参考 auto-reply 的读取、暂存、保存和错误提示。
+- build.mjs 编译后端与可选面板，test/ 覆盖插件行为。remind/examples/sdk.ts 是随模板一起做类型检查的独立用法示例。
+
+## 写法约定
+
+### 指令与生命周期
+
+从 ping 的完整入口开始。ctx.command 注册指令，框架卸载插件时回收它。
+
+~~~ts
+import { Schema, type Ctx } from '@aurabot/plugin-api'
+
+export const name = 'ping'
+export const config = Schema.object({})
+
+export function apply(ctx: Ctx) {
+  ctx.command('ping').description('检查机器人是否在线').action(({ session }) => session.send('pong'))
+}
+~~~
+
+### 标准设置
+
+bv-parse 使用 Schema 声明模式、名称和回复模板，宿主自动显示表单。
+
+~~~ts
+export const config = Schema.object({
+  mode: Schema.union(['仅指令', '仅中间件', '指令加中间件']).role('radio').default('仅中间件').title('解析方式'),
+  command: Schema.string().default('bv').title('指令名称'),
+  template: Schema.string().role('textarea', { rows: [2, 4] }).default(template).title('回复模板（{{BV}} 为视频号）'),
+})
+~~~
+
+### AI 工具
+
+固定工具用 ctx.tools.define 注册；若工具随会话目标变化，用 ctx.tool 的工厂形式按目标返回工具。示例将提醒间隔换算为秒。
+
+~~~ts
+export function registerCountdown(ctx: Ctx) {
+  ctx.tools.define(defineTool({
+    name: 'reminder_minutes_to_seconds',
+    description: '把提醒间隔从分钟换算成秒',
+    args: Schema.object({ minutes: Schema.natural().required() }),
+    run({ minutes }) { return minutes * 60 },
+  }))
+}
+~~~
+
+### 面板接口
+
+auto-reply 使用 ctx.server.get 向面板提供规则。前端通过宿主的 call 访问本插件的相对路由。
+
+~~~ts
+ctx.server.get('/rules', () => ({
+  ok: true,
+  rules: state.rules.map((rule) => ({
+    pattern: rule.pattern,
+    reply: rule.reply,
+    match: rule.match,
+    alsoToModel: rule.alsoToModel,
+    error: rule.error || null,
+  })),
+}))
+~~~
+
+### 保存自定义设置
+
+auto-reply 在 client/client.ts 导出 Panel，Panel.tsx 引入 panel.css。草稿在组件中编辑，用户点击保存后才调用宿主提供的 props.save。下面摘自面板的保存按钮处理函数。
+
+~~~tsx
+function saveRules() {
+  Promise.resolve(props.save({ rules: rules }))
+    .then(function () {
+      toast('已保存 ' + rules.length + ' 条规则')
+      refreshErrors()
+    })
+    .catch(function (failure: Error) {
+      toast(failure.message, 'err')
+    })
+}
+~~~
+
+### 权限与会话目标
+
+权限使用当前发送者的 session.authority。投递目标直接取 session.target，里面包含 platform、botId、type、id。多平台同时登录时，查找机器人须带平台和实例标识。
+
+~~~ts
+export function registerAdminCheck(ctx: Ctx) {
+  ctx.command('reminder-admin').action(async ({ session }) => {
+    if (session.authority < 4) return session.send('需要管理员权限。')
+    await session.send('可以管理提醒。')
+  })
+}
+~~~
+
+~~~ts
+const target: Target = session.target
+ctx.setTimeout(delay * 60_000, async () => {
+  const bot = ctx.bots.get(target.botId, target.platform)
+  if (bot?.status !== 'online') return
+  if (target.type === 'private') await bot.sendPrivateMessage(target.id, text)
+  else await bot.sendMessage(target.id, text)
+})
+~~~
+
+### 聊天流水
+
+追加和读取都要 await。读取时给出目标和日期，追加失败时不要对用户报告成功。运行诊断写入 ctx.logger。
+
+~~~ts
+export async function recordDelivery(ctx: Ctx, target: Target, text: string, day: string) {
+  const saved = await ctx.chatLog.append(target, 'bot', text)
+  if (!saved) throw Error('提醒流水未写入')
+  return await ctx.chatLog.read(target, day)
+}
+~~~
+
+### 定时任务与取消
+
+周期工作用 ctx.setInterval，单次提醒用 ctx.setTimeout；插件卸载会清理定时器。下面的地址由开发者配置为可信的提醒服务，请求使用 ctx.signal 随插件卸载取消。
+
+~~~ts
+export function checkReminderSource(ctx: Ctx, url: URL) {
+  ctx.setInterval(60_000, async () => {
+    const response = await fetch(url, { method: 'HEAD', signal: ctx.signal })
+    if (!response.ok) ctx.logger.warn('提醒服务响应 ' + response.status)
+  })
+}
+~~~
+
+## 数据库
+
+下面是一份完整的建表示例。依赖持久化的插件声明 inject，在插件自己的开发依赖中声明 minato，用接口扩展补全 reminder 的类型。修改数据要放在实际指令或工具的处理函数里，避免每次启动都插入相同提醒。
+
+~~~ts
+import type { Ctx } from '@aurabot/plugin-api'
+
+declare module 'minato' {
+  interface Tables {
+    reminder: { id: number; text: string; done: boolean; parentId: number }
+  }
+}
+
+export const inject = ['database']
+
+export function apply(ctx: Ctx) {
+  const db = ctx.database!
+  db.extend('reminder', {
+    id: 'unsigned', text: 'string', done: 'boolean', parentId: 'unsigned',
+  }, { primary: 'id', autoInc: true, indexes: ['done'] })
+}
+~~~
+
+条件查询、投影、排序、分页、计数、联表和事务的可运行示例在 modules/remind/examples/sdk.ts。事务回调里要使用传入的 tx。
+https://aureth-labs.github.io/dsh-aurabot-qq-docs/reference/database#查询与写入
+
+## 自检命令
+
+原样克隆后在仓库根目录运行下列命令。新复制或新增依赖后先执行 pnpm install 更新锁文件，再执行冻结安装。dry-run 会编译并检查 ZIP，产物位于 dist/。
+
+~~~sh
+pnpm install --frozen-lockfile
+pnpm run check
+pnpm test
+pnpm run dry-run
+~~~
+
+## 文档链接
+
+- 框架声明与版本接口：https://github.com/aureth-labs/dsh-aurabot-qq-v2/tree/beta/packages/sdk
+- 可克隆的插件模板：https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template
+- 插件结构：https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/anatomy
+- 自定义面板：https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/panel
+- 数据库：https://aureth-labs.github.io/dsh-aurabot-qq-docs/reference/database
+- 接口总览：https://aureth-labs.github.io/dsh-aurabot-qq-docs/reference/plugin-api
+- 打包发布：https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/build-release

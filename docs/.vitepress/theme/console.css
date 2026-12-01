@@ -61,16 +61,17 @@
 .vp-doc div[class*="language-"] pre code { font-size: 13.5px; line-height: 1.65; }
 .VPSidebarItem > .item > .link { padding: 5px 8px; }
 .VPSidebarItem.is-active > .item { background: var(--vp-c-brand-soft); border-radius: 7px; }
-.VPSidebarItem.is-active > .item > .indicator { left: 0; width: 2px; background: var(--vp-c-brand-1); }
+.VPSidebarItem > .item > .indicator { left: 0; width: 2px; background: transparent; transition: none; }
+.VPSidebarItem.is-active > .item > .indicator { background: var(--vp-c-brand-1); transition: background-color 120ms ease-out; }
 .close-directory { display: none; }
 @media (max-width: 959px) {
   .close-directory { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 0 8px; color: var(--vp-c-text-2); }
   .close-directory span { font-size: 21px; }
 }
 @media (max-width: 640px) {
-  .vp-doc table { font-size: 14px; max-width: 100%; }
+  .vp-doc table { display: block; max-width: 100%; overflow-x: auto; font-size: 14px; }
   .vp-doc th, .vp-doc td { padding: 8px 10px; }
-  .vp-doc :is(td, th):first-child { min-width: 7.5em; }
+  .vp-doc :is(td, th):first-child, .vp-doc :is(td, th):first-child code { white-space: nowrap; }
   .vp-doc td code { overflow-wrap: anywhere; white-space: normal; }
 }
 body, .VPSidebar, .VPNavBar, .home-paths section, .figure-trigger {

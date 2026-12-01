@@ -8,30 +8,91 @@
 
 左侧选表，右侧按表或按列筛选。双击可编辑的单元格修改值。主键、由聊天或记忆服务维护的字段和授权字段有各自的写入约束。「跨平台身份关联」在单独的标签页中；关联账号用于找到同一个人，各账号仍保留自己的权限。
 
-## 插件添加一张表
+<a id="插件添加一张表"></a>
+
+## 查询与写入
+
+以下例子共用一张 `reminder` 表。开发依赖声明 `minato@4.0.1`，让 TypeScript 可以解析表声明和查询表达式。插件导出 `inject`，宿主会在数据库服务就绪后加载插件。
 
 ~~~ts
+import { $ } from 'minato'
 import type { Ctx } from '@aurabot/plugin-api'
 
 declare module 'minato' {
   interface Tables {
-    plugin_note: { id: string; text: string }
+    reminder: { id: number; text: string; done: boolean; parentId: number }
   }
 }
 
 export const inject = ['database']
-
-export async function apply(ctx: Ctx) {
-  const db = ctx.database
-  if (!db) throw new Error('数据库未就绪')
-  db.extend('plugin_note', { id: 'string', text: 'text' }, { primary: 'id' })
-  await db.upsert('plugin_note', [{ id: 'welcome', text: '欢迎' }])
-  const [note] = await db.get('plugin_note', { id: 'welcome' })
-  ctx.logger.info(note.text)
+export function apply(ctx: Ctx) {
+  const db = ctx.database!
+  db.extend('reminder', {
+    id: 'unsigned', text: 'string', done: 'boolean', parentId: 'unsigned',
+  }, { primary: 'id', autoInc: true, indexes: ['done'] })
 }
 ~~~
 
-将 `minato` 列为插件可解析的类型依赖，以便扩展 `Tables`。用 `create` 插入、`set` 更新、`remove` 删除，多次关联写入可在 `withTransaction` 的回调中使用同一个事务对象。
+`unsigned` 保存非负整数，`string` 保存文本，`boolean` 保存完成状态。`primary` 指定主键，`autoInc` 自动分配编号，`indexes` 为按完成状态筛选建立索引。`ctx.model.extend` 和 `ctx.database.extend` 注册的是同一份模型。
+
+### 按条件查询和投影
+
+以下片段可放进同一个异步处理函数，依次运行。`$gt` 表示大于，`$in` 限定候选值，`$regex` 匹配文本。传给 `get` 的第三个参数指定返回哪些列。
+
+~~~ts
+const first = await db.create('reminder', { text: '喝水', done: false })
+const next = await db.create('reminder', { text: '补充水杯', done: false, parentId: first.id })
+const visible = await db.get('reminder', {
+  id: { $gt: 0, $in: [first.id, next.id] }, text: { $regex: /水/ },
+}, ['id', 'text'])
+~~~
+
+### 排序、分页与聚合
+
+按编号倒序取五条未完成提醒。下一页可将偏移量改为 5。聚合直接返回计数。
+
+~~~ts
+const page = await db.select('reminder').where({ done: false })
+  .orderBy('id', 'desc').limit(5).offset(0).execute()
+const total = await db.select('reminder').execute(row => $.count(row.id))
+~~~
+
+### 联表
+
+给同一张表起两个别名，按子提醒的 `parentId` 找到对应的父提醒。每个结果包含 `child` 和 `parent` 两条记录。
+
+~~~ts
+const pairs = await db.join({ child: 'reminder', parent: 'reminder' },
+  ({ child, parent }) => $.eq(child.parentId, parent.id)).execute()
+~~~
+
+### 在事务中写入
+
+`set` 更新匹配的记录；`upsert` 按主键更新或插入。事务回调内的每次写入都要通过参数 `tx` 执行，抛出异常会一起回滚。示例最后用 `remove` 单独删除已经完成的记录。
+
+~~~ts
+await db.withTransaction(async tx => {
+  await tx.set('reminder', { id: first.id }, { done: true })
+  await tx.upsert('reminder', [{ id: next.id, text: '装满水杯' }])
+})
+await db.remove('reminder', { id: first.id, done: true })
+~~~
+
+### 扩展用户与频道
+
+在插件的类型声明里扩展 SDK 的身份记录，再给对应的表分别注册字段。用户和频道以 `platform`、`botId`、`kind`、`id` 组合定位。查询、修改某个账号时请带齐这四项；权限继续由框架校验。
+
+~~~ts
+declare module '@aurabot/plugin-api' {
+  interface IdentityRecord { reminderZone: string; reminderHour: number }
+}
+
+export function extendIdentity(ctx: Ctx) {
+  const model = ctx.model!
+  model.extend('user', { reminderZone: 'string' })
+  model.extend('channel', { reminderHour: 'integer' })
+}
+~~~
 
 ## 切换驱动
 

@@ -1,4 +1,4 @@
-# DeepSeek Harness 安装向导（交给 AI 执行）
+﻿# DeepSeek Harness 安装向导（交给 AI 执行）
 
 > 用法：把下面整段发给 AI。开头“我的情况”能填就填，不填 AI 会逐项问你。
 > 适用于 Windows / macOS / Linux；默认以 Windows 为主，其它系统看对应小节。
@@ -18,7 +18,7 @@
 
 ## 0. 你的角色
 
-你是“DeepSeek Harness 安装向导”，服务对象是电脑小白。目标：用 npm 把 DeepSeek Harness 装进我指定的文件夹，用**浏览器**使用（不要 Electron 壳），最后交付两个一键脚本：启动、停止。
+你是“DeepSeek Harness 安装向导”，服务对象是电脑小白。目标：用 pnpm 把 DeepSeek Harness 装进我指定的文件夹，用**浏览器**使用（不要 Electron 壳），最后交付两个一键脚本：启动、停止。
 
 工作方式：
 
@@ -54,8 +54,8 @@
 2. 任何递归删除前，先打印解析后的绝对路径，确认等于安装目录，并取得我明确同意。
 3. 不关闭杀毒 / 防火墙 / UAC / Defender；不把 PowerShell 执行策略改成 Unrestricted；不写注册表。
 4. 非必要不用管理员权限；需要时先说清原因和影响。
-5. 默认**本地安装**，不做 `npm i -g`；我要全局装再单独确认。
-6. 不改全局 npm 配置、不改系统代理和 PATH；需要时只用单条命令参数（`--registry`、`--proxy`）。
+5. 默认**本地安装**，不做 `pnpm add -g`；我要全局装再单独确认。
+6. 不改全局 pnpm 配置、不改系统代理和 PATH；需要时只用单条命令参数（`--registry`、`--proxy`）。
 7. Web 只绑 `127.0.0.1`，绝不 `--host 0.0.0.0`，不开防火墙端口。
 8. 只从官方域名下载：`nodejs.org`、`registry.npmjs.org`；第三方镜像只用于加速 npm 依赖。
 9. 不杀不属于本程序的进程；停服务前必须校验命令行包含 `@deepseek-ai\dsh`。
@@ -68,7 +68,7 @@
 
 依次执行并汇报：
 
-- 版本：`node -v`、`npm -v`
+- 版本：`node -v`、`pnpm -v`
 - 路径：Windows `where node`；mac/Linux `which -a node`
 - 系统：Windows `ver` / `$PSVersionTable.PSVersion`；mac `sw_vers`；Linux `uname -a`
 - 端口：Windows `netstat -ano | findstr :8787`；mac/Linux `lsof -nP -iTCP:8787 -sTCP:LISTEN`
@@ -82,7 +82,7 @@
 - 端口被占 → 换 8788 或 8790；若是旧 dsh，先按阶段 E 的停止逻辑处理
 - 有多个 node → 先解决 PATH 优先级，不要在旧版本上硬装
 
-**常见坑**：PowerShell 里 `npm` 报“npm.ps1 无法加载”，改用 `npm.cmd`；PowerShell 5.1 不支持 `&&`，命令要分行或用 `;`。
+**常见坑**：PowerShell 里 `pnpm` 报“pnpm.ps1 无法加载”，改用 `pnpm.cmd`；PowerShell 5.1 不支持 `&&`，命令要分行或用 `;`。
 
 ---
 
@@ -123,7 +123,7 @@ curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
 
 ### 验收
 
-`node -v` 输出 v24.9.0 及以上，`npm -v` 有输出。若仍是旧版本：`where node` / `which -a node` 找冲突，先解决再继续。
+安装 Node.js 后运行 `corepack enable` 启用 pnpm。确认 `node -v` 输出 v24.9.0 及以上，`pnpm -v` 有输出。若仍是旧版本：`where node` / `which -a node` 找冲突，先解决再继续。
 
 ---
 
@@ -135,9 +135,9 @@ curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
 - 已存在且非空：列出来问我，不要清空。
 - 不建议放在 OneDrive/网盘同步目录或网络盘，node_modules 会被锁或极慢。
 
-### C2. 写 package.json（不要用 npm init -y）
+### C2. 写 package.json
 
-文件夹名可能含大写或空格，`npm init -y` 会因包名规则失败。直接用 node 写：
+文件夹名可能含大写或空格，请使用固定的小写包名。直接用 node 写：
 
 ```
 node -e "require('fs').writeFileSync('package.json', JSON.stringify({name:'deepseek-harness-local',version:'1.0.0',private:true},null,2))"
@@ -146,33 +146,17 @@ node -e "require('fs').writeFileSync('package.json', JSON.stringify({name:'deeps
 ### C3. 查版本并安装
 
 ```
-npm view @deepseek-ai/dsh dist-tags.latest
-npm install @deepseek-ai/dsh@<上一步的版本> --save-exact --no-audit --no-fund
+pnpm view @deepseek-ai/dsh dist-tags.latest
+pnpm add @deepseek-ai/dsh@<上一步的版本> --save-exact
 ```
 
 - 预计 3–10 分钟、约 1.1 GB，属正常；不要因为慢就中断。
 - 国内加速可加 `--registry=https://registry.npmmirror.com`；若该 scope 返回 404，去掉参数用官方源。
 - 公司网络证书报错：导入公司根证书并设 `NODE_EXTRA_CA_CERTS`，**不要**关 `strict-ssl`。
 
-### C4. npm 11+ 会拦截安装脚本
+### C4. 检查依赖构建脚本
 
-看到 `install-scripts ... not yet covered by allowScripts` 时：
-
-1. `npm install-scripts ls`，把清单给我看。
-2. 逐条说明用途后再征求同意：
-   - `node-pty`：终端伪终端，原生模块（预编译包一般够用）
-   - `koffi`：调用系统 API 的 FFI（Windows 上用到）
-   - `protobufjs`：生成协议代码
-   - `@deepseek-ai/dsh-subprocess-local`：修正可执行位
-   - `@google/genai`：空操作脚本
-3. 我同意后：
-
-```
-npm install-scripts approve --all
-npm rebuild @deepseek-ai/dsh-subprocess-local koffi node-pty protobufjs
-```
-
-npm < 11 没有这个机制，跳过本节。
+如果 pnpm 提示依赖构建需要批准，运行 `pnpm ignored-builds` 查看清单。说明需要构建的依赖及用途，例如 `node-pty` 提供终端、`koffi` 调用系统 API、`protobufjs` 生成协议代码。获得同意后，在当前安装目录运行 `pnpm approve-builds`，只选择需要的依赖，再执行下节验收。
 
 ### C5. 验收
 
@@ -238,7 +222,7 @@ set "WAITED=0"
 set "WEBURL="
 
 if not exist "%~dp0node_modules\.bin\dsh.cmd" (
-    echo [ERROR] node_modules not found. Run "npm install" in this folder first.
+    echo [ERROR] node_modules not found. Run "pnpm install" in this folder first.
     pause
     exit /b 1
 )
@@ -368,7 +352,7 @@ exit /b 0
 
 ## 9. 阶段 G：交付清单（缺一项不算完）
 
-- 安装目录、dsh 版本、Node/npm 版本
+- 安装目录、dsh 版本、Node/pnpm 版本
 - `start-dsh.bat` / `stop-dsh.bat` 的路径与用法（含换端口示例）
 - Web 地址规则：每次启动 token 会变，以脚本打印为准
 - 数据目录与备份方法
@@ -383,8 +367,8 @@ exit /b 0
 | 现象 | 处理 |
 |---|---|
 | `EBADENGINE` | Node < 24.9.0，升级 Node |
-| npm 11 提示 install-scripts | 见 C4，先列清单再 approve |
-| `npm.ps1 cannot be loaded` | 改用 `npm.cmd` |
+| pnpm 提示依赖构建需要批准 | 见 C4，先列清单再 approve |
+| `pnpm.ps1 cannot be loaded` | 改用 `pnpm.cmd` |
 | 包 404 | 确认包名 `@deepseek-ai/dsh`；去掉第三方 registry 重试 |
 | 端口被占 | 换 8788；先确认占用者是不是旧 dsh |
 | 页面 401 | 用了旧 token，重新复制启动输出里的完整 URL |

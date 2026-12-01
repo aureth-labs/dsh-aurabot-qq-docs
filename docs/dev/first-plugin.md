@@ -5,9 +5,9 @@
 ~~~sh
 git clone https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template.git
 cd dsh-aurabot-qq-plugins-template/modules/ping
-npm install
-npm run check
-npm test
+pnpm install
+pnpm run check
+pnpm test
 ~~~
 
 下面就是模板使用的注册方式。`apply` 在插件启动时运行，`action` 在收到匹配的指令时运行。`session.send` 自动回复到当前机器人和会话。

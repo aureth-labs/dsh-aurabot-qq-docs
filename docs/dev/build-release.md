@@ -3,10 +3,10 @@
 在模板仓中，每个插件有独立的版本号、清单、测试和产物。从仓库根目录可以这样验收自动回复示例。
 
 ~~~sh
-npm --prefix modules/auto-reply install
-npm --prefix modules/auto-reply run check
-npm --prefix modules/auto-reply test
-npm run dry-run
+pnpm install --frozen-lockfile
+pnpm --dir modules/auto-reply run check
+pnpm --dir modules/auto-reply test
+pnpm run dry-run
 ~~~
 
 开发依赖中的 `@aurabot/plugin-api` 来自仓库的 `vendor/`。发布给宿主的插件通过 SDK 包名导入接口。`lib/index.js` 是后端入口，有自定义面板的插件还需要 `dist/panel.js`。
