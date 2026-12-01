@@ -2,7 +2,7 @@
 
 内置 SQLite 和社区 JSONL 都能提供 `ctx.database`。业务插件声明依赖，注册自己的表，并通过同一套 API 查询和写入。需要数据库的插件会随服务生命周期启停。
 
-![数据库工作区的表名侧栏、筛选框及跨平台身份关联标签](/console/database.png)
+<ConsoleFigure src="/console/database.png" alt="数据库工作区的表名侧栏、筛选框及跨平台身份关联标签" />
 
 ## 浏览和编辑
 

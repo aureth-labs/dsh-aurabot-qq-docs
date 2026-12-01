@@ -2,7 +2,7 @@
 
 AuraBot 把聊天平台接到 DeepSeek Harness。适配器接收平台事件，框架按会话放行规则分发消息，插件提供指令、工具和记忆。你可以先在浏览器里验证一次完整对话，再接入真实账号。
 
-![工作台中的沙盒机器人、导航和添加机器人入口](/console/workbench.png)
+<ConsoleFigure src="/console/workbench.png" alt="工作台中的沙盒机器人、导航和添加机器人入口" />
 
 ## 第一次对话
 
