@@ -68,7 +68,7 @@ export async function mentionSender(session: Session) {
 
 ### 平台专属消息元素
 
-社区适配器新增专属消息时，推荐用 `适配器名:元素名` 命名，并用同一个名字声明发送能力。例如，OneBot 的「戳一戳」写作 `onebot:poke`。官方 QQ 和 OneBot 的平台名都是 `qq`，插件应向当前机器人实例查询能力。
+专属消息元素的标签名、属性和别名由适配器实现定义。编写插件时，先查适配器文档，按它公布的能力标识调用 `session.bot.supports(...)`，再使用它支持的标签。例如，官方 QQ 和 OneBot 账号的 `bot.platform` 都是 `qq`，其中 OneBot 适配器实现了戳一戳，并将这项发送能力命名为 `onebot:poke`。
 
 下面的插件函数回复当前发言人。支持戳一戳的账号会先发「收到」，再戳对方一次；其他账号只发文字。
 
@@ -90,11 +90,11 @@ AI 回复使用完整的 `<message>` 包裹正文和动作。例如，在 OneBot
 <message>收到<onebot:poke/></message>
 ~~~
 
-在群里主动戳人时，用 `<onebot:poke id="123456"/>` 指定成员的 QQ 号。OneBot 也兼容旧写法 `<poke/>`；新插件、人格提示和文档示例统一使用带前缀的写法。
+在群里主动戳人时，用 `<onebot:poke id="123456"/>` 指定成员的 QQ 号。OneBot 也接受 `<poke/>` 作为别名。为 OneBot 编写新插件或人格提示时，推荐使用 `<onebot:poke/>`。这两种标签都通过 `supports('onebot:poke')` 查询发送能力。
 
 **实现社区适配器时**，可以照着这条发送链路接入自己的元素：
 
-1. 在 Bot 的 `supports(capability)` 中报告当前实例支持的扩展名。需要让 AI 使用时，将元素名加入该实例的 `replyElements`，通过 `replyElementHint` 说明写法和必填属性。
+1. 在适配器文档中列出各扩展元素的标签、属性、别名和对应的发送能力标识。在 Bot 的 `supports(capability)` 中按标识报告当前实例支持的能力。需要让 AI 使用时，将元素名加入该实例的 `replyElements`，通过 `replyElementHint` 说明写法和必填属性。
 2. 在 `createMessageEncoder()` 中为每次发送创建一个 `MessageEncoder`。框架按顺序交付元素树，由编码器的 `visit(element)` 处理元素、校验目标并调用平台接口。
 3. 由适配器决定拆条时机。例如，OneBot 收到「文字 → 戳一戳 → 文字」时，先发前面的文字，再执行戳一戳，最后发余下的文字。对于无法渲染的动作，保留它前后的正文。
 
