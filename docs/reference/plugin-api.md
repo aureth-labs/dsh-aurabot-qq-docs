@@ -66,6 +66,38 @@ export async function mentionSender(session: Session) {
 
 平台专属操作可用 `bot.internal.方法名(params)` 或 `bot.internal(action, params)` 调用。插件可以订阅 `login-added`、`login-updated`、`login-removed` 获取当前实例及其登录信息。
 
+### 平台专属消息元素
+
+社区适配器新增专属消息时，推荐用 `适配器名:元素名` 命名，并用同一个名字声明发送能力。例如，OneBot 的「戳一戳」写作 `onebot:poke`。官方 QQ 和 OneBot 的平台名都是 `qq`，插件应向当前机器人实例查询能力。
+
+下面的插件函数回复当前发言人。支持戳一戳的账号会先发「收到」，再戳对方一次；其他账号只发文字。
+
+~~~ts
+import { h, type Session } from '@aurabot/plugin-api'
+
+export async function acknowledge(session: Session) {
+  const elements = [h.text('收到')]
+  if (session.bot.supports('onebot:poke')) {
+    elements.push(h('onebot:poke', { id: session.userId }))
+  }
+  await session.send(elements)
+}
+~~~
+
+AI 回复使用完整的 `<message>` 包裹正文和动作。例如，在 OneBot 会话中回复当前发言人：
+
+~~~xml
+<message>收到<onebot:poke/></message>
+~~~
+
+在群里主动戳人时，用 `<onebot:poke id="123456"/>` 指定成员的 QQ 号。OneBot 也兼容旧写法 `<poke/>`；新插件、人格提示和文档示例统一使用带前缀的写法。
+
+**实现社区适配器时**，可以照着这条发送链路接入自己的元素：
+
+1. 在 Bot 的 `supports(capability)` 中报告当前实例支持的扩展名。需要让 AI 使用时，将元素名加入该实例的 `replyElements`，通过 `replyElementHint` 说明写法和必填属性。
+2. 在 `createMessageEncoder()` 中为每次发送创建一个 `MessageEncoder`。框架按顺序交付元素树，由编码器的 `visit(element)` 处理元素、校验目标并调用平台接口。
+3. 由适配器决定拆条时机。例如，OneBot 收到「文字 → 戳一戳 → 文字」时，先发前面的文字，再执行戳一戳，最后发余下的文字。对于无法渲染的动作，保留它前后的正文。
+
 ## 存储与会话流水
 
 业务数据使用 `ctx.database` 注册表模型并读写。`ctx.chatLog.read(target, day)` 读取指定会话当天的聊天流水；`await ctx.chatLog.append(target, who, text, userId)` 返回写入是否成功。`ctx.logger` 的读者是排查问题的维护者。需要后续补读的对话应写入聊天流水。[表模型、查询和驱动迁移](./database)
