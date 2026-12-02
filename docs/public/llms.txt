@@ -2,16 +2,34 @@
 
 ## 先做什么
 
-1. 克隆模板，再进入仓库。仓库按插件划分工作区，共用根目录的锁文件，包管理器从主框架的 plugin-api-latest 分支安装 SDK。当前示例有 ping（指令）、remind（定时提醒）、bv-parse（消息匹配）、auto-reply（中间件及自定义面板）。
+在宿主面板里创建本地插件时，脚手架会生成 package.json 和入口 index.ts。安装 SDK 后，直接在这个入口写 apply(ctx, config)。如果要构建可分发的 ZIP，可以从市场插件模板开始：
+
+1. 克隆模板，再进入仓库。仓库按插件划分工作区，共用根目录的锁文件。当前示例有 ping（指令）、remind（定时提醒）、bv-parse（消息匹配）、auto-reply（中间件及自定义面板）。
 
 ~~~sh
 git clone https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template
 cd dsh-aurabot-qq-plugins-template
 ~~~
 
-2. 在 modules/ 下复制最接近需求的示例。要做每天喝水提醒，复制 modules/remind，保留依赖路径，并把一次性定时改为按配置时间触发；确认使用的时区和重启后是否继续。改目录名、作用域包名、导出的 name、指令名和测试。发布流程按包名将版本和产物信息写入仓库根目录的 .aurabot/versions.json。
+2. 在 modules/ 下复制最接近需求的示例。要做每天喝水提醒，复制 modules/remind，保留 SDK 的 plugin-api-latest 分支，把一次性定时改为按配置时间触发，并确认时区和重启后的行为。改目录名、作用域包名、导出的 name、指令名和测试。发布流程按包名将版本和产物信息写入仓库根目录的 .aurabot/versions.json。
 3. 接口以本次安装的 @aurabot/plugin-api 的声明和 API.md 为准。更完整的实例可克隆公开市场仓库，对照 bilibili、qzone、web-search、database-jsonl 的实现。
 https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins
+
+## 安装 API 3 SDK
+
+脚手架和市场模板已经配置好 SDK。新建或复制插件时保留下面的配置即可。aurabot.api 声明宿主识别的插件接口版本，@aurabot/plugin-api 的 GitHub 分支决定构建时使用的 SDK 源码。
+
+~~~json
+{
+  "aurabot": { "api": 3 },
+  "devDependencies": {
+    "@aurabot/plugin-api": "github:aureth-labs/dsh-aurabot-qq-v2#plugin-api-latest"
+  },
+  "scripts": { "postinstall": "aurabot-build-sdk" }
+}
+~~~
+
+GitHub Actions 在构建插件前刷新锁文件中的 SDK 提交。包管理器从主框架的 plugin-api-latest 分支取得源码，aurabot-build-sdk 生成类型声明、开发用运行时代码和手册。插件仓库无需保存 SDK 的 .tgz 压缩包，也无需为每次 SDK 发版更改依赖。安装后在插件目录查阅 node_modules/@aurabot/plugin-api/dist/sdk/API.md。源码从 @aurabot/plugin-api 导入 Schema、h、Bot 和类型。宿主加载插件时提供运行时实现。
 
 ## 环境要求
 
@@ -21,7 +39,7 @@ https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins
 
 服务性社区插件默认按服务命名。包名短名用 ffmpeg、puppeteer；文本转语音、数据库和适配器分别用 tts-xxx、database-xxx 和 adapter-xxx，xxx 写具体实现。FFmpeg 的显示名保留原有大小写。
 
-package.json 的 name 使用自己的 @scope/name，main 指向编译入口 lib/index.js，aurabot.api 为数字 3。有自定义面板时，aurabot.panel 指向构建出的 dist/panel.js。保留模板的 type、scripts、devDependencies 与 tsconfig.json。
+package.json 的 name 使用自己的 @scope/name，type 为 module，aurabot.api 为数字 3。宿主脚手架的 main 指向 ./index.ts。下面的目录结构用于市场模板，main 指向编译入口 lib/index.js。有自定义面板时，aurabot.panel 指向构建出的 dist/panel.js。保留模板的 scripts、devDependencies 与 tsconfig.json。
 
 - src/index.ts 导出插件名、配置及 apply。标准设置由 Schema 自动生成。
 - client/client.ts 导出面板组件，client/Panel.tsx 编写界面，client/panel.css 保存样式。可参考 auto-reply 的读取、暂存、保存和错误提示。
@@ -43,6 +61,8 @@ export function apply(ctx: Ctx) {
   ctx.command('ping').description('检查机器人是否在线').action(({ session }) => session.send('pong'))
 }
 ~~~
+
+资源的初始化和清理可写在同一个 ctx.effect(setup) 中。宿主立即执行 setup，在插件停用时调用它返回的清理函数。只需在停用时执行已有回调时，用 ctx.on('dispose', cleanup)。
 
 ### 标准设置
 
@@ -107,7 +127,17 @@ function saveRules() {
 
 ### 权限与会话目标
 
-权限使用当前发送者的 session.authority。投递目标直接取 session.target，里面包含 platform、botId、type、id。多平台同时登录时，查找机器人须带平台和实例标识。
+权限使用当前发送者的 session.authority。处理当前消息时，用 session.bot 取得接收消息的机器人，用 session.send 回复。已知平台和登录号 selfId 时，在全局机器人列表 ctx.bots 中查找：
+
+~~~ts
+import type { Ctx } from '@aurabot/plugin-api'
+
+export function findNextChatBot(ctx: Ctx, selfId: string) {
+  return ctx.bots.find(b => b.platform === 'nextchat' && b.selfId === selfId)
+}
+~~~
+
+find 未命中时返回 undefined。ctx.bots[0]?.selfId 读取首个机器人的登录号，ctx.bots[0]?.name 读取平台提供的账号名称。列表支持 map 和 filter。ctx.platform('nextchat') 会筛选会话，其 bots 仍包含全局机器人。
 
 ~~~ts
 export function registerAdminCheck(ctx: Ctx) {
@@ -117,6 +147,8 @@ export function registerAdminCheck(ctx: Ctx) {
   })
 }
 ~~~
+
+延迟投递时保存 session.target。它包含 platform、botId、type 和 id。用目标中的 botId 和 platform 取回原来的机器人实例，再按会话类型发送。
 
 ~~~ts
 const target: Target = session.target
@@ -182,9 +214,10 @@ https://aureth-labs.github.io/dsh-aurabot-qq-docs/reference/database#查询与�
 
 ## 自检命令
 
-原样克隆后在仓库根目录运行下列命令。新复制或新增依赖后先执行 pnpm install 更新锁文件，再执行冻结安装。dry-run 会编译并检查 ZIP，产物位于 dist/。
+在模板仓库根目录运行下列命令，按 GitHub Actions 的顺序刷新 SDK、安装依赖并自检。新复制插件或新增其他依赖后，先执行 pnpm install 更新工作区锁文件。dry-run 会编译并检查 ZIP，产物位于 dist/。
 
 ~~~sh
+pnpm -r update @aurabot/plugin-api --lockfile-only
 pnpm install --frozen-lockfile
 pnpm run check
 pnpm test
@@ -193,7 +226,7 @@ pnpm run dry-run
 
 ## 文档链接
 
-- 框架声明与版本接口：https://github.com/aureth-labs/dsh-aurabot-qq-v2/tree/beta/packages/sdk
+- 最新版 SDK 的 API 3 手册：https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/plugin-api-latest/packages/sdk/API.md
 - 可克隆的插件模板：https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template
 - 插件结构：https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/anatomy
 - 自定义面板：https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/panel
