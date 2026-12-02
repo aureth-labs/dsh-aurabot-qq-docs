@@ -41,7 +41,7 @@ GitHub Actions 在构建插件前刷新锁文件中的 SDK 提交。包管理器
 
 package.json 的 name 使用自己的 @scope/name，type 为 module，aurabot.api 为数字 3。宿主脚手架的 main 指向 ./index.ts。下面的目录结构用于市场模板，main 指向编译入口 lib/index.js。有自定义面板时，aurabot.panel 指向构建出的 dist/panel.js。保留模板的 scripts、devDependencies 与 tsconfig.json。
 
-- src/index.ts 导出插件名、配置及 apply。标准设置由 Schema 自动生成。
+- src/index.ts 导出插件名、配置及 apply。可选的字符串导出 usage 用 Markdown 编写，显示在配置页顶部。package.json 的 description 用于市场简介。标准设置由 Schema 自动生成。
 - client/client.ts 导出面板组件，client/Panel.tsx 编写界面，client/panel.css 保存样式。可参考 auto-reply 的读取、暂存、保存和错误提示。
 - build.mjs 编译后端与可选面板，test/ 覆盖插件行为。remind/examples/sdk.ts 是随模板一起做类型检查的独立用法示例。
 
@@ -55,6 +55,7 @@ package.json 的 name 使用自己的 @scope/name，type 为 module，aurabot.ap
 import { Schema, type Ctx } from '@aurabot/plugin-api'
 
 export const name = 'ping'
+export const usage = '发送 `ping` 指令，收到 `pong` 表示机器人在线。'
 export const config = Schema.object({})
 
 export function apply(ctx: Ctx) {

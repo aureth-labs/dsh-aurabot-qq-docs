@@ -22,17 +22,11 @@ pnpm install --frozen-lockfile
 pnpm run build
 ~~~
 
-### Windows 双击启动开发模式 {#windows-dev-bat}
+### 启动开发模式 {#dev-launcher}
 
-1. 在文件资源管理器中打开刚才的 `dsh-aurabot-qq-v2` 文件夹，双击根目录的 **`start-dev.bat`**。如果已有 Harness 实例占用 8787，请先在原窗口正常退出它。
-2. 首次启动时，窗口会显示检测到的 DeepSeek Harness 版本和启动文件路径。路径正确就按回车；也可以粘贴自己的 Harness 安装目录或 `lib\bin.js` 的完整路径，待检测通过后按回车确认。
-3. 浏览器会自动打开 **8787** 的登录页面。保持 BAT 窗口运行，修改后端源码或保存面板 TSX、CSS 时，开发监听会自动处理更新。浏览器提示需要验证时，使用本次终端打印的完整登录链接。
+在包含 `package.json` 的仓库根目录运行 `pnpm dev` 或 `pnpm run dev`。Node 启动 DeepSeek Harness Web、后端 HMR 和面板编译监听。保持终端运行，打开其中打印的完整登录链接。默认端口为 8787，占用时会尝试附近的端口。
 
-以后直接双击同一个 BAT 即可。更换 Harness 安装位置后，在仓库根目录的 PowerShell 运行 `.\start-dev.bat --configure` 重新选择路径。已有 WebUI、只想监听面板改动时，见[开发环境与热重载排查](../dev/develop-framework)。
-
-### 从终端启动
-
-在仓库根目录运行 `pnpm run dev` 进入开发模式，或运行 `pnpm run start` 使用上面构建好的产物。打开本次终端打印的完整登录链接。如果启动器找不到本机 DSH，可将 `DSH_BIN` 指向已安装的 `@deepseek-ai/dsh/lib/bin.js` 后重试。
+启动器可从 PATH 或已保存的安装位置找到 Harness。自定义安装可运行 `pnpm dev --configure` 选择安装目录，或将 `DSH_BIN` 设为 `@deepseek-ai/dsh/lib/bin.js` 的完整路径。使用已构建的发行入口可运行 `pnpm start`。
 
 ## 检查安装结果
 

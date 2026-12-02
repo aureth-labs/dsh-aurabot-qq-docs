@@ -13,4 +13,5 @@
 | --- | --- |
 | QQ 的 OneBot 网关 | [接入 QQ](./qq) |
 | Telegram Bot API | [接入 Telegram](./telegram) |
+| 哔哩哔哩私信和视频评论 | [接入哔哩哔哩](./bilibili) |
 | 测试消息、面板和工具 | [聊天沙盒](../what-is-this) |

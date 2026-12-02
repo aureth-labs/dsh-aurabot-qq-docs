@@ -8,12 +8,28 @@
 
 | 任务 | 使用接口 |
 | --- | --- |
+| 配置页使用说明 | 在插件入口写 `export const usage = '保存后即可发送问候指令。'`。配置页顶部按 Markdown 渲染，省略时隐藏说明。市场列表使用包清单的 `description` |
 | 声明设置 | 导出 `config = Schema.object({...})`。使用 `title`、`description` 和 `default` 提供标签、说明与默认值 |
 | 读取当前设置 | `ctx.config` 读插件配置，`ctx.root.config` 读全局配置 |
 | 保存插件设置 | `ctx.updateConfig(patch)` |
 | 依赖服务 | 导出 `inject = ['database']` 等服务名。可选服务可用 `ctx.services.get(name)` 查询 |
 | 提供服务 | `ctx.provide(name, implementation)` |
 | 诊断运行情况 | `ctx.logger.info(...)`、`warn`、`error` 或 `debug` |
+
+## Python 服务
+
+在「服务 → Python」查看宿主 Python 3 的版本与解释器路径、指定解释器或重新检测。服务停用时，`ctx.python` 为 `null`。插件可以这样读取宿主环境，或为自己的依赖创建独立虚拟环境：
+
+~~~ts
+const python = ctx.python
+if (!python) throw Error('请启用 Python 服务')
+const host = python.detect()
+if (host) ctx.logger.info(`Python ${host.version} · ${host.path}`)
+const executable = await python.prepare(ctx.dataDir('venv'))
+const env = python.detect({ executable, modules: ['numpy'], force: true })
+~~~
+
+`detect()` 返回解释器的绝对路径、完整版本和所查顶层模块的可用状态；找不到可用解释器时返回 `null`。指定 `executable` 时只检查该解释器。`force: true` 会立即复查，默认缓存 30 秒。`prepare()` 接收绝对目录，复用或创建虚拟环境，返回环境内的解释器路径。可指定 `version: '3.12'`。宿主解释器无法创建所需环境时，服务会尝试使用 uv 准备对应版本。首次安装可能需要下载工具和解释器。插件要用 uv 安装业务依赖时，可通过 `await python.ensureUv()` 取得命令或路径。创建过程支持 `signal`，并随调用方或服务停用而取消。插件自行安装和维护其业务依赖。处理音视频时可调用 `ctx.ffmpeg.run(args)`，需要流式输出时通过 `ctx.ffmpeg.path()` 取得可执行文件路径。
 
 ## 指令、工具和中间件
 
@@ -160,5 +176,19 @@ AI 回复使用完整的 `<message>` 包裹正文和动作。例如，在 OneBot
 - 设置页可由 Schema 生成。有自定义面板时，在清单中用 `aurabot.panel` 指向打包好的前端。通过 `ctx.server.post` 等方法注册面板路由，使用 `ctx.server.body(request)` 读取请求体。[TSX 面板示例](../dev/panel)
 - 独立工作台入口用 `ctx.page({ path, name, icon, order, url })` 注册。`ctx.theme(id, theme)` 注册颜色与侧栏、路径栏等外观。插件停止时，对应注册随实例释放。
 - 适配器在清单中声明 `aurabot.kind` 和 `aurabot.platforms`，通过 `ctx.adapter(spec, config)` 注册。连接后返回 Bot，收到消息时由 `runtime.emitMessage` 送入管线。
+
+本机托管前端时，把创建 HTTP 服务的函数交给 `ctx.page()`。框架在监听成功后公布入口，插件卸载时移除页面并关闭连接。
+
+~~~ts
+import { createServer } from 'node:http'
+
+const page = await ctx.page({
+  path: '/hello', name: 'Hello', entry: '/',
+  createServer: () => createServer((_req, res) => res.end('Hello')),
+})
+ctx.logger.info(page.url)
+~~~
+
+框架在本机回环地址 `127.0.0.1` 上分配空闲端口，重启或重载后端口可能变化。需要提前撤下页面时调用 `page.dispose()`。已有外部页面仍可用 `ctx.page({ path, name, url })` 注册。
 
 随包提供的 `API.md` 还收录了模型服务、媒体、浏览器、平台事件和驱动契约。核对某个版本时，以安装包随附的声明为准。[框架 SDK 源码与 API 手册](https://github.com/aureth-labs/dsh-aurabot-qq-v2/tree/beta/packages/sdk)

@@ -2,25 +2,9 @@
 
 主框架在 `dsh-aurabot-qq-v2` 的 `beta` 分支。以下命令都在这份源码仓库的根目录运行。首次使用请按[从源码运行](../guide/install-aurabot#从源码运行-开发者)准备 DSH、安装依赖并构建一次。DSH 的 Web 配置需要加载你正在编辑的这份仓库。
 
-## 已经打开 WebUI，只想改面板
-
-保留当前的 Harness 窗口，在另一个终端运行下面的命令，并保持监听进程运行。
-
-~~~sh
-pnpm run dev:client
-~~~
-
-例如，把 `client/tabs/about/Panel.tsx` 里的副标题注释掉并保存。终端应出现 `[dev] dist/client.js 已更新`，已经打开的「关于」页会重新加载 AuraBot 面板。通过桌面或 BAT 直接启动 Harness 时，宿主可以接收新前端包，但 AuraBot 的 TSX、CSS 需要由这个监听进程重新打包。若终端显示“后台编译已在运行”，已有进程会继续监听。
-
 ## 同时开发后端和面板
 
-**Windows 可以直接双击源码仓库根目录的 `start-dev.bat`。** 首次运行时按下面的步骤确认一次：
-
-1. 查看窗口打印的 Harness 版本和 `lib/bin.js` 路径。若正确，按回车；若要更换，粘贴 Harness 安装目录（例如 `D:\software_apps\DeepSeekharness\dsh`）或完整的 `lib\bin.js` 路径，再按回车确认检测结果。
-2. 启动器固定使用 8787，开启 AuraBot 后端热重载和前端增量编译，并由 Harness 打开带登录信息的浏览器页面。保持这个窗口运行。若提示端口已占用，先在原窗口正常退出旧实例，再双击。
-3. 下次双击会读取 `%LOCALAPPDATA%\AuraBot\dev-harness.json` 里的已确认路径。移动或重装 Harness 后，可以在仓库终端运行 `.\start-dev.bat --configure` 重新选择。
-
-其他平台或希望通过终端自行选择启动端口时，在源码仓库运行：
+在包含 `package.json` 的目录中运行以下命令，也可以简写为 `pnpm dev`。自定义 Harness 安装路径可运行 `pnpm dev --configure`。
 
 ~~~sh
 pnpm run dev
@@ -42,6 +26,6 @@ pnpm run dev
 | 插件与宿主接线 | `packages/modules/`、`packages/app/` | 用沙盒触发，再停用、重载 |
 | 适配器 | `packages/adapters/` | 核对收发、账号和能力 |
 | 控制台 | `client/`、各插件的 `web/` | 浏览器检查桌面与窄屏 |
-| 开发 SDK | `packages/sdk/` | `pnpm run pack:sdk` 后用独立插件编译 |
+| 开发 SDK | `packages/sdk/` | 运行 `pnpm build` 核对 `dist/sdk` 的产物。推送到 `beta` 后，Actions 自动同步源码，插件下次构建时刷新依赖 |
 
 生产入口加载 `lib/`，开发模式加载 TypeScript 源文件。需要验证发行形态时，用 `pnpm run build` 后的 `pnpm run start`。启动地址以本次终端输出为准。

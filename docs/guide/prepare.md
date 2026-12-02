@@ -18,8 +18,8 @@
 ## 下载环境
 
 - <span id="node-js"></span>[Node.js 官方下载](https://nodejs.org/zh-cn/download)。开发者安装后运行 `corepack enable` 启用 pnpm。
-- <span id="python"></span>[Python 官方下载](https://www.python.org/downloads/)。使用本地语音功能时需要虚拟环境。
-- <span id="ffmpeg"></span>[FFmpeg 官方下载](https://ffmpeg.org/download.html)。媒体插件可在配置中指定可执行文件的完整路径。
+- <span id="python"></span>[Python 官方下载](https://www.python.org/downloads/)。「服务 → Python」显示宿主解释器路径和版本，可在这里调整路径。翻唱通过此服务准备独立的 Python 3.12 环境。
+- <span id="ffmpeg"></span>[FFmpeg 官方下载](https://ffmpeg.org/download.html)。在「服务 → FFmpeg」安装或指定可执行文件，翻唱会使用这个路径。
 
 Windows 安装后请将包含 `ffmpeg.exe` 的目录加入 `PATH` 并重新打开终端；Linux 使用 Python 虚拟环境时需要 `python3-venv`。
 

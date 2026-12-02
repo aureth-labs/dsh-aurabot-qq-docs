@@ -2,6 +2,12 @@
 
 几个开关和输入框可以直接用 Schema 生成。需要规则列表、草稿预览或「测试匹配」这样的交互时，可参考 `auto-reply` 的自定义面板。宿主提供 React、UI 组件和插件范围内的 `call`。
 
+## 用配置生成可搜索的单选框
+
+固定选项用 `Schema.union(['foo', 'bar'])`。运行时才能确定的选项用 `Schema.dynamic('glyph.fonts')`，提供列表的插件通过 `ctx.schema.set('glyph.fonts', Schema.union(fontNames))` 注册或更新。两种下拉框展开后都可以输入关键词筛选。用 `.role('radio')` 可将固定候选项并排显示。
+
+像生图模型这样需要按草稿查询的字段，可以声明 `Schema.dynamic('imagegen.models', { refresh: '获取模型', dependencies: ['provider', 'baseUrl', 'apiKey', 'apiKeySet'], allowCustom: true })`。点击按钮时宿主把声明的同级字段交给提供方，用户选中模型或确认手填的 ID 后再保存。完整示例见 SDK 随附的 `API.md`。
+
 ## 三个文件各负责什么
 
 `client/client.ts` 是构建入口，只导出组件。

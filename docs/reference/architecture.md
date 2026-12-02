@@ -10,6 +10,6 @@ AuraBot 的插件上下文、服务注入和生命周期管理参考了 Koishi �
 | 插件 SDK | 提供宿主可用的运行时导出和 TypeScript 声明 |
 | 模块市场 | 根据公开清单生成索引，按版本和校验信息安装发行包 |
 
-以聊天沙盒为例，它依赖数据库服务，启动后注册自己的工作台页面与本地适配器。数据库服务由当前存储驱动支撑。SQLite、JSONL 可通过相同的数据 API 为插件提供读写。
+聊天沙盒由内置适配器 `adapter-sandbox` 提供。它依赖数据库服务，负责本地机器人、工作台页面、聊天历史和附件，并复用 Satori 传输消息。沙盒机器人的 `replyElements` 声明了 `sandbox:markdown`。数据库服务由当前存储驱动支撑。SQLite、JSONL 可通过相同的数据 API 为插件提供读写。
 
 [数据服务与迁移](./database) · [插件启动和停用](./module-api) · [市场发布](../dev/market-publish)

@@ -11,6 +11,7 @@ const guide = [
     items: [
       { text: '平台总览', link: '/guide/platforms/' },
       { text: '接入 Telegram', link: '/guide/platforms/telegram' },
+      { text: '接入哔哩哔哩', link: '/guide/platforms/bilibili' },
       { text: '接入 QQ', link: '/guide/platforms/qq' },
     ],
   },
