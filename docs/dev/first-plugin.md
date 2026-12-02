@@ -29,6 +29,6 @@ export function apply(ctx: Ctx) {
 
 构建后确认 `package.json` 的 `main` 指向 `lib/index.js`。把插件放入本地插件目录，启用后打开管理功能页，在指令列表找到 `ping`。进入聊天沙盒，用实例配置的指令前缀调用它。收到 `pong` 后即可继续增加功能。
 
-复制模板目录创建新插件时，同时更新包名、显示名和版本。保留仓库根目录的 `vendor/`，模板通过相对路径安装项目提供的 SDK 包。
+复制模板目录创建新插件时，同时更新包名、显示名和版本。保留 `package.json` 中的 `@aurabot/plugin-api` 开发依赖，包管理器会从主框架的 SDK 标签安装对应版本。
 
 [查看本地加载步骤](./module-quickstart) · [给插件加配置面板](./panel)

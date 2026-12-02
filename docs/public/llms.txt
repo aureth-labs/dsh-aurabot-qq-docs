@@ -2,7 +2,7 @@
 
 ## 先做什么
 
-1. 克隆模板，再进入仓库。仓库按插件划分工作区，共用根目录的锁文件和 vendor/ 中的 SDK。当前示例有 ping（指令）、remind（定时提醒）、bv-parse（消息匹配）、auto-reply（中间件及自定义面板）。
+1. 克隆模板，再进入仓库。仓库按插件划分工作区，共用根目录的锁文件，包管理器从主框架的版本标签安装 SDK。当前示例有 ping（指令）、remind（定时提醒）、bv-parse（消息匹配）、auto-reply（中间件及自定义面板）。
 
 ~~~sh
 git clone https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template
