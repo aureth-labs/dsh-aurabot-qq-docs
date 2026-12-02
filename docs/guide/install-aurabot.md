@@ -13,19 +13,26 @@
 
 ## 从源码运行（开发者）
 
-在终端中构建当前 beta 分支：
+首次运行时，准备好 Node.js 22.18 或更高版本及 pnpm，在终端中获取并构建 beta 分支。确认 DSH 的 Web 配置加载的是这份源码仓库。
 
 ~~~sh
 git clone --branch beta https://github.com/aureth-labs/dsh-aurabot-qq-v2.git
 cd dsh-aurabot-qq-v2
 pnpm install --frozen-lockfile
 pnpm run build
-pnpm run start
 ~~~
 
-启动脚本使用本机的 DSH。如果提示找不到可执行文件，可将 `DSH_BIN` 指向已安装的 `@deepseek-ai/dsh/lib/bin.js`，再运行启动命令。使用已有 DSH Web 配置时，先确认该配置已加载此仓库的插件入口。开发时的加载方式见[框架开发环境](../dev/develop-framework)。
+### Windows 双击启动开发模式 {#windows-dev-bat}
 
-使用终端打印的完整登录链接打开 WebUI，再进入 AuraBot。端口取决于当前启动配置。裸地址出现 DSH 身份验证提示时，重新打开这次启动输出的链接。
+1. 在文件资源管理器中打开刚才的 `dsh-aurabot-qq-v2` 文件夹，双击根目录的 **`start-dev.bat`**。如果已有 Harness 实例占用 8787，请先在原窗口正常退出它。
+2. 首次启动时，窗口会显示检测到的 DeepSeek Harness 版本和启动文件路径。路径正确就按回车；也可以粘贴自己的 Harness 安装目录或 `lib\bin.js` 的完整路径，待检测通过后按回车确认。
+3. 浏览器会自动打开 **8787** 的登录页面。保持 BAT 窗口运行，修改后端源码或保存面板 TSX、CSS 时，开发监听会自动处理更新。浏览器提示需要验证时，使用本次终端打印的完整登录链接。
+
+以后直接双击同一个 BAT 即可。更换 Harness 安装位置后，在仓库根目录的 PowerShell 运行 `.\start-dev.bat --configure` 重新选择路径。已有 WebUI、只想监听面板改动时，见[开发环境与热重载排查](../dev/develop-framework)。
+
+### 从终端启动
+
+在仓库根目录运行 `pnpm run dev` 进入开发模式，或运行 `pnpm run start` 使用上面构建好的产物。打开本次终端打印的完整登录链接。如果启动器找不到本机 DSH，可将 `DSH_BIN` 指向已安装的 `@deepseek-ai/dsh/lib/bin.js` 后重试。
 
 ## 检查安装结果
 

@@ -24,6 +24,8 @@ pnpm dlx @deepseek-ai/dsh web
 
 打开终端打印的完整 Web 登录链接。添加 `--no-open` 可禁止自动打开浏览器。Node.js 安装入口见 [Node.js 官方下载页](https://nodejs.org/zh-cn/download)。
 
+如果你在 Windows 上开发 AuraBot，准备好源码仓库后，可以双击 `start-dev.bat`，一次启动 Harness 和 AuraBot 热重载。见 [Windows 双击启动开发模式](./install-aurabot#windows-dev-bat)。
+
 ### 交给 AI 独立部署
 
 如果由具备终端权限的 AI 助手部署，可以直接向它发送以下说明文件：
