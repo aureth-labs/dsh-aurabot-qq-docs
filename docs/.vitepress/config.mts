@@ -92,6 +92,7 @@ const reference = [
   { text: '消息处理管线', link: '/reference/design' },
   { text: '框架与插件架构', link: '/reference/architecture' },
   { text: '数据目录与升级', link: '/reference/host-changes' },
+  { text: '更新记录', link: 'https://github.com/aureth-labs/dsh-aurabot-qq-docs/blob/main/CHANGELOG.md' },
   { text: '第三方声明与致谢', link: '/reference/third-party' },
 ]
 
