@@ -1,10 +1,10 @@
-# SDK 接口参考
+# 插件 API 3 参考
 
-从 `@aurabot/plugin-api` 根入口导入。`Schema` 描述配置和工具参数，`h` 构造平台消息，`Bot` 是适配器的基类。`Ctx`、`Session`、`ToolSpec` 等通过 `import type` 导入。在 VS Code 对符号使用「转到定义」，即可进入对应领域的声明文件。
+在插件的 `package.json` 中声明 `"aurabot": { "api": 3 }`。从 `@aurabot/plugin-api` 根入口导入。`Schema` 描述配置和工具参数，`h` 构造平台消息，`Bot` 是适配器的基类。`Ctx`、`Session`、`ToolSpec` 等通过 `import type` 导入。在 VS Code 对符号使用「转到定义」，即可进入对应领域的声明文件。
 
 ## 插件的生命周期
 
-加载器读取包清单的 `main`，加载具名导出的 `apply(ctx, config)`。每个实例有自己的 `ctx.instanceId`、配置和作用域。网络请求使用 `ctx.http`，定时任务用 `ctx.setInterval(ms, fn)`，这样停用或重载时框架能取消任务。插件专属文件使用 `ctx.dataDir(...)`，可再生成的临时文件使用 `ctx.tempDir(...)`。
+加载器读取包清单的 `main`，加载具名导出的 `apply(ctx, config)`。每个实例有自己的 `ctx.instanceId`、配置和作用域。网络请求使用 `ctx.http`，定时任务用 `ctx.setInterval(fn, ms)`，这样停用或重载时框架能取消任务。插件专属文件使用 `ctx.dataDir(...)`，可再生成的临时文件使用 `ctx.tempDir(...)`。
 
 | 任务 | 使用接口 |
 | --- | --- |
@@ -38,6 +38,54 @@ export function apply(ctx: Ctx) {
 
 指令用 `.authority(level)` 声明最低等级。按会话提供工具时使用 `ctx.tool(where => ...)`，当前发言人的等级取 `where.session?.authority`。涉及授权的操作应在执行时再次校验发起者和目标等级。`session.authority` 为 0 表示黑名单，4 为管理员，5 为拥有者。
 
+## 插件上下文
+
+| 接口 | API 3 行为 |
+| --- | --- |
+| `ctx.on('dispose', cleanup)` | 在实例停用或重载时执行 `cleanup`。 |
+| `ctx.effect(setup)` | 立即执行 `setup`。其返回值可以是清理函数或带 `dispose()` 方法的对象，宿主在实例停用时释放资源。 |
+| `ctx.once`、`ctx.debounce` | once 收到首个符合筛选条件的事件后立即取消订阅。debounce 在等待期结束后使用最后一次调用的参数，停用插件会取消待执行的回调。 |
+| `ctx.setTimeout(fn, ms)`、`ctx.setInterval(fn, ms)` | 回调在前，毫秒在后。 |
+| `ctx.platform(...).self(...)` | 筛选器可链式使用。user、guild、channel、private 根据会话身份过滤，union、intersect、exclude 可组合条件。子上下文仍能读取全局机器人数组。 |
+| `ctx.command(signature, description).option(...).action(...)` | 参数按签名解析，选项在 argv.options 中。argv.args 是位置参数数组，AuraBot 的 argv.rawArgs 保留原始参数文本。 |
+| `ctx.inject(['服务名'], child => …)` | 服务就绪后激活子插件。服务移除时释放其注册项，再次提供服务时重新激活。 |
+| `ctx.i18n`、`ctx.component`、`ctx.match` | 分别用于本地化、渲染出站消息元素和匹配入站文本。 |
+| `ctx.http` | 加载 HTTP 服务后，`await ctx.http(url)` 返回含 status、headers 和 data 的响应，get、post 等返回解码后的内容。需要 Fetch Response 时用 `ctx.http.fetch(url, init)`。 |
+| `ctx.model.extend(...)` | 可在数据库驱动启动前声明模型。数据库服务就绪或更换后，会收到仍在使用的声明。 |
+| `ctx.broadcast(['平台:频道'], content, forced?)` | 向列表中已分配给机器人的频道发送消息。默认跳过静默频道，返回平台消息 ID。 |
+| `ctx.broadcastTo(bot, channelIds, content)` | 使用指定机器人发送，返回每个目标的发送结果。 |
+
+~~~ts
+import type { Ctx } from '@aurabot/plugin-api'
+
+export function apply(ctx: Ctx) {
+  const scope = ctx.platform('nextchat').self('42')
+  scope.command('lookup <name:string>', '按名称查询')
+    .option('limit', '-n <count:number>')
+    .action(({ options }, name) => `${name} / ${options.limit ?? 1}`)
+
+  const bot = ctx.bots.find(b => b.platform === 'nextchat' && b.selfId === '42')
+  if (bot) ctx.logger.info(bot.name ?? bot.selfId)
+}
+~~~
+
+<details>
+<summary>按用途查看插件上下文入口</summary>
+
+| 用途 | 入口 |
+| --- | --- |
+| 上下文和配置 | `root`、`app`、`config`、`options`、`baseDir`、`extend` |
+| 插件生命周期 | `scope`、`registry`、`lifecycle`、`effect`、`collect`、`plugin`、`inject` |
+| 服务 | `reflect`、`get`、`set`、`provide`、`isolate`、`intercept` |
+| 事件 | `on`、`once`、`before`、`emit`、`parallel`、`serial`、`bail`、`chain`、`waterfall` |
+| 会话筛选 | `filter`、`any`、`never`、`union`、`intersect`、`exclude`、`platform`、`self`、`user`、`guild`、`channel`、`private` |
+| 消息与指令 | `bots`、`broadcast`、`component`、`command`、`match`、`middleware` |
+| 定时和通用服务 | `timer`、`setTimeout`、`setInterval`、`sleep`、`throttle`、`debounce`、`logger`、`schema`、`i18n`、`permissions`、`model`、`http` |
+
+</details>
+
+数据库驱动、控制台和其他插件可以向上下文注册服务。插件可通过 `ctx.inject` 声明依赖，让框架在服务就绪时启动对应功能。
+
 ## 消息与机器人
 
 `session` 对应一次入站事件。使用 `session.bot` 取得接收消息的机器人，`session.target` 标识具体会话。向其他会话发送时，使用相应平台和机器人实例。保留平台传回的字符串 ID。
@@ -55,7 +103,12 @@ export async function mentionSender(session: Session) {
 | 回复当前会话 | `await session.send(content)`，返回平台消息 ID 数组 |
 | 读取引用 | `session.quote`，可用字段取决于适配器 |
 | 等待补充输入 | `await session.prompt(timeoutMs)` |
-| 找到指定机器人 | `ctx.bots.get(botId, platform)` |
+| 按实例 ID 找机器人 | `ctx.bots.get(botId, platform)` |
+| 按平台和登录号找机器人 | `ctx.bots.find(b => b.platform === 'nextchat' && b.selfId === selfId)`，未找到时返回 undefined |
+| 取首个机器人及其登录资料 | `const bot = ctx.bots[0]`。通过 `bot?.selfId`、`bot?.user.name`、`bot?.nick` 和 `bot?.avatar` 同步读取，空列表或缺少资料时相应值为 undefined |
+| 按平台和登录号组成的 sid 查找 | `ctx.bots['nextchat:42']` 返回全局注册顺序中首个匹配实例，`bot.sid` 由平台和登录号组成。`bot.userId` 等于 `bot.selfId` |
+| 读名称和状态 | `bot.name` 等于 `bot.user.name`。连接中及在线时 `bot.isActive` 为 true，在线时 `bot.status === 'online'` |
+| 枚举全部机器人的登录号 | `ctx.bots.map(b => b.selfId)` |
 | 查询平台历史 | `await bot.getMessagePage(channelId, query)`，读取 `data` 和翻页游标 |
 | 查询消息元素支持情况 | `bot.supports(capability)`，例如 `bot.supports('image')`。图片、文件等元素交给适配器渲染 |
 | 查询实例方法 | `bot.supportsApi('editMessage')` 或 `bot.supportsApi('deleteMessage')` |

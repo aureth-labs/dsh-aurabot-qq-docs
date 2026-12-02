@@ -1,4 +1,4 @@
-﻿# AuraBot v2 插件开发指南（给 AI 助手）
+﻿# AuraBot 插件 API 3 开发指南（给 AI 助手）
 
 ## 先做什么
 
@@ -21,7 +21,7 @@ https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins
 
 服务性社区插件默认按服务命名。包名短名用 ffmpeg、puppeteer；文本转语音、数据库和适配器分别用 tts-xxx、database-xxx 和 adapter-xxx，xxx 写具体实现。FFmpeg 的显示名保留原有大小写。
 
-package.json 的 name 使用自己的 @scope/name，main 指向编译入口 lib/index.js，aurabot.api 为数字 2。有自定义面板时，aurabot.panel 指向构建出的 dist/panel.js。保留模板的 type、scripts、devDependencies 与 tsconfig.json。
+package.json 的 name 使用自己的 @scope/name，main 指向编译入口 lib/index.js，aurabot.api 为数字 3。有自定义面板时，aurabot.panel 指向构建出的 dist/panel.js。保留模板的 type、scripts、devDependencies 与 tsconfig.json。
 
 - src/index.ts 导出插件名、配置及 apply。标准设置由 Schema 自动生成。
 - client/client.ts 导出面板组件，client/Panel.tsx 编写界面，client/panel.css 保存样式。可参考 auto-reply 的读取、暂存、保存和错误提示。
@@ -120,12 +120,12 @@ export function registerAdminCheck(ctx: Ctx) {
 
 ~~~ts
 const target: Target = session.target
-ctx.setTimeout(delay * 60_000, async () => {
+ctx.setTimeout(async () => {
   const bot = ctx.bots.get(target.botId, target.platform)
   if (bot?.status !== 'online') return
   if (target.type === 'private') await bot.sendPrivateMessage(target.id, text)
   else await bot.sendMessage(target.id, text)
-})
+}, delay * 60_000)
 ~~~
 
 ### 聊天流水
@@ -146,11 +146,11 @@ export async function recordDelivery(ctx: Ctx, target: Target, text: string, day
 
 ~~~ts
 export function checkReminderSource(ctx: Ctx, url: URL) {
-  ctx.setInterval(60_000, async () => {
+  ctx.setInterval(async () => {
     if (!ctx.http) return
-    const response = await ctx.http.head(url)
+    const response = await ctx.http.fetch(url, { method: 'HEAD' })
     if (!response.ok) ctx.logger.warn('提醒服务响应 ' + response.status)
-  })
+  }, 60_000)
 }
 ~~~
 
