@@ -14,6 +14,14 @@ pnpm run dev:client
 
 ## 同时开发后端和面板
 
+**Windows 可以直接双击源码仓库根目录的 `start-dev.bat`。** 首次运行时按下面的步骤确认一次：
+
+1. 查看窗口打印的 Harness 版本和 `lib/bin.js` 路径。若正确，按回车；若要更换，粘贴 Harness 安装目录（例如 `D:\software_apps\DeepSeekharness\dsh`）或完整的 `lib\bin.js` 路径，再按回车确认检测结果。
+2. 启动器固定使用 8787，开启 AuraBot 后端热重载和前端增量编译，并由 Harness 打开带登录信息的浏览器页面。保持这个窗口运行。若提示端口已占用，先在原窗口正常退出旧实例，再双击。
+3. 下次双击会读取 `%LOCALAPPDATA%\AuraBot\dev-harness.json` 里的已确认路径。移动或重装 Harness 后，可以在仓库终端运行 `.\start-dev.bat --configure` 重新选择。
+
+其他平台或希望通过终端自行选择启动端口时，在源码仓库运行：
+
 ~~~sh
 pnpm run dev
 ~~~
