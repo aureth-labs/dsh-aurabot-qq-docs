@@ -9,6 +9,6 @@ pnpm --dir modules/auto-reply test
 pnpm run dry-run
 ~~~
 
-开发依赖中的 `@aurabot/plugin-api` 由包管理器从主框架仓库的版本标签安装。发布给宿主的插件通过 SDK 包名导入接口。`lib/index.js` 是后端入口，有自定义面板的插件还需要 `dist/panel.js`。
+开发依赖中的 `@aurabot/plugin-api` 由包管理器从主框架仓库的源码标签安装。`aurabot-build-sdk` 用这些源码生成 SDK 的 JavaScript 和类型声明。模板会在安装和构建时调用该命令。发布给宿主的插件通过 SDK 包名导入接口。`lib/index.js` 是后端入口，有自定义面板的插件还需要 `dist/panel.js`。
 
 发行前核对 ZIP 的 `package.json`、入口、README 和 LICENSE。模板的发布脚本根据插件版本生成 Release 产物，并把下载地址、大小和 SHA-256 写入清单。更新插件时递增该插件的版本号。详见[市场收录](./market-publish)。
