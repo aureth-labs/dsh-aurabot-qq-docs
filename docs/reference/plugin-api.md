@@ -4,7 +4,7 @@
 
 ## 插件的生命周期
 
-加载器读取包清单的 `main`，加载具名导出的 `apply(ctx, config)`。每个实例有自己的 `ctx.instanceId`、配置和取消信号。请求可传入 `ctx.signal`，定时任务用 `ctx.setInterval(ms, fn)`，这样停用或重载时框架能取消任务。插件专属文件使用 `ctx.dataDir(...)`，可再生成的临时文件使用 `ctx.tempDir(...)`。
+加载器读取包清单的 `main`，加载具名导出的 `apply(ctx, config)`。每个实例有自己的 `ctx.instanceId`、配置和作用域。网络请求使用 `ctx.http`，定时任务用 `ctx.setInterval(ms, fn)`，这样停用或重载时框架能取消任务。插件专属文件使用 `ctx.dataDir(...)`，可再生成的临时文件使用 `ctx.tempDir(...)`。
 
 | 任务 | 使用接口 |
 | --- | --- |

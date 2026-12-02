@@ -142,12 +142,13 @@ export async function recordDelivery(ctx: Ctx, target: Target, text: string, day
 
 ### 定时任务与取消
 
-周期工作用 ctx.setInterval，单次提醒用 ctx.setTimeout；插件卸载会清理定时器。下面的地址由开发者配置为可信的提醒服务，请求使用 ctx.signal 随插件卸载取消。
+周期工作用 ctx.setInterval，单次提醒用 ctx.setTimeout；插件卸载会清理定时器。下面的地址由开发者配置为可信的提醒服务，ctx.http 请求随调用它的插件卸载自动取消。
 
 ~~~ts
 export function checkReminderSource(ctx: Ctx, url: URL) {
   ctx.setInterval(60_000, async () => {
-    const response = await fetch(url, { method: 'HEAD', signal: ctx.signal })
+    if (!ctx.http) return
+    const response = await ctx.http.head(url)
     if (!response.ok) ctx.logger.warn('提醒服务响应 ' + response.status)
   })
 }
