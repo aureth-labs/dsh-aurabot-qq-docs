@@ -1,5 +1,7 @@
 # 框架、插件和市场
 
+AuraBot 的插件上下文、服务注入和生命周期管理参考了 Koishi 的架构设计。AuraBot 使用 Cordis 4 管理插件实例。 [第三方声明与致谢](./third-party)
+
 | 组件 | 职责 |
 | --- | --- |
 | DeepSeek Harness | 提供模型会话、工作区与 WebUI 宿主 |

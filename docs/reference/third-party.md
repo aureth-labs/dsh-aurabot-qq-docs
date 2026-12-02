@@ -2,6 +2,14 @@
 
 AuraBot 主仓库采用 MIT 许可证，完整文本见主仓库的 `LICENSE`。本页记录移植、参考和运行依赖的第三方项目。涉及代码移植的部分保留对应许可原文，更新相关文件时不得删除这些声明。
 
+主仓库随源码分发的声明见 [THIRD-PARTY-NOTICES.md](https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/beta/THIRD-PARTY-NOTICES.md)。
+
+## 架构与接口参考
+
+AuraBot 的插件上下文、服务注入和生命周期管理参考了 Koishi 的架构设计。AuraBot 使用 Cordis 4 管理插件实例。 [Koishi 项目](https://github.com/koishijs/koishi) · [MIT 许可证](https://github.com/koishijs/koishi/blob/master/LICENSE)
+
+Silk 服务的编解码接口参考了 idranme 的插件设计。[上游接口](https://github.com/idranme/koishi-plugin-silk/blob/main/src/index.ts)
+
 ## 历史版本的桌宠素材
 
 v2 已移除桌宠。旧版素材的许可记录保留如下。署名与许可信息见[社区模块仓库](https://github.com/aureth-labs/dsh-aurabot-qq-mods)的 `modules/pet/THIRD-PARTY-NOTICES.md` 和 README。
@@ -12,10 +20,10 @@ v2 已移除桌宠。旧版素材的许可记录保留如下。署名与许可�
 | --- | --- |
 | 项目 | [Mieksido/surfcore](https://github.com/Mieksido/surfcore) |
 | 许可 | MIT |
-| 移植范围 | `src/purpose/engine.js` 的纯逻辑核心：配置归一化、排程、素材摘要、目标假设、候选选择、提示词构建、回执解析、状态迁移 |
+| 移植范围 | `packages/modules/purpose/impl/engine/` 中的核心逻辑：配置归一化、排程、素材摘要、目标假设、候选选择、提示词构建、回执解析、状态迁移 |
 | 来源文件 | 该项目的 `src/purpose-engine.js` |
 
-`src/purpose/module.js` 和 `src/modules/purpose/index.js` 是 AuraBot 新增的接入代码，不属于移植范围。移植逻辑已按 AuraBot 的模块接口和配置方式调整。
+AuraBot 在内置目的引擎插件中接入这些逻辑。
 
 ```text
 MIT License
