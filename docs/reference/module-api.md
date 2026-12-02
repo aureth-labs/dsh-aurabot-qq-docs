@@ -6,7 +6,8 @@
 | --- | --- | --- |
 | package.json | `name`、`version`、`main` | 包标识、更新判断、后端入口 |
 | package.json 的 aurabot | `api: 3`、`displayName`、`platforms` | 插件接口版本、显示名、平台范围 |
-| package.json 的 aurabot | `panel`、`artifact` | 面板入口和发行包信息 |
+| package.json 的 aurabot | `panel` | 面板入口 |
+| 仓库根目录的 `.aurabot/versions.json` | 每个包的 `version`、`artifact` | 发行包地址、字节数与 SHA-256 |
 | 插件入口 | `config` 或 `Config` | 实例配置的 Schema 和默认值 |
 | 插件入口 | `inject` | 启动前需要满足的服务 |
 | 插件入口 | `apply` | 注册指令、中间件、路由、工具或服务 |

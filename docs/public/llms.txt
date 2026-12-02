@@ -2,14 +2,14 @@
 
 ## 先做什么
 
-1. 克隆模板，再进入仓库。仓库按插件划分工作区，共用根目录的锁文件，包管理器从主框架的版本标签安装 SDK。当前示例有 ping（指令）、remind（定时提醒）、bv-parse（消息匹配）、auto-reply（中间件及自定义面板）。
+1. 克隆模板，再进入仓库。仓库按插件划分工作区，共用根目录的锁文件，包管理器从主框架的 plugin-api-latest 分支安装 SDK。当前示例有 ping（指令）、remind（定时提醒）、bv-parse（消息匹配）、auto-reply（中间件及自定义面板）。
 
 ~~~sh
 git clone https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template
 cd dsh-aurabot-qq-plugins-template
 ~~~
 
-2. 在 modules/ 下复制最接近需求的示例。要做每天喝水提醒，复制 modules/remind，保留依赖路径，并把一次性定时改为按配置时间触发；确认使用的时区和重启后是否继续。改目录名、作用域包名、导出的 name、指令名和测试。若复制的清单中有 aurabot.artifact，删除旧的产物记录。
+2. 在 modules/ 下复制最接近需求的示例。要做每天喝水提醒，复制 modules/remind，保留依赖路径，并把一次性定时改为按配置时间触发；确认使用的时区和重启后是否继续。改目录名、作用域包名、导出的 name、指令名和测试。发布流程按包名将版本和产物信息写入仓库根目录的 .aurabot/versions.json。
 3. 接口以本次安装的 @aurabot/plugin-api 的声明和 API.md 为准。更完整的实例可克隆公开市场仓库，对照 bilibili、qzone、web-search、database-jsonl 的实现。
 https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins
 
