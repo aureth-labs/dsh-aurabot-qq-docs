@@ -1,6 +1,6 @@
 # 安装 DeepSeek Harness
 
-先安装并启动 DSH，再安装 AuraBot。Node.js 是否需要安装取决于所选发行版，详见[安装准备](prepare.md)。
+先安装并启动 DSH，再安装 AuraBot。
 
 ## 选择安装方式
 
@@ -12,7 +12,7 @@
 
 ### 命令行启动（开发用途）
 
-::: tip 只有开发时才需要 npx
+::: tip 只有开发DeepSeek harness插件时才需要 npx
 npx 方式适合开发 DeepSeek Harness 或 AuraBot 插件的人。只想使用 AuraBot 的话，安装桌面版就够了，不需要用 npx。
 :::
 

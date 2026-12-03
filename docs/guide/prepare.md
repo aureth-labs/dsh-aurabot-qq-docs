@@ -1,6 +1,12 @@
 # 安装准备
 
-开始前准备运行环境、机器人账号和模型服务。Node.js 不是必需项：DSH 桌面发行版可能已经包含运行环境；只有从命令行启动、从源码开发或构建插件时才需要自行安装。Python 与 FFmpeg 按所用功能安装。
+开始前准备运行环境、机器人账号和模型服务。
+
+**Node.js 不是必需项**：DSH 桌面发行版可能已经包含运行环境；
+
+只有从命令行启动、从源码开发或构建插件时才需要自行安装。
+
+Python 与 FFmpeg 按所用功能安装。
 
 ## 环境清单
 
@@ -16,6 +22,8 @@
 手机上的 Termux 和 Docker 可以用于实验，但不适合作为长期运行环境。后台限制、存储权限和多媒体依赖都会增加维护成本。
 
 ## 下载环境
+
+下面的环境按需选装哦，可以跳过，需要的时候再装。
 
 - <span id="node-js"></span>[Node.js 官方下载](https://nodejs.org/zh-cn/download)。开发者安装后运行 `corepack enable` 启用 pnpm。
 - <span id="python"></span>[Python 官方下载](https://www.python.org/downloads/)。「服务 → Python」显示宿主解释器路径和版本，可在这里调整路径。翻唱通过此服务准备独立的 Python 3.12 环境。

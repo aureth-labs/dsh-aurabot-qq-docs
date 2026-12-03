@@ -31,10 +31,5 @@ import ConsoleFigure from './ConsoleFigure.vue'
         </nav>
       </section>
     </div>
-    <aside class="home-related">
-      <div><a :href="withBase('/reference/database')">存下插件数据 <span aria-hidden="true">↗</span></a>
-      <p>声明表模型，通过同一套接口在 SQLite 或 JSONL 中读写。</p></div>
-      <a :href="withBase('/features/')">浏览全部功能 <span aria-hidden="true">→</span></a>
-    </aside>
   </main>
 </template>
