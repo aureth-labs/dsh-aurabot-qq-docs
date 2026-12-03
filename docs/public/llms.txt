@@ -39,6 +39,8 @@ GitHub Actions 在构建插件前刷新锁文件中的 SDK 提交。包管理器
 
 服务性社区插件默认按服务命名。包名短名用 ffmpeg、puppeteer；文本转语音、数据库和适配器分别用 tts-xxx、database-xxx 和 adapter-xxx，xxx 写具体实现。FFmpeg 的显示名保留原有大小写。
 
+开发适配器时，在连接返回的 Bot 上实现 supports(capability, type?)。例如，目标是私信时用 bot.supports('image', 'private') 判断是否能发图。框架由此向模型说明当前会话缺少的 Satori 元素，并从实例的 replyElements 读取可用的平台扩展、语法和示例。本地文件读取、编码与平台上传由适配器负责。
+
 package.json 的 name 使用自己的 @scope/name，type 为 module，aurabot.api 为数字 3。宿主脚手架的 main 指向 ./index.ts。下面的目录结构用于市场模板，main 指向编译入口 lib/index.js。有自定义面板时，aurabot.panel 指向构建出的 dist/panel.js。保留模板的 scripts、devDependencies 与 tsconfig.json。
 
 - src/index.ts 导出插件名、配置及 apply。可选的字符串导出 usage 用 Markdown 编写，显示在配置页顶部。package.json 的 description 用于市场简介。标准设置由 Schema 自动生成。

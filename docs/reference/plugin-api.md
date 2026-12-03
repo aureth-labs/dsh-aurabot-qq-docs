@@ -65,7 +65,7 @@ export function apply(ctx: Ctx) {
 | `ctx.platform(...).self(...)` | 筛选器可链式使用。user、guild、channel、private 根据会话身份过滤，union、intersect、exclude 可组合条件。子上下文仍能读取全局机器人数组。 |
 | `ctx.command(signature, description).option(...).action(...)` | 参数按签名解析，选项在 argv.options 中。argv.args 是位置参数数组，AuraBot 的 argv.rawArgs 保留原始参数文本。 |
 | `ctx.inject(['服务名'], child => …)` | 服务就绪后激活子插件。服务移除时释放其注册项，再次提供服务时重新激活。 |
-| `ctx.i18n`、`ctx.component`、`ctx.match` | 分别用于本地化、渲染出站消息元素和匹配入站文本。 |
+| `ctx.component`、`ctx.match` | 分别用于渲染出站消息元素和匹配入站文本。 |
 | `ctx.http` | 加载 HTTP 服务后，`await ctx.http(url)` 返回含 status、headers 和 data 的响应，get、post 等返回解码后的内容。需要 Fetch Response 时用 `ctx.http.fetch(url, init)`。 |
 | `ctx.model.extend(...)` | 可在数据库驱动启动前声明模型。数据库服务就绪或更换后，会收到仍在使用的声明。 |
 | `ctx.broadcast(['平台:频道'], content, forced?)` | 向列表中已分配给机器人的频道发送消息。默认跳过静默频道，返回平台消息 ID。 |
@@ -96,7 +96,7 @@ export function apply(ctx: Ctx) {
 | 事件 | `on`、`once`、`before`、`emit`、`parallel`、`serial`、`bail`、`chain`、`waterfall` |
 | 会话筛选 | `filter`、`any`、`never`、`union`、`intersect`、`exclude`、`platform`、`self`、`user`、`guild`、`channel`、`private` |
 | 消息与指令 | `bots`、`broadcast`、`component`、`command`、`match`、`middleware` |
-| 定时和通用服务 | `timer`、`setTimeout`、`setInterval`、`sleep`、`throttle`、`debounce`、`logger`、`schema`、`i18n`、`permissions`、`model`、`http` |
+| 定时和通用服务 | `timer`、`setTimeout`、`setInterval`、`sleep`、`throttle`、`debounce`、`logger`、`schema`、`permissions`、`model`、`http` |
 
 </details>
 
@@ -163,8 +163,8 @@ AI 回复使用完整的 `<message>` 包裹正文和动作。例如，在 OneBot
 
 **实现社区适配器时**，可以照着这条发送链路接入自己的元素：
 
-1. 在适配器文档中列出各扩展元素的标签、属性、别名和对应的发送能力标识。在 Bot 的 `supports(capability)` 中按标识报告当前实例支持的能力。需要让 AI 使用时，将元素名加入该实例的 `replyElements`，通过 `replyElementHint` 说明写法和必填属性。
-2. 在 `createMessageEncoder()` 中为每次发送创建一个 `MessageEncoder`。框架按顺序交付元素树，由编码器的 `visit(element)` 处理元素、校验目标并调用平台接口。
+1. 在机器人的 `supports(capability, type?)` 中报告当前编码器支持的元素。已知目标时可传 `private`、`group` 或 `channel`。模型会收到相对于标准元素的缺项，以及该账号的 `replyElements` 中声明的平台扩展用法。扩展声明通过 `description`、`example` 和可选的 `attributes`、`body` 说明写法。
+2. 在 `createMessageEncoder()` 中为每次发送创建一个 `MessageEncoder`。框架按顺序交付元素树，编码器负责校验目标、读取媒体和调用平台上传及发送接口。插件查询 `bot.supports('image')` 即可判断是否能发图。
 3. 由适配器决定拆条时机。例如，OneBot 收到「文字 → 戳一戳 → 文字」时，先发前面的文字，再执行戳一戳，最后发余下的文字。对于无法渲染的动作，保留它前后的正文。
 
 ## 存储与会话流水
