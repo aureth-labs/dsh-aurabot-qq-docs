@@ -8,6 +8,8 @@
 
 像生图模型这样需要按草稿查询的字段，可以声明 `Schema.dynamic('imagegen.models', { refresh: '获取模型', dependencies: ['provider', 'baseUrl', 'apiKey', 'apiKeySet'], allowCustom: true })`。点击按钮时宿主把声明的同级字段交给提供方，用户选中模型或确认手填的 ID 后再保存。完整示例见 SDK 随附的 `API.md`。
 
+在自定义面板里，需要把 `ui.Schema` 片段交给 `<ui.SchemaField />` 时，统一通过 `ui.schemaToField(schema, key)` 转换（不再使用旧版 `.toField()` 方法）。
+
 ## 三个文件各负责什么
 
 `client/client.ts` 是构建入口，只导出组件。

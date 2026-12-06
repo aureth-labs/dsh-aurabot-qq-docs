@@ -9,8 +9,9 @@
 | 任务 | 使用接口 |
 | --- | --- |
 | 配置页使用说明 | 在插件入口写 `export const usage = '保存后即可发送问候指令。'`。配置页顶部按 Markdown 渲染，省略时隐藏说明。市场列表使用包清单的 `description` |
-| 声明设置 | 导出 `config = Schema.object({...})`。使用 `title`、`description` 和 `default` 提供标签、说明与默认值 |
-| 读取当前设置 | `ctx.config` 读插件配置，`ctx.root.config` 读全局配置 |
+| 声明设置 | 导出 `config = Schema.object({...})`（基于 `@deepseek-ai/schemastery`）。使用 `title`、`description` 和 `default` 提供标签、说明与默认值；读取默认值或校验使用 `schemaDefaults`、`schemaToSettings`、`schemaToField`、`validateSchema` |
+| 读取当前设置 | `ctx.config` 读默认插件配置，`ctx.configForBot(bot)` 读按机器人覆盖后的生效配置，`ctx.root.config` 读全局配置 |
+| 按机器人运行隔离 | `ctx.botScope(bot)` / `ctx.forBot(bot, factory)` 提供按机器人隔离的队列（`enqueue`）、状态缓存（`state`）和独立数据/临时目录 |
 | 保存插件设置 | `ctx.updateConfig(patch)` |
 | 依赖服务 | 导出 `inject = ['database']` 等服务名。可选服务可用 `ctx.services.get(name)` 查询 |
 | 提供服务 | `ctx.provide(name, implementation)` |
@@ -91,6 +92,7 @@ export function apply(ctx: Ctx) {
 | 用途 | 入口 |
 | --- | --- |
 | 上下文和配置 | `root`、`app`、`config`、`options`、`baseDir`、`extend` |
+| 按机器人覆盖与隔离 | `configForBot`、`botScope`、`forBot`、`botScopes`、`disposeBotScope` |
 | 插件生命周期 | `scope`、`registry`、`lifecycle`、`effect`、`collect`、`plugin`、`inject` |
 | 服务 | `reflect`、`get`、`set`、`provide`、`isolate`、`intercept` |
 | 事件 | `on`、`once`、`before`、`emit`、`parallel`、`serial`、`bail`、`chain`、`waterfall` |
