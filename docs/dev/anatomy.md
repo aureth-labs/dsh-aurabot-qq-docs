@@ -24,4 +24,9 @@ modules/auto-reply/
 
 清单使用如 `@aurabot-plugin/ping` 的包名。`aurabot.displayName` 控制人看到的名称。插件启用后可能有多个实例，账号数据应使用 `ctx.dataDir(...)`，实例配置通过 `ctx.config` 读取。避免把显示名拼成文件名。
 
+## 按适配器配置作用域与 AI 工具前缀
+
+- **按适配器配置作用域**：默认情况下，框架会为插件提供按适配器/机器人隔离的配置覆盖能力；若插件本身为全局服务、控制台主题，或已在内部自行区分机器人账号，请在入口导出 `export const botScoped = false`。
+- **AI 工具前缀**：所有通过 `defineTool` 或 `ctx.tool` 注册的 AI 工具在向模型暴露时都会自动加上 `aura-tool-` 前缀（已有前缀不重复叠加），避免与宿主 DeepSeek Harness 原生工具冲突。
+
 [查看模板仓的实际目录](https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/tree/main/modules)
