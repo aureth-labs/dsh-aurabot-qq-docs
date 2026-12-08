@@ -23,4 +23,29 @@
 3. 打开仓库根目录的 `.aurabot/versions.json`，按包名找到对应版本，核对 `artifact` 中的 URL、字节数和 SHA-256。该 URL 应指向当前版本的 ZIP。
 4. 按市场仓 `registry.jsonl` 中现有记录的格式提交清单地址。收录成功后，用完整包名在模块市场搜索，实际验证安装、启用和停用。
 
+## 投稿人格预设与人设图
+
+除了插件，你也可以向人格市场贡献公开的角色预设文件（UTF-8 Markdown，最大 256 KiB）：
+
+1. 在自己的公开 GitHub 仓库中，建议为每个人格建立独立目录（如 `personas/<id>/<id>.md`），并将对应的人设图放在同一目录下。
+2. 在 Markdown 顶部用 `---` 填写元数据，完整字段示例如下：
+
+```markdown
+---
+name: 大肥鱼
+description: 蓝色长卷发、鲸鱼耳朵和一条会摇的尾巴。大肥鱼习惯用短句和你聊天，熟了会撒娇，开心时连打字都藏不住。
+tags: [仿真, 真人感, 甜美, 粘人]
+wakeWords: [大肥鱼, 肥鱼, 鱼鱼, 鲸鱼, 小鲸鱼]
+interests: [白米饭, 游戏, 追剧, 动漫, 猫, 奶茶]
+minRelevance: 0.25
+minRecentMessages: 3
+activeWindowSec: 300
+referenceImages: ["https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/beta/data/personas/dafeiyu/deepseek.webp", "https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/beta/data/personas/dafeiyu/3526.webp"]
+---
+```
+
+3. **`referenceImages` 人设图说明**：使用英文双引号的 URL 数组（最多 8 张，支持 PNG/JPG/GIF/WebP，单张 ≤5MB）。用户从人格市场安装或导入 Markdown 时，AuraBot 会自动下载其中的图片并注册为该人格的人设参考图（GitHub 链接会自动走镜像加速）。寻找角色人设图推荐前往 [aigengtu.com/characters](https://aigengtu.com/characters)。
+4. **正文规范**：人格正文只写角色设定与自然对话示例，不要写死内部工具名或 `<message>`、`<voice>` 等协议标签（发消息协议由 AuraBot 系统提示词统一提供）。
+5. 向市场仓库提交 PR，在 `data/registry/personas.jsonl` 中追加该 Markdown 文件的 GitHub 链接即可参与每 3 小时一次的自动索引构建。
+
 [市场仓与收录格式](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev) · [参考实现](https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template)
