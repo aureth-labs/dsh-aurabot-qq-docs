@@ -71,9 +71,7 @@ const dev = [
   },
   {
     text: '主仓库本体开发',
-    items: [
-      { text: '框架开发环境', link: '/dev/develop-framework' },
-    ],
+    items: [{ text: '框架开发环境', link: '/dev/develop-framework' }],
   },
   {
     text: '文档开发',
@@ -93,7 +91,10 @@ const reference = [
   { text: '消息处理管线', link: '/reference/design' },
   { text: '框架与插件架构', link: '/reference/architecture' },
   { text: '数据目录与升级', link: '/reference/host-changes' },
-  { text: '更新记录', link: 'https://github.com/aureth-labs/dsh-aurabot-qq-docs/blob/main/CHANGELOG.md' },
+  {
+    text: '更新记录',
+    link: 'https://github.com/aureth-labs/dsh-aurabot-qq-docs/blob/main/CHANGELOG.md',
+  },
   { text: '第三方声明与致谢', link: '/reference/third-party' },
 ]
 
@@ -107,8 +108,6 @@ export default defineConfig({
   appearance: true,
 
   themeConfig: {
-    // 每个分区只给自己的侧栏，不互相串：
-    // 之前「点功能后入门被排到下面」就是因为两条侧栏都把对方塞进了自己里。
     nav: [
       { text: '入门', link: '/guide/what-is-this', activeMatch: '^/guide/' },
       { text: '功能', link: '/features/', activeMatch: '^/features/' },
@@ -131,10 +130,11 @@ export default defineConfig({
       options: {
         miniSearch: {
           options: {
-            // VitePress serializes this function for the browser. Keep it self-contained.
             tokenize(text: string) {
               const terms: string[] = []
-              for (const part of text.match(/\p{Script=Han}+|(?:(?!\p{Script=Han})[\p{L}\p{N}])+/gu) ?? []) {
+              for (const part of text.match(
+                /\p{Script=Han}+|(?:(?!\p{Script=Han})[\p{L}\p{N}])+/gu,
+              ) ?? []) {
                 const chars = Array.from(part)
                 if (chars.length < 2 || !/\p{Script=Han}/u.test(part)) terms.push(part)
                 else for (let i = 1; i < chars.length; i++) terms.push(chars[i - 1] + chars[i])
@@ -146,7 +146,11 @@ export default defineConfig({
         },
         translations: {
           button: { buttonText: '搜索文档', buttonAriaLabel: '搜索文档' },
-          modal: { displayDetails: '显示详情', resetButtonTitle: '清除搜索', noResultsText: '没有找到相关页面' },
+          modal: {
+            displayDetails: '显示详情',
+            resetButtonTitle: '清除搜索',
+            noResultsText: '没有找到相关页面',
+          },
         },
       },
     },
