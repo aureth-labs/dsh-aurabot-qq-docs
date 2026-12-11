@@ -44,7 +44,7 @@ referenceImages: ["https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/beta/da
 ---
 ```
 
-3. **`referenceImages` 人设图说明**：使用英文双引号的 URL 数组（最多 8 张，支持 PNG/JPG/GIF/WebP，单张 ≤5MB）。用户从人格市场安装或导入 Markdown 时，AuraBot 会自动下载其中的图片并注册为该人格的人设参考图（GitHub 链接会自动走镜像加速）。寻找角色人设图推荐前往 [aigengtu.com/characters](https://aigengtu.com/characters)。
+3. **`referenceImages` 人设图说明**：使用英文双引号的 URL 数组（最多 8 张，支持 PNG/JPG/GIF/WebP，单张 ≤5MB）。**参考图并非必选项**：像哆啦A梦等大众熟知的知名角色可省略 `referenceImages`；但如果你编写的是原创、自定义或相对冷门的角色，建议务必附上参考图，且**最好提供「三视图」等完整角色设定图**（正面/侧面/背面及标志性配饰清晰可见），以便群聊中有人发图询问「这是不是你」时由系统自动附带参考图辅助模型准确辨认。用户从人格市场安装或导入 Markdown 时，AuraBot 会自动下载其中的图片并注册为该人格的人设参考图（GitHub 链接会自动走镜像加速）。寻找角色人设图推荐前往 [aigengtu.com/characters](https://aigengtu.com/characters)。
 4. **正文规范**：人格正文只写角色设定与自然对话示例，不要写死内部工具名或 `<message>`、`<voice>` 等协议标签（发消息协议由 AuraBot 系统提示词统一提供）。
 5. 向市场仓库提交 PR，在 `data/registry/personas.jsonl` 中追加该 Markdown 文件的 GitHub 链接即可参与每 3 小时一次的自动索引构建。
 
