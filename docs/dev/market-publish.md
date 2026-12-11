@@ -49,3 +49,7 @@ referenceImages: ["https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/beta/da
 5. 向市场仓库提交 PR，在 `data/registry/personas.jsonl` 中追加该 Markdown 文件的 GitHub 链接即可参与每 3 小时一次的自动索引构建。
 
 [市场仓与收录格式](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev) · [参考实现](https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template)
+
+### 人格创作参考
+
+AuraBot 的部分人格设定参考了 [AI 梗图公开人格库](https://aigengtu.com/persona)。创作时可以参考角色的语气、关系和对话范例，再结合自己的使用场景改写。引用他人设定时请保留作者署名，并核对原作的使用条件。
