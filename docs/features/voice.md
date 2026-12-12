@@ -17,6 +17,8 @@
 
 关闭语音时只发送文字。开启后是否使用语音由配置、心情和回复内容决定；用户明确要求语音时，也可触发合成。
 
+<ConsoleFigure src="/console/features/voice-timing.webp" alt="① 决定短回复改发语音的概率。② 设置短回复的长度上限。" />
+
 ## 可用引擎
 
 | 类型 | 说明 |
@@ -31,6 +33,8 @@
 ## 语音识别
 
 启用「语音识别」插件和「听语音」后，收到的语音会先转写，再进入指令和模型管线。可以独立关闭合成插件。识别结果可从 `session.content` 或语音元素的 `translateVoice` 子节点读取。转写失败时，会话中会标明语音未能识别。
+
+<ConsoleFigure src="/console/features/asr-switches.webp" alt="在「服务 → 语音识别」打开自动转写。下方的 /asr 指令可以单独启用。" />
 
 已取得的音频按内容摘要保存在 `data/media/voice`。适配器可提供原始录音和平台转写，例如 OneBot 使用收信账号的 `get_record` 和 `fetch_ptt_text`。其他平台可以提供音频 URL、内联音频或媒体目录内的文件。PCM16 WAV 直接识别，其他编码可以使用 FFmpeg 转换。
 

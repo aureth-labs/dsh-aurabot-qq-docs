@@ -6,6 +6,8 @@
 
 固定选项用 `Schema.union(['foo', 'bar'])`。运行时才能确定的选项用 `Schema.dynamic('glyph.fonts')`，提供列表的插件通过 `ctx.schema.set('glyph.fonts', Schema.union(fontNames))` 注册或更新。两种下拉框展开后都可以输入关键词筛选。用 `.role('radio')` 可将固定候选项并排显示。
 
+<ConsoleFigure src="/console/dev/panel-select.webp" alt="生图设置中的「默认构图」使用可搜索的单选框。输入关键词筛选，勾号表示当前选项。" />
+
 像生图模型这样需要按草稿查询的字段，可以声明 `Schema.dynamic('imagegen.models', { refresh: '获取模型', dependencies: ['provider', 'baseUrl', 'apiKey', 'apiKeySet'], allowCustom: true })`。点击按钮时宿主把声明的同级字段交给提供方，用户选中模型或确认手填的 ID 后再保存。完整示例见 SDK 随附的 `API.md`。
 
 在自定义面板里，需要把 `ui.Schema` 片段交给 `<ui.SchemaField />` 时，统一通过 `ui.schemaToField(schema, key)` 转换（不再使用旧版 `.toField()` 方法）。

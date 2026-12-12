@@ -12,5 +12,15 @@
   },
   "devDependencies": {
     "vitepress": "^1.6.4"
+  },
+  "engines": {
+    "pnpm": "11.1.2"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "11.1.2",
+      "onFail": "error"
+    }
   }
 }

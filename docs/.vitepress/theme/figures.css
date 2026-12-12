@@ -1,4 +1,7 @@
 .console-figure { margin: 24px 0; min-width: 0; }
+.console-figure.figure-small { max-width: 320px; }
+.console-figure.figure-medium { max-width: 520px; }
+.console-figure:is(.figure-small, .figure-medium) { margin-inline: auto; }
 .console-figure.console-preview { margin: 0; }
 .figure-trigger {
   position: relative; display: block; width: 100%; overflow: hidden; padding: 6px;
@@ -7,7 +10,13 @@
 .figure-trigger:focus-visible, .docs-home a:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
 .figure-viewport { display: block; overflow: hidden; border-radius: 9px; }
 .figure-viewport img { display: block; width: 100%; height: auto; }
-.console-figure figcaption { margin-top: 8px; color: var(--vp-c-text-2); font-size: 13px; line-height: 1.6; }
+.console-figure figcaption {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  margin-top: 8px; color: var(--vp-c-text-2); font-size: 13px; line-height: 1.6;
+}
+.figure-open { flex: none; color: var(--vp-c-brand-1); padding-block: 5px; margin-block: -5px; }
+.figure-open:hover { text-decoration: underline; }
+.figure-open:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .figure-expand { position: absolute; right: 12px; bottom: 12px; display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--vp-c-divider); border-radius: 8px; background: var(--vp-c-bg-elv); color: var(--vp-c-text-1); font-size: 21px; }
 .window-bar { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 10px 4px; color: var(--vp-c-text-2); font-size: 12px; }
 .window-bar i { width: 6px; height: 6px; border-radius: 50%; background: var(--vp-c-brand-1); }

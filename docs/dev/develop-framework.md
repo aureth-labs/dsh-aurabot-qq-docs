@@ -1,16 +1,20 @@
 # 开发主框架
 
-主框架在 `dsh-aurabot-qq-v2` 的 `beta` 分支。以下命令都在这份源码仓库的根目录运行。首次使用请按[从源码运行](../guide/install-aurabot#从源码运行-开发者)准备 DSH、安装依赖并构建一次。DSH 的 Web 配置需要加载你正在编辑的这份仓库。
+主框架在 `dsh-aurabot-qq-v2` 的 `beta` 分支。以下命令都在这份源码仓库的根目录运行。首次使用请按[从源码运行](../guide/install-aurabot#从源码运行-开发者)准备 DSH 并安装依赖。首次启动会自动构建面板。开发平级社区插件时，改在插件仓库根目录执行 `pnpm dev`，见[本机加载插件](./module-quickstart)。
 
 ## 同时开发后端和面板
 
-在包含 `package.json` 的目录中运行以下命令，也可以简写为 `pnpm dev`。自定义 Harness 安装路径可运行 `pnpm dev --configure`。
+在主框架根目录运行以下命令。自定义 Harness 安装路径可运行 `pnpm dev --configure`。
 
 ~~~sh
-pnpm run dev
+pnpm dev
 ~~~
 
 此命令一起启动 DSH 的 Web 实例和面板编译监听，并设置 `AURABOT_DEV=1`，使后端从 `dev.mjs` 加载 TypeScript 源码。如果要沿用 8787，请先正常退出占用该端口的旧实例。启动后使用**本次终端打印的完整登录链接**；8787 已被占用时，脚本可能选用附近的空闲端口。
+
+打开一个本轮修改过的插件页。后端声明了工具时，可以先核对页首列出的工具名，再进入沙盒测试实际调用。
+
+<ConsoleFigure src="/console/dev/module-page.webp" alt="以生图为例，页首显示已提供的 AI 工具。右上角还可检查插件是否启用。" />
 
 ## 保存后页面没变
 

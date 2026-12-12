@@ -52,6 +52,10 @@
 
 ## 登录恢复
 
+需要登录账号时，打开「服务 → 哔哩哔哩账号」。如果你要让机器人接收私信或评论，请改看[平台接入步骤](../guide/platforms/bilibili)。
+
+<ConsoleFigure src="/console/features/bilibili-login.webp" alt="未登录时，从「扫码添加或更新账号」进入。扫码完成后回到这里确认登录状态。" />
+
 更新 Cookie 后，保存并执行「检查登录」。登录或 CSRF 错误造成的暂停可解除；风控、验证码和频率限制不会因此解除。
 
 ## 排查

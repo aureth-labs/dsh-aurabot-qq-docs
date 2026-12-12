@@ -1,8 +1,60 @@
 # 在本机加载插件
 
-## 在主框架中开发
+## 选择启动目录
 
-使用 [插件模板创建自己的仓库](./first-plugin)，在主框架根目录运行 `pnpm clone` 和 `pnpm new`。运行中的 `pnpm dev` 会从各仓库的 `modules/` 或 `data/modules/` 发现插件，优先读取 `src/index.ts`，在打开自定义面板时编译 `client/client.ts`。无需复制文件或改动发行入口。
+首次按[从源码运行](../guide/install-aurabot#dev-launcher)准备 DeepSeek Harness 和主框架依赖。日常开发统一使用 `pnpm dev`，根据要调试的内容选择一个启动目录。
+
+| 目标 | 在哪里运行 `pnpm dev` | 加载的开发源码 |
+| --- | --- | --- |
+| 修改主框架或内置插件 | `dsh-aurabot-qq-v2/` | 主框架、内置插件和 `plugins/` 下的开发仓库 |
+| 修改已有社区插件 | `dsh-aurabot-qq-market-dev-plugins/` | 上述内容和当前仓库的 `data/modules/` |
+| 修改新版模板中的插件 | 自己的插件仓库根目录 | 上述框架环境和当前仓库的 `modules/` |
+
+同一数据目录只启动一个实例。切换入口前先按 Ctrl+C 退出原实例。打开本次终端打印的完整登录链接，进入「Aurabot」，在聊天沙盒中验证。开发模式会执行插件代码，只启动可信的仓库。
+
+## 平级仓库联调
+
+~~~text
+工作目录/
+├── dsh-aurabot-qq-v2/
+└── dsh-aurabot-qq-market-dev-plugins/
+    ├── package.json
+    └── data/modules/playmusic/src/index.ts
+~~~
+
+从工作目录启动社区插件开发环境：
+
+~~~sh
+cd dsh-aurabot-qq-market-dev-plugins
+pnpm dev
+~~~
+
+终端会打印主框架和社区插件源码路径。只额外加载发起启动的仓库，不扫描父目录下的其他项目。优先使用 `data/modules/`，其次使用 `modules/`。已经有平级仓库就不用再执行 `pnpm clone`。
+
+主框架放在其他位置时，将 `AURABOT_FRAMEWORK_DIR` 设为主框架根目录。例如在 PowerShell 中：
+
+~~~powershell
+$env:AURABOT_FRAMEWORK_DIR = 'D:\projects\dsh-aurabot-qq-v2'
+pnpm dev
+~~~
+
+这个变量用于定位框架源码。自定义 Harness 安装位置则运行 `pnpm dev --configure`。
+
+## 框架内的插件仓库
+
+从[插件模板创建自己的仓库](./first-plugin)时，也可在主框架根目录使用 `pnpm clone` 和 `pnpm new` 创建插件。主框架的 `pnpm dev` 会自动发现 `plugins/<用户名>/<仓库名>/` 下的插件。此处沿用独立 Git 仓库，提交前进入对应插件仓库。
+
+## 验证热重载
+
+保存插件的 `src/index.ts` 后再触发一次功能。独立面板从 `client/client.ts` 编译，修改后重新打开面板即可检查。日常联调无需复制文件、预编译发行包或改动清单中的 `main`。有额外运行依赖时，在插件工程中安装。
+
+在「插件 → 已安装」核对安全模式是否开启。修改了模块清单或安装目录时，可以点「重新检查」，再回沙盒触发一次插件。
+
+<ConsoleFigure src="/console/dev/local-modules.webp" alt="① 打开供模型阅读的开发指南。② 让框架重新检查本地模块。图中已遮盖本地目录。" />
+
+- 未加载时检查终端打印的路径、安全模式和插件开关。数据库驱动默认待选，请通过数据库管理切换。
+- 内置模块和已经安装的同 ID 插件优先。在平级和嵌套的开发仓库中发现同一 ID 时，优先使用本次启动的平级仓库。GitHub 仓库按 origin 所属账号确定作用域，无可识别的 GitHub 地址时使用包清单。
+- 开发启动与发行构建分开。仅在验证发行产物时使用下面的手动安装流程。
 
 ## 手动安装编译后的插件
 

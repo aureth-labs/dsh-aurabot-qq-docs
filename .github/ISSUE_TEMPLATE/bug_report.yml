@@ -23,7 +23,7 @@ body:
       label: 哪里不对
       description: 现在看到的是什么，应该是什么
       placeholder: |
-        现在：`npm run check` 报 command not found
+        现在：`pnpm run check` 报 command not found
         应该：文档里写的是 pnpm，命令和包管理器不一致
     validations:
       required: true

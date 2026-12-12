@@ -34,6 +34,10 @@ const env = python.detect({ executable, modules: ['numpy'], force: true })
 
 ## 指令、工具和中间件
 
+在「控制台 → 管理功能」切到「AI 工具」，搜索注册后的名称并展开。可以直接核对参数名、类型和必填项，无需执行工具。
+
+<ConsoleFigure src="/console/reference/tool-parameters.webp" alt="展开工具后对照输入与输出参数。点击「查看完整结构」可检查详细定义。" />
+
 用户按指令格式发消息时，框架执行 `ctx.command` 的处理函数。模型根据工具描述决定是否调用工具。普通入站消息可由 `ctx.middleware` 处理；调用 `next()` 让消息继续流转。
 
 ~~~ts

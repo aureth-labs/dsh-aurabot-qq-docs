@@ -4,11 +4,12 @@
 
 ## 本地环境
 
-安装 Node.js 22 或更高版本，然后启用 pnpm：
+安装 Node.js 22.18 或更高版本。文档仓库使用 pnpm 11.1.2，在仓库根目录核对版本并安装依赖。
 
 ```bash
 corepack enable
-pnpm install
+pnpm --version
+pnpm install --frozen-lockfile
 ```
 
 启动预览：

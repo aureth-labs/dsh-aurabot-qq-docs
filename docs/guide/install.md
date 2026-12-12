@@ -24,7 +24,7 @@ pnpm dlx @deepseek-ai/dsh web
 
 打开终端打印的完整 Web 登录链接。添加 `--no-open` 可禁止自动打开浏览器。Node.js 安装入口见 [Node.js 官方下载页](https://nodejs.org/zh-cn/download)。
 
-开发 AuraBot 时，在源码仓库根目录运行 `pnpm dev` 可一起启动 Harness 和热重载监听。见[启动开发模式](./install-aurabot#dev-launcher)。
+开发主框架或[社区插件](../dev/module-quickstart)时，在对应仓库根目录运行 `pnpm dev` 可一起启动 Harness 和热重载监听。见[启动开发模式](./install-aurabot#dev-launcher)。
 
 ### 交给 AI 独立部署
 
@@ -45,3 +45,7 @@ https://raw.githubusercontent.com/aureth-labs/dsh-aurabot-qq-docs/main/docs/publ
 首次使用可以登录 DSH 账号，也可以配置自己的模型服务。模型配置见[配置模型](models.md)。
 
 DSH 仍处于开发阶段，菜单名称和启动参数可能随版本变化。以 [DeepSeek Harness 官方页面](https://www.deepseek.com/harness/)和当前安装版本为准。
+
+模型能够正常回复后，在左侧打开「插件」。看到「添加插件」就可以继续[安装 AuraBot](./install-aurabot)。
+
+<ConsoleFigure src="/console/guide/harness-plugins.webp" alt="DeepSeek Harness 的插件页。右上角的「添加插件」用于输入包名或路径。" />

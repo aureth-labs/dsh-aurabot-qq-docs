@@ -16,6 +16,10 @@
 
 例如，JSONL 驱动的包名是 `@aurabot-plugin/database-jsonl`，控制台显示名是「JSONL 数据库」，其他插件通过 `ctx.database` 使用它。包名标明具体实现，服务名供调用方声明依赖。
 
+在「插件 → 模块市场」选择「服务」，查看同类插件如何展示名称、描述和接口版本。收录后可以在这里按名称检索自己的服务。
+
+<ConsoleFigure src="/console/dev/market-services.webp" alt="选中「服务」后，结果只保留服务类模块。卡片上的「配置」表示该模块已有设置入口。" />
+
 ## 发布步骤
 
 1. 给插件设置独立的 `@scope/name` 和版本，声明 `main`、`aurabot.api`、支持平台及需要的能力。
@@ -37,7 +41,6 @@ description: 蓝色长卷发、鲸鱼耳朵和一条会摇的尾巴。大肥鱼�
 tags: [仿真, 真人感, 甜美, 粘人]
 wakeWords: [大肥鱼, 肥鱼, 鱼鱼, 鲸鱼, 小鲸鱼]
 interests: [白米饭, 游戏, 追剧, 动漫, 猫, 奶茶]
-minRelevance: 0.25
 minRecentMessages: 3
 activeWindowSec: 300
 referenceImages: ["https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/beta/data/personas/dafeiyu/deepseek.webp", "https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/beta/data/personas/dafeiyu/3526.webp"]
@@ -49,6 +52,32 @@ referenceImages: ["https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/beta/da
 5. 向市场仓库提交 PR，在 `data/registry/personas.jsonl` 中追加该 Markdown 文件的 GitHub 链接即可参与每 3 小时一次的自动索引构建。
 
 [市场仓与收录格式](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev) · [参考实现](https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template)
+
+### 在文件里保留署名和来源
+
+把需要随文件保留的信息写在 Markdown 开头的两行 `---` 之间。可以自定字段名，例如下面这些字段。
+
+```yaml
+authority: 你的署名
+github: https://github.com/你的账号
+sourceTitle: 原作名称
+sourceUrl: 原作发布页
+upstreamLicense: 上游许可证名称或链接
+releasePlatform: 哔哩哔哩
+certification: 认证说明
+```
+
+只填写有依据的信息。这里的 `authority` 只是署名，不会改变任何人的权限。市场只提取 `name`、`description`、`tags` 和 `referenceImages`。框架另会使用 `wakeWords`、`interests`、`minRecentMessages` 和 `activeWindowSec`。自定义字段应避开这些名称。导入、安装和编辑保存时会保留其他字段，模型不会收到这些内容。想保留原样的多行说明时，将后续行缩进。
+
+单文件 JavaScript 脚本可以像下面这样，用普通注释记录署名、上游地址和许可。
+
+```js
+// 署名：你的用户名
+// 上游：原仓库地址
+// 许可：上游许可证名称
+```
+
+市场仍会读取脚本导出的公开信息，也可能用文件开头的 JSDoc 标签（例如 `@author`）补全作者等字段。仅供留档的内容请用普通 `//` 注释。原始文件可供下载和查看，请勿写入密钥或私人信息。
 
 ### 人格创作参考
 

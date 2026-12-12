@@ -1,5 +1,9 @@
 # 写第一个插件
 
+## 已有社区插件仓库
+
+把社区仓库或新版模板仓库放在 `dsh-aurabot-qq-v2` 旁边。首次在主框架根目录执行 `pnpm install --frozen-lockfile`，随后在插件仓库根目录运行 `pnpm dev`。直接编辑 `data/modules/<插件>/src/index.ts` 或 `modules/<插件>/src/index.ts`，在聊天沙盒验收。已有仓库无需重复克隆。自定义主框架路径和启动顺序见[本机加载插件](./module-quickstart)。
+
 ## 创建自己的插件仓库
 
 打开 [AuraBot 插件模板](https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template)，点击 **Use this template**，在自己的 GitHub 账号或组织下新建仓库。以下示例使用 `alice/my-bots`，请替换成自己的仓库。
@@ -25,7 +29,11 @@ pnpm new weather
 
 ## 在沙盒里调用
 
-运行 `pnpm dev`。如果主框架已经在开发模式运行，继续用当前实例即可。在聊天沙盒发送 `/weather`，默认回复「你好」。自定义过指令前缀时请使用自己的前缀。
+先用私聊验证指令能否执行，再切到沙盒群聊检查不同身份的权限。测试普通群友时，用「添加用户」新建测试身份，点击对应名字后再发消息。
+
+<ConsoleFigure class="figure-medium" src="/console/dev/sandbox-speaker.webp" alt="「当前发言」显示下一条消息的发送者。图中仍是 Admin，不能代表普通成员的权限。" />
+
+对于上面用 `pnpm clone` 创建的嵌套仓库，在主框架根目录运行 `pnpm dev`。如果主框架已经在开发模式运行，继续用当前实例即可。在聊天沙盒发送 `/weather`，默认回复「你好」。自定义过指令前缀时请使用自己的前缀。
 
 打开新插件的 `src/index.ts`，将指令改成下面的写法，保存后再发一次。
 

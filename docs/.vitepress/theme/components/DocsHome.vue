@@ -17,7 +17,8 @@ import ConsoleFigure from './ConsoleFigure.vue'
         <p>先在聊天沙盒试一轮，再连接平台、绑定主人，放行指定的会话。</p>
         <nav aria-label="接入机器人">
           <a :href="withBase('/guide/install-aurabot')">安装 AuraBot</a>
-          <a :href="withBase('/guide/platforms/')">从沙盒到群聊</a>
+          <a :href="withBase('/guide/what-is-this')">沙盒试聊</a>
+          <a :href="withBase('/guide/platforms/')">连接平台</a>
           <a :href="withBase('/guide/configure#放行会话')">放行会话（白名单）</a>
         </nav>
       </section>

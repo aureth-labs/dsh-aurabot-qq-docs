@@ -2,6 +2,8 @@
 
 在「平台 → 机器人」添加哔哩哔哩实例，使用手机哔哩哔哩扫码，确认向导显示的 UID。扫码账号负责接收通知和发送回复。登录缓存保存在该实例的 `ctx.dataDir('adapter', 'adapter-bilibili')` 目录内。
 
+<ConsoleFigure class="figure-medium" src="/console/platforms/bilibili.webp" alt="在接入向导选择「哔哩哔哩私信」。下一步会显示登录二维码，请在自己的设备上扫码。" />
+
 ## 放行视频评论
 
 1. 在权限设置中保持「允许机器人的所有会话」关闭。

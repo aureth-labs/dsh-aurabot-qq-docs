@@ -27,7 +27,13 @@
 2. 导入有权使用的 `.pth`、`.index` 或音色压缩包。
 3. 选择当前音色并保存。
 
+<ConsoleFigure src="/console/features/cover-models.webp" alt="在「音色模型」区域导入已有的模型文件，等列表中出现对应音色。" />
+
 插件不分发音色模型。自行录制训练数据时，应尽量保证只有清晰人声，没有伴奏、混响和削波。
+
+打开「声音」，先选已导入的音色。第一次试唱可保留自动定变调，听过结果后再调整。
+
+<ConsoleFigure src="/console/features/cover-key.webp" alt="① 选择音色。② 核对自动定变调。下方可设置语音条时长和截取位置。" />
 
 ## 触发方式
 

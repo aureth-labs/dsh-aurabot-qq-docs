@@ -2,13 +2,15 @@
 
 AuraBot 把聊天平台接到 DeepSeek Harness。适配器接收平台事件，框架按会话放行规则分发消息，插件提供指令、工具和记忆。你可以先在浏览器里验证一次完整对话，再接入真实账号。
 
-<ConsoleFigure src="/console/workbench.png" alt="工作台中的沙盒机器人、导航和添加机器人入口" />
+<ConsoleFigure src="/console/guide/workbench-apps.webp" alt="工作台没显示「聊天沙盒」时，展开「更多」，在浮出的菜单里选择「聊天沙盒」。" />
 
 ## 第一次对话
 
 1. 打开 DSH，确认同一工作区能完成一次模型对话，再打开 AuraBot 的「概览」。
 2. 从工作台进入「聊天沙盒」。等页面显示「已连接」后切到私聊，发一句问候。如果收到了回复，说明沙盒、消息管线和模型都已连通。
-3. 回到「概览」，点击「添加第一个机器人」，接入自己的平台账号。沙盒的白名单和测试身份只在沙盒里生效。
+3. 回到「概览」，点击「添加机器人」，[接入自己的平台账号](./platforms/)。沙盒的白名单和测试身份只在沙盒里生效。
+
+<ConsoleFigure class="figure-medium" src="/console/guide/sandbox-private.webp" alt="选择 Admin 私聊。名称下方的绿点和「已连接」表示沙盒连接就绪。" />
 
 ## 沙盒设置和历史
 

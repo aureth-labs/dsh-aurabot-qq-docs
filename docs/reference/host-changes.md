@@ -12,3 +12,11 @@ AuraBot 的默认实例数据位于 `~/.dsh/plugins-data/aurabot/`。使用控�
 聊天流水、人格记忆和授权记录通过当前数据库服务存取。升级时框架会按需读取旧存储。备份时应保留完整实例关系；只复制某个插件的 JSON 配置不能恢复账号和会话。
 
 [备份入口](../guide/configure) · [切换数据库驱动](./database)
+
+## 升级前后怎么核对
+
+升级前先在「控制台 → 备份」生成完整备份，确认能在备份目录找到文件。升级后，再到「安全防护」核对更新渠道。
+
+<ConsoleFigure src="/console/reference/backup.webp" alt="点击「立即完整备份」，完成后用「打开备份文件夹」核对生成的文件。" />
+
+<ConsoleFigure src="/console/guide/updates.webp" alt="「订阅不稳定版本」决定是否接收测试版更新。只使用稳定版时保持关闭。" />

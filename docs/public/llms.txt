@@ -33,11 +33,11 @@ export function apply(ctx) {
 
 单文件脚本 ID 使用小写字母开头，遵循 ^[a-z][a-z0-9-]{1,39}$，最大 256 KB。框架的 AI 自主开发脚本采用这种形式。人工维护的独立发行包、依赖其他包的插件和带自定义面板的插件采用下面的模板方式。
 
-1. 克隆 https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template 。在仓库根执行 pnpm install --frozen-lockfile，复制 modules/auto-reply 到 modules/hello-demo。
-2. 将插件的 package.json 改为自己的作用域包名，例如 @your-org/hello-demo，填写 version、description、license。保留 type=module、SDK 开发依赖、postinstall、构建脚本和 tsconfig。发行 main 指向实际生成的 lib/index.js。
-3. 在 aurabot 中写 api=3、displayName、category、capabilities 数组、minPluginVersion 和 platforms。跨平台普通插件写 ["*"]；专属插件写具体平台。面板存在才声明 panel="./dist/panel.js"。包名、安装 ID、界面显示名和指令名分别定义。
-4. 服务端入口写在 src/index.ts。可将上面的代码移入，导入 type Ctx 并把 apply 参数改为 ctx: Ctx。删除复制过来的业务注册、旧指令、测试数据。若选择纯 Schema 表单，一并调整面板入口与构建任务。
-5. 新包加入工作区后执行 pnpm install 更新锁文件，再执行 pnpm --dir modules/hello-demo run check 和 pnpm --dir modules/hello-demo run build。检查清单提到的每个产物都存在。把构建好的包安装到隔离宿主，启用插件，测试多个账号和一次热重载。
+1. 首次在 dsh-aurabot-qq-v2 根目录运行 pnpm install --frozen-lockfile。开发主框架时在此运行 pnpm dev。开发已有社区插件时，将插件仓库放在主框架旁，在插件仓库根目录运行 pnpm dev。自定义主框架路径用 AURABOT_FRAMEWORK_DIR。同一数据目录只启动一个实例。
+2. 新建仓库可使用 https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template 。若使用嵌套布局，在主框架根目录依次运行 pnpm clone your-org/my-bots、pnpm new hello-demo、pnpm dev。已有平级仓库不需要重复克隆。
+3. 插件在 data/modules/ 或 modules/ 下。package.json 使用 @your-org/hello-demo 和 type=module，保留 SDK 依赖与构建脚本。aurabot 声明 api=3、displayName、category、capabilities、minPluginVersion、platforms。有独立前端才声明 panel="./dist/panel.js"。
+4. 开发环境直接加载 src/index.ts，保存后自动重载，打开面板时编译 client/client.ts。先用聊天沙盒验证。安全模式、手动停用和已安装的同 ID 插件优先。
+5. 验证发行包时才单独构建，核对 main 指向 lib/index.js 并检查面板产物。完整流程见 https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/module-quickstart 。
 
 ## 3. 按用户动作选择一个入口
 
@@ -207,6 +207,47 @@ export function apply(ctx: Context) {
 
 可以通过 ctx.tool(builder, ['example_lookup', 'example_send']) 声明这个构造函数可能返回的全部工具名，用于检测重名和统计已注册工具数。仅声明名称不会向模型开放工具。未声明的动态工具可能要到首次生成定义后才计入总数。
 
+### 聊天工具按需加载
+
+调用 `ctx.tool` 注册业务工具。聊天引擎先执行工厂，依据当前账号、平台、群或私聊、服务状态、发言人权限生成候选工具，再决定本次请求中提供哪些定义。不要在工厂、概览或读取权限的函数里请求网络、写数据库、发送消息，或把参数说明再次拼进提示词。这些函数在同一轮内可能执行多次。
+
+- 需要模型主动想到的能力（计划、记忆、表情、基础搜索）可以不声明概览，默认常驻。
+- 对有明确使用意图的能力（订阅管理、媒体转换），在插件入口具名导出 `toolSummary` 字符串，或在 `apply` 中调用一次 `ctx.toolSummary('查询远行商人商品，管理本群订阅。')`。后者优先。同一插件的所有工具共用一个概览。
+- 有权限差异就用动态概览。参数 `tools` 只含当前可加载的工具名，已去掉 `aura-tool-` 前缀。文案要说明结果是查询、直接发送、返回文件还是创建定时任务。不可用的能力不能写入概览。
+- 单个工具可设 `always: true` 保持常驻。框架根据插件声明和当前会话权限自动加载工具，无需用户配置。
+- 入口具名导出 `toolNames` 字符串数组可声明插件可能提供的工具，供面板和统计盘点。没有模型工具的插件可导出空数组。此信息不会开放工具。按工厂声明名称可使用 `ctx.tool(factory, names)`。
+
+```ts
+import type { Ctx } from '@aurabot/plugin-api'
+
+export const name = '自动回复检查'
+export const toolNames = ['rule_check']
+export const toolSummary = ({ tools }: { tools: readonly string[] }) =>
+  tools.includes('rule_check') ? '只读检查文字是否命中问候规则，不发送消息。' : ''
+
+export function apply(ctx: Ctx) {
+  ctx.tool(({ target, session }) => {
+    const permitted = () => target?.type === 'private' && (session?.authority ?? 0) >= 4
+    if (!permitted()) return []
+    return {
+      name: 'rule_check',
+      description: '检查输入是否为指定问候语，只读，不发送消息。',
+      properties: { text: { type: 'string', description: '待检查的文字' } },
+      required: ['text'],
+      execute({ text }) {
+        if (!permitted()) return { ok: false, message: '需要管理员私聊。' }
+        if (typeof text !== 'string') return { ok: false, message: '需要文字。' }
+        return { ok: true, message: text.trim() === '你好' ? '命中' : '未命中' }
+      },
+    }
+  }, toolNames)
+}
+```
+
+主模型通过唯一的 `aura-tool-load_tools` 入口批量请求 `{"plugins":["作者/插件名","插件名@实例名"]}`。必须使用概览中显示的精确 ID。加载只返回简短回执，下一步模型请求自动携带真实工具定义。不要在插件中自己注册同名入口，不要把 schema 放进聊天记录，也不必为加载而调用其他模型。
+
+执行工具前始终重新验证调用条件。订阅操作应校验本轮来源消息，读取当前账号与目标群权限，有外部副作用时在异步等待后再次检查。定时轮询由插件自身运行，指令的 `argv.callTool` 直接按名称调用，均不依赖模型是否加载。跨轮最多保留最近三个插件，连续三轮未使用或闲置五分钟后在下一轮收回。切换发言人、账号、权限或者插件重载后必须按新环境重新判断。
+
 执行前要重新核验权限、账号和目标，异步处理后发送前也要再确认账号仍然有效。用 where.actors?.() 或 ctx.chat.turnSenders(where.sessionId) 读取本轮发言者，用 where.sourceMessage?.(messageId) 核对原话、身份和权限。ToolSpec 的处理函数名是 execute。以上 defineTool 的处理函数名是 run。工具执行失败要返回原因或抛错，不要承诺尚未送达的结果。
 
 指令前缀来自全局配置 `prefix`（默认 `[null, '/']`，不带前缀和带 `/` 都认）。`ctx.commands(session?)` 列出已注册指令；传入会话时只列它有权用的。`session.authority` 是当前等级，5 级用户可以用 `session.authorize(userId, level)` 在当前 Bot 内授权。
@@ -234,6 +275,7 @@ export function apply(ctx: Context) {
 | `ctx.command(signature)` / `ctx.commands(session?)` | 注册 / 列出指令 |
 | `ctx.tools.define(defineTool({ name, description, args, outputSchema?, run }))` | 声明固定工具，管理页展示其说明、输入和输出 JSON Schema，停用插件时自动撤销 |
 | `ctx.tool(spec 或 builder, names?)` | 按会话提供工具，names 可声明完整名称列表 |
+| `ctx.toolSummary(字符串或函数)` | 提供当前插件的一句话概览，仅在按需工具可用时展示 |
 | `ctx.prompt(fn)` / `ctx.rule(fn)` | 每轮追加上下文 / 系统提示规则 |
 | `ctx.think(bot, session.target, prompt, options?)` / `await ctx.thinkCooldown(bot, session.target, key?)` | 以人格跑一轮后台会话，返回正文；退避期给出 `retryAt` |
 | `ctx.ask(options)` | 直接问一次模型（无人格、无会话） |

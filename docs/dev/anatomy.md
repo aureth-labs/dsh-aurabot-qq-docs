@@ -1,6 +1,6 @@
 # 插件目录与构建入口
 
-模板仓可以同时维护多个插件。每个 `modules/<目录>/package.json` 对应一个独立发布包，`name` 是带作用域的包名。以下是 `auto-reply` 模板中与编写插件直接相关的文件。
+在社区仓库或新版模板仓库根目录运行 `pnpm dev` 即可[联调源码](./module-quickstart)。社区仓库的插件位于 `data/modules/`，模板仓的插件位于 `modules/`。每个 `modules/<目录>/package.json` 对应一个独立发布包，`name` 是带作用域的包名。以下是 `auto-reply` 模板中与编写插件直接相关的文件。
 
 ~~~text
 modules/auto-reply/
@@ -18,13 +18,15 @@ modules/auto-reply/
 └── test/auto-reply.test.mjs
 ~~~
 
-后端产物在 `lib/index.js`，面板产物在 `dist/panel.js`。只需要普通字段时，导出 `config = Schema.object(...)` 即可生成设置表单。`ping` 演示纯后端指令，`bv-parse` 演示消息解析与中间件，`auto-reply` 演示规则测试和自定义面板。
+后端产物在 `lib/index.js`，面板产物在 `dist/panel.js`。只需要普通字段时，导出 `config = Schema.object(...)` 即可生成设置表单。`auto-reply` 演示规则测试和自定义面板。单文件示例 `ping`、`bv-parse` 位于脚本市场。
 
 ## 选择标识
 
 清单使用如 `@aurabot-plugin/ping` 的包名。`aurabot.displayName` 控制人看到的名称。插件启用后可能有多个实例，账号数据应使用 `ctx.dataDir(...)`，实例配置通过 `ctx.config` 读取。避免把显示名拼成文件名。
 
 ## 按适配器配置作用域与 AI 工具前缀
+
+<ConsoleFigure src="/console/dev/adapter-scope.webp" alt="点击「为适配器单独配置」查看可选实例。这里以沙盒机器人为例，其他未单独配置的账号继续沿用共用设置。" />
 
 - **按适配器配置作用域**：默认情况下，框架会为插件提供按适配器/机器人隔离的配置覆盖能力；若插件本身为全局服务、控制台主题，或已在内部自行区分机器人账号，请在入口导出 `export const botScoped = false`。
 - **AI 工具前缀**：所有通过 `defineTool` 或 `ctx.tool` 注册的 AI 工具在向模型暴露时都会自动加上 `aura-tool-` 前缀（已有前缀不重复叠加），避免与宿主 DeepSeek Harness 原生工具冲突。
