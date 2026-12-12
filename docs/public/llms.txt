@@ -4,7 +4,7 @@
 
 ## 1. 找到实际运行的接口
 
-- 项目中从 @aurabot/plugin-api 导入 Schema、h、工具定义函数和类型。类型以主框架 v2 的 packages/sdk/aurabot.d.ts 和 API.md 为准。独立测试和打包时通过 packages/sdk/index.mjs 加载 index.ts。插件清单不要添加 @aurabot/plugin-api 依赖，打包时将它保留为外部导入，由宿主提供。
+- 项目中从 aurabot 导入 Schema、h、工具定义函数和类型。类型以主框架 v2 的 packages/sdk/aurabot.d.ts 和 API.md 为准。独立测试和打包时通过 packages/sdk/index.mjs 加载 index.ts。aurabot 由宿主提供，不要从 npm 安装同名包。插件清单不要添加 aurabot 依赖，打包时将它保留为外部导入，由宿主提供。
 - 模板仓 dsh-aurabot-qq-plugins-template 的完整包示例是 modules/auto-reply，包含服务端、面板、构建和测试。ping、remind、bv-parse 是脚本市场中的例子。在本地项目复制目录时用 auto-reply。
 - 社区实现位于 dsh-aurabot-qq-market-dev-plugins/data/modules/。需要数据库驱动看 database-jsonl，需要后台投递的来源记录看 bilibili-browse，需要独立网页看 webqq。这些插件的专属平台假设只适用于各自声明的业务。
 - 目标宿主需要支持所用的 API。开发时用实际最低支持版本检验，再填写 minPluginVersion。更新 SDK 锁文件后重新进行类型检查和真实宿主加载测试。
@@ -14,7 +14,7 @@
 开发一个本地小功能，创建控制台显示的数据目录中的 modules/hello-demo.js。它是单文件 ESM，没有编译步骤。保存以下完整代码，在模块管理中启用，再从聊天沙盒或接入的账号发送 /hello-demo。若已自定义指令前缀，改用当前前缀。将插件页的「问候语」改为「晚上好」，保存后再次执行以验证配置热更新。
 
 ~~~js
-import { Schema } from '@aurabot/plugin-api'
+import { Schema } from 'aurabot'
 
 export const name = '问候示例'
 export const version = '1.0.0'
@@ -34,7 +34,7 @@ export function apply(ctx) {
 单文件脚本 ID 使用小写字母开头，遵循 ^[a-z][a-z0-9-]{1,39}$，最大 256 KB。框架的 AI 自主开发脚本采用这种形式。人工维护的独立发行包、依赖其他包的插件和带自定义面板的插件采用下面的模板方式。
 
 1. 用 Node.js 22.18+ 和 pnpm 11.1.2。检出主框架 v2 后在其根目录运行 pnpm install --frozen-lockfile。使用 https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template 创建仓库，在主框架运行 pnpm clone your-org/my-bots、pnpm new hello-demo。进入 plugins/your-org/my-bots 运行 pnpm install，提交更新的 pnpm-lock.yaml。回到主框架运行 pnpm dev。同一数据目录只启动一个实例。
-2. 已有插件仓库也可与 dsh-aurabot-qq 平级放置，其他布局在安装前设置 AURABOT_FRAMEWORK_DIR 为主框架绝对路径。在插件仓库根目录运行 pnpm install --frozen-lockfile。postinstall 通过 scripts/link-framework.mjs 将 node_modules/@aurabot/plugin-api 链接到主框架 packages/sdk。切换路径后运行 pnpm run link:framework。若模块下有旧接口副本先移走副本。可从插件仓库运行 pnpm dev。
+2. 已有插件仓库也可与 dsh-aurabot-qq 平级放置，其他布局在安装前设置 AURABOT_FRAMEWORK_DIR 为主框架绝对路径。在插件仓库根目录运行 pnpm install --frozen-lockfile。postinstall 通过 scripts/link-framework.mjs 将 node_modules/aurabot 链接到主框架 packages/sdk。切换路径后运行 pnpm run link:framework。若模块下有旧接口副本先移走副本。可从插件仓库运行 pnpm dev。
 3. 插件在 data/modules/ 或 modules/ 下。package.json 使用 @your-org/hello-demo 和 type=module，保留构建脚本。aurabot 声明 api=3、displayName、category、capabilities、minPluginVersion、platforms。有独立前端才声明 panel="./dist/panel.js"。
 4. 开发环境直接加载 src/index.ts，保存后自动重载，打开面板时编译 client/client.ts。先用聊天沙盒验证。安全模式、手动停用和已安装的同 ID 插件优先。
 5. 验证发行包时才单独构建，核对 main 指向 lib/index.js 并检查面板产物。完整流程见 https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/module-quickstart 。
@@ -143,7 +143,7 @@ ctx.command('weather <city:text>')
 
 用 `Schema.intersect([...])` 将对象分组。用 `Schema.union([...])` 声明单选项或不同类型，用 `Schema.const(value)` 作为标记字段控制分支。旧输入可通过 `Schema.transform(String, value => [value])` 在校验时转换。`Schema.computed(Number)` 接受数值或条件表。调用 `resolveComputed(value, { platform: session.platform })` 按顺序计算条件分支。AuraBot 支持会话字段的等值条件，例如 `{ $switch: { branches: [{ case: { $eq: [{ $: 'platform' }, 'qq'] }, then: 2 }], default: 1 } }`。
 
-`Schema` 基于 `@deepseek-ai/schemastery` 实现。需要从 Schema 派生默认值、面板字段、JSON Schema 或执行校验时，统一使用 `@aurabot/plugin-api` 导出的辅助函数：`schemaDefaults(schema)`、`schemaToSettings(schema)`、`schemaToField(schema, key)`、`schemaToJSONSchema(schema)`、`validateSchema(schema, value)`、`resolveComputed(value, session)`。自定义面板里的 `ui` 宿主对象同样提供 `ui.Schema`、`ui.schemaToField`、`ui.schemaToSettings`、`ui.schemaDefaults` 与 `ui.SchemaField`。
+`Schema` 基于 `@deepseek-ai/schemastery` 实现。需要从 Schema 派生默认值、面板字段、JSON Schema 或执行校验时，统一使用 `aurabot` 导出的辅助函数：`schemaDefaults(schema)`、`schemaToSettings(schema)`、`schemaToField(schema, key)`、`schemaToJSONSchema(schema)`、`validateSchema(schema, value)`、`resolveComputed(value, session)`。自定义面板里的 `ui` 宿主对象同样提供 `ui.Schema`、`ui.schemaToField`、`ui.schemaToSettings`、`ui.schemaDefaults` 与 `ui.SchemaField`。
 
 ### 按机器人配置覆盖与运行作用域隔离
 
@@ -187,7 +187,7 @@ ctx.schema.set('example.models', async ({ baseUrl }) =>
 下面是可独立加载的固定工具插件。参数由 Schema 推导，管理面板显示输入与输出结构，卸载时会撤销工具。模型只有在本轮选择工具后才执行 run。
 
 ~~~ts
-import { defineTool, Schema, type Context } from '@aurabot/plugin-api'
+import { defineTool, Schema, type Context } from 'aurabot'
 
 export const name = '时间换算'
 export const inject = ['tools']
@@ -218,7 +218,7 @@ export function apply(ctx: Context) {
 - 入口具名导出 `toolNames` 字符串数组可声明插件可能提供的工具，供面板和统计盘点。没有模型工具的插件可导出空数组。此信息不会开放工具。按工厂声明名称可使用 `ctx.tool(factory, names)`。
 
 ```ts
-import type { Ctx } from '@aurabot/plugin-api'
+import type { Ctx } from 'aurabot'
 
 export const name = '自动回复检查'
 export const toolNames = ['rule_check']
@@ -335,7 +335,7 @@ ctx.logger.info(page.url)
 依赖数据库的插件声明 `export const inject = ['database']`。用 TypeScript 扩展 minato.Tables 时在插件中声明相应的 minato 类型依赖。SQLite 与社区 JSONL 驱动提供相同的 Minato 查询接口。在控制台启用第二个驱动并确认后，框架冻结原库写入、迁移并核对目标库，再切换服务。身份数据通过框架的身份目录校验与发布，迁移时应同时核对用户、频道和关联分组。
 
 ```ts
-import type { Context } from '@aurabot/plugin-api'
+import type { Context } from 'aurabot'
 
 declare module 'minato' {
   interface Tables {
@@ -412,7 +412,7 @@ for (const bot of ctx.bots.list()) {
 
 ## 消息元素
 
-`h.parse()` 将标记解析为具有 `type`、`attrs` 和可选 `children` 的有序树，保留格式正确的自定义元素。适配器从 `@aurabot/plugin-api` 导入 `MessageEncoder`，在 Bot 的 `createMessageEncoder(channelId, options)` 中为每次发送创建实例。编码器用 `visit(element)` 处理平台支持的元素，用 `await this.render(children)` 保留包装元素内的内容，用 `flush()` 调用平台接口并返回回执。已有适配器也可直接实现 `sendMessage`，接收同一份元素树。
+`h.parse()` 将标记解析为具有 `type`、`attrs` 和可选 `children` 的有序树，保留格式正确的自定义元素。适配器从 `aurabot` 导入 `MessageEncoder`，在 Bot 的 `createMessageEncoder(channelId, options)` 中为每次发送创建实例。编码器用 `visit(element)` 处理平台支持的元素，用 `await this.render(children)` 保留包装元素内的内容，用 `flush()` 调用平台接口并返回回执。已有适配器也可直接实现 `sendMessage`，接收同一份元素树。
 
 OneBot 的戳一戳是适配器扩展。使用 `h("onebot:poke", { id: userId })` 或 `<onebot:poke id="12345"/>`；OneBot 也接受 `<poke/>`。会话回复可省略目标，群内主动发送须指定目标。通过 `bot.supports("onebot:poke")` 查询能力。
 
@@ -432,7 +432,7 @@ OneBot 的戳一戳是适配器扩展。使用 `h("onebot:poke", { id: userId })
 下例的演示平台把徽章发成文字 `【已完成】`，私聊频道 ID 等于用户 ID。在 `connect` 中把实例 ID、登录账号 ID 和平台的文本发送函数传给 `BadgeBot`。编码器负责参数校验和回执。
 
 ```ts
-import { Bot, MessageEncoder, type Element, type ReplyElements } from '@aurabot/plugin-api'
+import { Bot, MessageEncoder, type Element, type ReplyElements } from 'aurabot'
 
 type PostText = (channelId: string, text: string) => Promise<{ id: string }>
 
@@ -469,7 +469,7 @@ export class BadgeBot extends Bot {
 }
 ```
 
-消息是 Satori 元素树。`h` 由宿主注入到全局，也可以从 `@aurabot/plugin-api` 导入。
+消息是 Satori 元素树。`h` 由宿主注入到全局，也可以从 `aurabot` 导入。
 
 ```ts
 await session.send([h.text('看这个：'), h.image('https://example.com/a.png')])
@@ -571,7 +571,7 @@ export async function apply(ctx, config) {
 
 ## 开发
 
-- 入口写 `.ts`，从 `@aurabot/plugin-api` 导入类型。框架也在本地模块目录提供 `aurabot.d.ts` 入口，用于 `ctx`、`session`、`h` 的补全。
+- 入口写 `.ts`，从 `aurabot` 导入类型。框架也在本地模块目录提供 `aurabot.d.ts` 入口，用于 `ctx`、`session`、`h` 的补全。
 - 保存即热重载（监听整个插件文件夹）。
 - 日志在 `<数据目录>/logs/`。
 

@@ -16,7 +16,7 @@
 
 ~~~ts
 import { $ } from 'minato'
-import type { Ctx } from '@aurabot/plugin-api'
+import type { Ctx } from 'aurabot'
 
 declare module 'minato' {
   interface Tables {
@@ -83,7 +83,7 @@ await db.remove('reminder', { id: first.id, done: true })
 在插件的类型声明里扩展 SDK 的身份记录，再给对应的表分别注册字段。用户和频道以 `platform`、`botId`、`kind`、`id` 组合定位。查询、修改某个账号时请带齐这四项；权限继续由框架校验。
 
 ~~~ts
-declare module '@aurabot/plugin-api' {
+declare module 'aurabot' {
   interface IdentityRecord { reminderZone: string; reminderHour: number }
 }
 

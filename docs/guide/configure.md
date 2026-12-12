@@ -28,6 +28,8 @@
 
 <ConsoleFigure src="/console/features/persona-wake.webp" alt="① 唤醒词用于识别谁在叫它。② 感兴趣的话题用于判断闲聊时是否参与。" />
 
+想自己写人格？可以让模型搭配 [persona-loop](https://github.com/Eas00000n/persona-loop) 和你一起写。先告诉它角色在什么场合会开玩笑、什么时候会认真听，再用几段对话试试语气。[看看怎么和模型一起改稿](../dev/market-publish#人格创作参考)。
+
 ## 外观
 
 从侧栏底部打开「外观」。先选配色，再选明暗模式。支持注册主题的社区插件启用后，其方案也会出现在这里。

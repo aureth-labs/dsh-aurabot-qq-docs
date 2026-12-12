@@ -1,6 +1,6 @@
 # 插件 API 3 参考
 
-在插件的 `package.json` 中声明 `"aurabot": { "api": 3 }`。从 `@aurabot/plugin-api` 根入口导入。`Schema` 描述配置和工具参数，`h` 构造平台消息，`Bot` 是适配器的基类。`Ctx`、`Session`、`ToolSpec` 等通过 `import type` 导入。在 VS Code 对符号使用「转到定义」，即可进入对应领域的声明文件。
+在插件的 `package.json` 中声明 `"aurabot": { "api": 3 }`。从 `aurabot` 根入口导入。`Schema` 描述配置和工具参数，`h` 构造平台消息，`Bot` 是适配器的基类。`Ctx`、`Session`、`ToolSpec` 等通过 `import type` 导入。在 VS Code 对符号使用「转到定义」，即可进入对应领域的声明文件。
 
 ## 插件的生命周期
 
@@ -41,7 +41,7 @@ const env = python.detect({ executable, modules: ['numpy'], force: true })
 用户按指令格式发消息时，框架执行 `ctx.command` 的处理函数。模型根据工具描述决定是否调用工具。普通入站消息可由 `ctx.middleware` 处理；调用 `next()` 让消息继续流转。
 
 ~~~ts
-import { defineTool, Schema, type Ctx } from '@aurabot/plugin-api'
+import { defineTool, Schema, type Ctx } from 'aurabot'
 
 export const name = 'text-length'
 export const inject = ['tools']
@@ -77,7 +77,7 @@ export function apply(ctx: Ctx) {
 | `ctx.broadcastTo(bot, channelIds, content)` | 使用指定机器人发送，返回每个目标的发送结果。 |
 
 ~~~ts
-import type { Ctx } from '@aurabot/plugin-api'
+import type { Ctx } from 'aurabot'
 
 export function apply(ctx: Ctx) {
   const scope = ctx.platform('nextchat').self('42')
@@ -113,7 +113,7 @@ export function apply(ctx: Ctx) {
 `session` 对应一次入站事件。使用 `session.bot` 取得接收消息的机器人，`session.target` 标识具体会话。向其他会话发送时，使用相应平台和机器人实例。保留平台传回的字符串 ID。
 
 ~~~ts
-import { h, type Session } from '@aurabot/plugin-api'
+import { h, type Session } from 'aurabot'
 
 export async function mentionSender(session: Session) {
   await session.send([h('at', { id: session.userId }), h.text(' 收到了')])
@@ -148,7 +148,7 @@ export async function mentionSender(session: Session) {
 下面的插件函数回复当前发言人。支持戳一戳的账号会先发「收到」，再戳对方一次；其他账号只发文字。
 
 ~~~ts
-import { h, type Session } from '@aurabot/plugin-api'
+import { h, type Session } from 'aurabot'
 
 export async function acknowledge(session: Session) {
   const elements = [h.text('收到')]
