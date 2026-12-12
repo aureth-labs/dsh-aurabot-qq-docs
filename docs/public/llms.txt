@@ -70,6 +70,8 @@ export function apply(ctx) {
 - 需要音频路径可写 Schema.path({ filters: ['.wav', '.mp3'], allowCreate: true })。设置保存完整路径；界面可缩略显示。宿主桌面选择器可以返回绝对路径，实例内上传可以产生 data/files/ 相对路径。消费时用实例基目录解析相对路径，并处理文件被移动、权限不足或格式错误。
 - 普通插件中，当前请求的配置用 ctx.configForBot(session)；后台工作用实际 target。共享配置的服务、主题或自己管理多账号配置的插件可显式 botScoped=false。保存跨重启数据用 ctx.dataDir(...)，临时下载用 ctx.tempDir(...)；细分账号的缓存和目录用 ctx.botScope(...)。配置改动后刷新派生状态。不要让首次 apply 捕获的旧值永久生效。
 - TSX 模板 client/client.ts 默认导出 Panel，构建脚本把其输出为 dist/panel.js 并复用宿主 React。保留 host.d.ts、styles.d.ts、host-react.js 与相应的构建配置。界面从 draftSettings ?? settings 读取，按模板的 setSettings 或 save(patch) 接口提交改动；在题为“测试”的按钮中传当前草稿。保存、重置和启停由宿主面板处理。
+
+插件停用时也要能配置。发布脚本会把 Schema 转成 aurabot.settings，并把 usage、configSections 写入安装包的 package.json。自定义面板编辑的字段也要在 config 中声明。只由面板呈现的字段用 .hidden() 避免重复显示，密钥用 .role('secret')。未声明的字段不会回传给前端。请提供独立的 dist/panel.js，直接用宿主传入的草稿和保存接口，不要等插件接口返回后才渲染表单。running 为 false 时跳过初始化请求，禁用依赖后端的测试、登录等按钮。用户先保存再启用时，apply(ctx, config) 会收到已保存的配置。
 - 使用 ui.Card、ui.Row、ui.Switch、ui.SchemaField 等宿主组件。用 ui.schemaToField(schema, key) 转换 Schema。面板样式可通过 ui.usePanelStyle(css) 挂载到组件根节点。在窄屏测真实长路径、无空格长值、按钮、空选项和出错反馈。触屏上的操作入口须能直接点到。
 - 自定义面板的 call('/test', body) 走所属实例的后端；服务端在 apply 中 ctx.server.post('/test', async req => { ... }) 并用 await ctx.server.body(req) 读取输入。验证服务端参数；预览返回 { ok, ... }，失败给出可读原因。call('/status') 对应 ctx.server.get。独立页面用 ctx.page，远程网络与登录配置按页面自己的实际用途设计。
 
@@ -117,7 +119,7 @@ ctx.server.post('/preview', async req => {
 
 | 导出 | 说明 |
 | --- | --- |
-| `name` / `version` / `description` | 插件名称、版本与列表简介。市场简介来自包清单的 `description` |
+| `name` / `version` / `description` | 插件名称、版本与列表简介。WebUI 插件市场按原文顺序渲染顶层 `description` 的行内 Markdown，包括加粗、斜体、代码、链接和图片。整段最多 80 个字符、3 行，链接和图片也可能被省略。示例 `订阅 **好友动态**，可查看[消息示例](https://example.org/preview.png)。` 图片使用公开 HTTPS 地址，原始 HTML 按文本显示。 |
 | `usage` | 可选字符串。以 Markdown 编写使用说明，显示在插件配置页顶部。省略时隐藏说明 |
 | `config`（或 `Config`） | `Schema.object({...})`；面板表单和默认值都从它派生 |
 | `inject` | 依赖的服务名数组，服务就绪后才调用 `apply` |
@@ -583,7 +585,9 @@ export async function apply(ctx, config) {
 ## 开发
 
 - 入口写 `.ts`，从 `aurabot` 导入类型。框架也在本地模块目录提供 `aurabot.d.ts` 入口，用于 `ctx`、`session`、`h` 的补全。
-- 保存即热重载（监听整个插件文件夹）。
+- pnpm dev 由目录事件触发，连续保存合并约 100 ms。src/ 后端和同仓库共享依赖变更会更新受影响插件。client/client.ts、它引用的组件和样式单独刷新面板。检查终端 hmr 路径与耗时。
+- 禁止在入口顶层启动任务。apply 内通过 ctx 注册命令、事件、路由和定时器。ctx.setInterval / ctx.setTimeout 回调返回实际工作 Promise；网络请求传 ctx.signal，发送前再次检查 ctx.signal.aborted。自建资源用 ctx.on('dispose', () => resource.close()) 返回关闭 Promise。不要在清理回调等待自身重载。
+- 配置事件可能来自其他插件。只更新相关缓存，勿在 config 事件重复注册。指令、订阅间隔等注册条件改变才需要 reloadOnConfig。验收覆盖 Ctrl+S 后新值生效、重复保存无重复回复、旧命令消失、停用后不再推送，以及改面板时后台订阅不重启。
 - 日志在 `<数据目录>/logs/`。
 
 交互式指令可调用 `await session.prompt(30000)` 等待同一机器人、会话、发送者的下一条文字。传入 `{ question: "请发送动图", elements: true }` 可先登记等待，再发送提示并取得原始消息元素，交给 `h.select(reply, "image")` 选图。等待超时、指令或中间件所属实例停用时，返回 `null`。等待语音等消息可用 `session.promptMessage(timeoutMs, { signal, accept })`，过滤条件不匹配的消息继续走正常管线。

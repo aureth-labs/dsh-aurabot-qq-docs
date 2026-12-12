@@ -43,6 +43,12 @@ pnpm dev
 
 <ConsoleFigure src="/console/dev/module-page.webp" alt="以生图为例，页首显示已提供的 AI 工具。右上角还可检查插件是否启用。" />
 
+## 看懂热重载日志
+
+保存后查看终端里的 `hmr`、相对路径和耗时。主框架的 `client/`、`packages/` 和 `src/` 中参与面板打包的文件通过文件系统事件触发增量构建。成功后替换 `dist/client.js` 并通知 Harness。后端源码由 Harness 重载，`lib/` 编译进度与实例是否切换分开记录。
+
+[开发插件](./module-quickstart#验证热重载)走独立的加载流程。日常保存按目录和共享依赖定位插件。启动、插件清单或目录结构变化时重新发现插件，通常每 30 秒做一次兜底校验，目录监听异常时缩短为 3 秒。在已登录的开发实例中访问 `/aurabot/api/modules/hmr`，查看最近 30 次插件更新、待处理数量、正在清理的实例和监听降级状态。
+
 ## 保存后页面没变
 
 1. 在源码仓库检查 `dist/client.js` 的修改时间。Windows 可运行 `Get-Item dist/client.js | Select-Object LastWriteTime`。若文件没有随保存更新，查看监听终端的构建错误。

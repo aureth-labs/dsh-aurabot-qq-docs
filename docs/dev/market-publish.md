@@ -16,9 +16,21 @@
 
 例如，JSONL 驱动的包名是 `@aurabot-plugin/database-jsonl`，控制台显示名是「JSONL 数据库」，其他插件通过 `ctx.database` 使用它。包名标明具体实现，服务名供调用方声明依赖。
 
-在「插件 → 模块市场」选择「服务」，查看同类插件如何展示名称、描述和接口版本。收录后可以在这里按名称检索自己的服务。
+在「插件 → 插件市场」选择「服务」，查看同类插件的名称、简述和版本。收录后可以在这里按名称检索自己的服务。
 
 <ConsoleFigure src="/console/dev/market-services.webp" alt="选中「服务」后，结果只保留服务类模块。卡片上的「配置」表示该模块已有设置入口。" />
+
+## 在插件简述中使用 Markdown
+
+WebUI 插件市场读取 `package.json` 顶层的 `description`，按原文顺序显示加粗、斜体、行内代码、链接和图片。整段简述最多显示 80 个字符、3 行，超出时一起省略。重要信息和链接建议放在前面。
+
+```json
+{
+  "description": "订阅 **Steam 好友动态**，好友上线时在群里提醒。可查看[消息示例](https://example.org/preview.png)。"
+}
+```
+
+示例中的「消息示例」是句子里的链接。图片写作 `![消息示例](https://example.org/thumb.png)`，需要点击图片打开原图时写作 `[![消息示例](https://example.org/thumb.png)](https://example.org/preview.png)`。请使用公开的 HTTPS 图片地址。原始 HTML 按文本显示。
 
 ## 发布步骤
 

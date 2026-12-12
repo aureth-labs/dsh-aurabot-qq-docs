@@ -48,7 +48,30 @@ pnpm dev
 
 ## 验证热重载
 
-保存插件的 `src/index.ts` 后再触发一次功能。独立面板从 `client/client.ts` 编译，修改后重新打开面板即可检查。日常联调无需复制文件、预编译发行包或改动清单中的 `main`。有额外运行依赖时，在插件工程中安装。
+在编辑器里保存 `src/index.ts`，等终端出现对应路径和「热重载完成」，再触发一次功能。框架将约 100 毫秒内的连续文件事件合并处理。日常联调无需复制文件、预编译发行包或改动清单中的 `main`。有额外运行依赖时，在插件工程中安装。
+
+| 修改内容 | 验证方法 |
+| --- | --- |
+| 插件源码或同仓库的共享依赖 | 在沙盒触发一次指令。检查引用该依赖的插件已更新，其他插件没有重启。 |
+| `client/client.ts`、面板组件或样式 | 保持插件页打开，保存文件，确认面板更新且订阅任务没有重新启动。 |
+| WebUI 配置 | 修改后按 Ctrl+S。再保存一次相同内容，确认一条消息只触发一次处理。 |
+
+### 配置与资源回收
+
+回复文字等动态设置在处理消息时读取 `ctx.config`。需要缓存正则表达式等派生数据时，参考插件模板的 `auto-reply`，只在相关设置改变时更新缓存。不要在 `config` 事件里重复注册命令。
+
+如果指令名、监听方式或定时间隔在 `apply` 时确定，请在 `package.json` 的 `aurabot` 字段中声明 `"reloadOnConfig": true`。单文件脚本可导出 `export const reloadOnConfig = true`。仅修改一个附加实例的配置时，其他实例继续运行。
+
+```ts
+export function apply(ctx: Ctx) {
+  ctx.setInterval(async () => {
+    const result = await readUpdates(ctx.signal)
+    if (!ctx.signal.aborted) await publish(result)
+  }, 60_000)
+}
+```
+
+示例中的 `readUpdates` 和 `publish` 由插件实现。返回异步任务的 Promise，框架才能等它结束。对自行打开的连接，用 `ctx.on('dispose', () => connection.close())` 返回关闭操作。入口文件顶层只声明定义，避免导入时建立连接。新代码导入失败时旧版本继续运行，启动失败会尝试恢复旧定义。已发送的消息和外部写入无法撤回。
 
 在「插件 → 已安装」核对安全模式是否开启。修改了模块清单或安装目录时，可以点「重新检查」，再回沙盒触发一次插件。
 
