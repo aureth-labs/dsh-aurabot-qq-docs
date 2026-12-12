@@ -8,7 +8,7 @@ const columns: { title: string; links: Link[] }[] = [
     title: '框架',
     links: [
       { text: '插件模板', href: 'https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template' },
-      { text: 'V2 主框架', href: 'https://github.com/aureth-labs/dsh-aurabot-qq-v2' },
+      { text: 'V2 主框架', href: 'https://github.com/aureth-labs/dsh-aurabot-qq/tree/v2' },
     ],
   },
   {
@@ -59,7 +59,7 @@ function resolve(link: Link) {
     <div class="ab-footer__legal">
       <span>
         代码
-        <a href="https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/beta/LICENSE" target="_blank" rel="noreferrer">
+        <a href="https://github.com/aureth-labs/dsh-aurabot-qq/blob/v2/LICENSE" target="_blank" rel="noreferrer">
           MIT
         </a>
         ·

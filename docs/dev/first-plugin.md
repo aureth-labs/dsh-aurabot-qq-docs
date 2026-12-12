@@ -2,7 +2,7 @@
 
 ## 已有社区插件仓库
 
-把社区仓库或新版模板仓库放在 `dsh-aurabot-qq-v2` 旁边。首次在主框架根目录执行 `pnpm install --frozen-lockfile`，随后在插件仓库根目录运行 `pnpm dev`。直接编辑 `data/modules/<插件>/src/index.ts` 或 `modules/<插件>/src/index.ts`，在聊天沙盒验收。已有仓库无需重复克隆。自定义主框架路径和启动顺序见[本机加载插件](./module-quickstart)。
+把社区仓库或新版模板仓库放在 `dsh-aurabot-qq` 旁边。首次在主框架根目录执行 `pnpm install --frozen-lockfile`，随后在插件仓库根目录运行 `pnpm dev`。直接编辑 `data/modules/<插件>/src/index.ts` 或 `modules/<插件>/src/index.ts`，在聊天沙盒验收。已有仓库无需重复克隆。自定义主框架路径和启动顺序见[本机加载插件](./module-quickstart)。
 
 ## 创建自己的插件仓库
 

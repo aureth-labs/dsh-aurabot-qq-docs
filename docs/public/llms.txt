@@ -4,7 +4,7 @@
 
 ## 1. 找到实际运行的接口
 
-- 项目中从 @aurabot/plugin-api 导入 Schema、h、工具定义函数和类型。SDK 开发依赖指向 github:aureth-labs/dsh-aurabot-qq-v2#plugin-api-latest。以当前目标宿主生成的 aurabot.d.ts 和它随附的 API.md 核对方法名、参数、返回值与可空性。框架源码位于主仓 packages/ 和 src/，它们用来查实现；发行插件仅依赖公共 SDK。
+- 项目中从 @aurabot/plugin-api 导入 Schema、h、工具定义函数和类型。SDK 开发依赖指向 github:aureth-labs/dsh-aurabot-qq#plugin-api-latest。以当前目标宿主生成的 aurabot.d.ts 和它随附的 API.md 核对方法名、参数、返回值与可空性。框架源码位于主仓 packages/ 和 src/，它们用来查实现；发行插件仅依赖公共 SDK。
 - 模板仓 dsh-aurabot-qq-plugins-template 的完整包示例是 modules/auto-reply，包含服务端、面板、构建和测试。ping、remind、bv-parse 是脚本市场中的例子。在本地项目复制目录时用 auto-reply。
 - 社区实现位于 dsh-aurabot-qq-market-dev-plugins/data/modules/。需要数据库驱动看 database-jsonl，需要后台投递的来源记录看 bilibili-browse，需要独立网页看 webqq。这些插件的专属平台假设只适用于各自声明的业务。
 - 目标宿主需要支持所用的 API。开发时用实际最低支持版本检验，再填写 minPluginVersion。更新 SDK 锁文件后重新进行类型检查和真实宿主加载测试。
@@ -33,7 +33,7 @@ export function apply(ctx) {
 
 单文件脚本 ID 使用小写字母开头，遵循 ^[a-z][a-z0-9-]{1,39}$，最大 256 KB。框架的 AI 自主开发脚本采用这种形式。人工维护的独立发行包、依赖其他包的插件和带自定义面板的插件采用下面的模板方式。
 
-1. 首次在 dsh-aurabot-qq-v2 根目录运行 pnpm install --frozen-lockfile。开发主框架时在此运行 pnpm dev。开发已有社区插件时，将插件仓库放在主框架旁，在插件仓库根目录运行 pnpm dev。自定义主框架路径用 AURABOT_FRAMEWORK_DIR。同一数据目录只启动一个实例。
+1. 首次在 dsh-aurabot-qq 根目录运行 pnpm install --frozen-lockfile。开发主框架时在此运行 pnpm dev。开发已有社区插件时，将插件仓库放在主框架旁，在插件仓库根目录运行 pnpm dev。自定义主框架路径用 AURABOT_FRAMEWORK_DIR。同一数据目录只启动一个实例。
 2. 新建仓库可使用 https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template 。若使用嵌套布局，在主框架根目录依次运行 pnpm clone your-org/my-bots、pnpm new hello-demo、pnpm dev。已有平级仓库不需要重复克隆。
 3. 插件在 data/modules/ 或 modules/ 下。package.json 使用 @your-org/hello-demo 和 type=module，保留 SDK 依赖与构建脚本。aurabot 声明 api=3、displayName、category、capabilities、minPluginVersion、platforms。有独立前端才声明 panel="./dist/panel.js"。
 4. 开发环境直接加载 src/index.ts，保存后自动重载，打开面板时编译 client/client.ts。先用聊天沙盒验证。安全模式、手动停用和已安装的同 ID 插件优先。
@@ -626,7 +626,7 @@ const env = python.detect({ executable, modules: ['numpy'], force: true })
 
 ## 源码与规范入口
 
-- 公共 SDK https://github.com/aureth-labs/dsh-aurabot-qq-v2/tree/plugin-api-latest/packages/sdk
+- 公共 SDK https://github.com/aureth-labs/dsh-aurabot-qq/tree/plugin-api-latest/packages/sdk
 - 可运行模板 https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/tree/main/modules/auto-reply
 - 市场清单约束 https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/tree/main/data/schemas
 - 开发文档 https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/anatomy

@@ -16,4 +16,4 @@
 
 ## 反馈时附哪些信息？
 
-写明框架版本、适配器、复现步骤和对应时间段的日志。分享日志或截图前遮盖登录链接、令牌和个人账号。[框架反馈](https://github.com/aureth-labs/dsh-aurabot-qq-v2/issues)
+写明框架版本、适配器、复现步骤和对应时间段的日志。分享日志或截图前遮盖登录链接、令牌和个人账号。[框架反馈](https://github.com/aureth-labs/dsh-aurabot-qq/issues)

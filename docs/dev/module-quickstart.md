@@ -6,7 +6,7 @@
 
 | 目标 | 在哪里运行 `pnpm dev` | 加载的开发源码 |
 | --- | --- | --- |
-| 修改主框架或内置插件 | `dsh-aurabot-qq-v2/` | 主框架、内置插件和 `plugins/` 下的开发仓库 |
+| 修改主框架或内置插件 | `dsh-aurabot-qq/` | 主框架、内置插件和 `plugins/` 下的开发仓库 |
 | 修改已有社区插件 | `dsh-aurabot-qq-market-dev-plugins/` | 上述内容和当前仓库的 `data/modules/` |
 | 修改新版模板中的插件 | 自己的插件仓库根目录 | 上述框架环境和当前仓库的 `modules/` |
 
@@ -16,7 +16,7 @@
 
 ~~~text
 工作目录/
-├── dsh-aurabot-qq-v2/
+├── dsh-aurabot-qq/
 └── dsh-aurabot-qq-market-dev-plugins/
     ├── package.json
     └── data/modules/playmusic/src/index.ts
@@ -34,7 +34,7 @@ pnpm dev
 主框架放在其他位置时，将 `AURABOT_FRAMEWORK_DIR` 设为主框架根目录。例如在 PowerShell 中：
 
 ~~~powershell
-$env:AURABOT_FRAMEWORK_DIR = 'D:\projects\dsh-aurabot-qq-v2'
+$env:AURABOT_FRAMEWORK_DIR = 'D:\projects\dsh-aurabot-qq'
 pnpm dev
 ~~~
 

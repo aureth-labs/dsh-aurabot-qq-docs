@@ -197,4 +197,4 @@ ctx.logger.info(page.url)
 
 框架在本机回环地址 `127.0.0.1` 上分配空闲端口，重启或重载后端口可能变化。需要提前撤下页面时调用 `page.dispose()`。已有外部页面仍可用 `ctx.page({ path, name, url })` 注册。
 
-随包提供的 `API.md` 还收录了模型服务、媒体、浏览器、平台事件和驱动契约。核对某个版本时，以安装包随附的声明为准。[框架 SDK 源码与 API 手册](https://github.com/aureth-labs/dsh-aurabot-qq-v2/tree/beta/packages/sdk)
+随包提供的 `API.md` 还收录了模型服务、媒体、浏览器、平台事件和驱动契约。核对某个版本时，以安装包随附的声明为准。[框架 SDK 源码与 API 手册](https://github.com/aureth-labs/dsh-aurabot-qq/tree/v2/packages/sdk)

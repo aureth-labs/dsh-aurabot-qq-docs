@@ -43,7 +43,7 @@ wakeWords: [大肥鱼, 肥鱼, 鱼鱼, 鲸鱼, 小鲸鱼]
 interests: [白米饭, 游戏, 追剧, 动漫, 猫, 奶茶]
 minRecentMessages: 3
 activeWindowSec: 300
-referenceImages: ["https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/beta/data/personas/dafeiyu/deepseek.webp", "https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/beta/data/personas/dafeiyu/3526.webp"]
+referenceImages: ["https://github.com/aureth-labs/dsh-aurabot-qq/blob/v2/data/personas/dafeiyu/deepseek.webp", "https://github.com/aureth-labs/dsh-aurabot-qq/blob/v2/data/personas/dafeiyu/3526.webp"]
 ---
 ```
 
