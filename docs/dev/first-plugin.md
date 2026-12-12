@@ -1,8 +1,6 @@
 # 写第一个插件
 
-## 已有社区插件仓库
-
-把社区仓库或新版模板仓库放在 `dsh-aurabot-qq` 旁边。首次在主框架根目录执行 `pnpm install --frozen-lockfile`，随后在插件仓库根目录运行 `pnpm dev`。直接编辑 `data/modules/<插件>/src/index.ts` 或 `modules/<插件>/src/index.ts`，在聊天沙盒验收。已有仓库无需重复克隆。自定义主框架路径和启动顺序见[本机加载插件](./module-quickstart)。
+先在[主框架 v2](https://github.com/aureth-labs/dsh-aurabot-qq/tree/v2) 根目录执行 `pnpm install --frozen-lockfile`。已有插件仓库可以直接[在本机加载](./module-quickstart)，无需再次创建。
 
 ## 创建自己的插件仓库
 
@@ -26,6 +24,8 @@ pnpm new weather
 4. 选择是否涉及独立前端。普通配置表单由 Schema 生成，直接回车即可。选择 `y` 后还会生成 `client/Panel.tsx` 和前端构建脚本。
 
 插件位于 `plugins/alice/my-bots/modules/weather/`，包名为 `@alice/weather`。同一 GitHub 账号下的多个仓库应使用不同的插件名。
+
+在 `plugins/alice/my-bots` 根目录执行 `pnpm install`，确认 `@aurabot/plugin-api` 链接到了当前主框架的 `packages/sdk`。新插件与更新的锁文件一起提交到插件仓库。回到主框架根目录运行 `pnpm dev`。发布前按[构建与发布插件](./build-release)检查类型、测试和 ZIP。
 
 ## 在沙盒里调用
 

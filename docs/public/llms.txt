@@ -4,7 +4,7 @@
 
 ## 1. 找到实际运行的接口
 
-- 项目中从 @aurabot/plugin-api 导入 Schema、h、工具定义函数和类型。SDK 开发依赖指向 github:aureth-labs/dsh-aurabot-qq#plugin-api-latest。以当前目标宿主生成的 aurabot.d.ts 和它随附的 API.md 核对方法名、参数、返回值与可空性。框架源码位于主仓 packages/ 和 src/，它们用来查实现；发行插件仅依赖公共 SDK。
+- 项目中从 @aurabot/plugin-api 导入 Schema、h、工具定义函数和类型。类型以主框架 v2 的 packages/sdk/aurabot.d.ts 和 API.md 为准。独立测试和打包时通过 packages/sdk/index.mjs 加载 index.ts。插件清单不要添加 @aurabot/plugin-api 依赖，打包时将它保留为外部导入，由宿主提供。
 - 模板仓 dsh-aurabot-qq-plugins-template 的完整包示例是 modules/auto-reply，包含服务端、面板、构建和测试。ping、remind、bv-parse 是脚本市场中的例子。在本地项目复制目录时用 auto-reply。
 - 社区实现位于 dsh-aurabot-qq-market-dev-plugins/data/modules/。需要数据库驱动看 database-jsonl，需要后台投递的来源记录看 bilibili-browse，需要独立网页看 webqq。这些插件的专属平台假设只适用于各自声明的业务。
 - 目标宿主需要支持所用的 API。开发时用实际最低支持版本检验，再填写 minPluginVersion。更新 SDK 锁文件后重新进行类型检查和真实宿主加载测试。
@@ -33,9 +33,9 @@ export function apply(ctx) {
 
 单文件脚本 ID 使用小写字母开头，遵循 ^[a-z][a-z0-9-]{1,39}$，最大 256 KB。框架的 AI 自主开发脚本采用这种形式。人工维护的独立发行包、依赖其他包的插件和带自定义面板的插件采用下面的模板方式。
 
-1. 首次在 dsh-aurabot-qq 根目录运行 pnpm install --frozen-lockfile。开发主框架时在此运行 pnpm dev。开发已有社区插件时，将插件仓库放在主框架旁，在插件仓库根目录运行 pnpm dev。自定义主框架路径用 AURABOT_FRAMEWORK_DIR。同一数据目录只启动一个实例。
-2. 新建仓库可使用 https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template 。若使用嵌套布局，在主框架根目录依次运行 pnpm clone your-org/my-bots、pnpm new hello-demo、pnpm dev。已有平级仓库不需要重复克隆。
-3. 插件在 data/modules/ 或 modules/ 下。package.json 使用 @your-org/hello-demo 和 type=module，保留 SDK 依赖与构建脚本。aurabot 声明 api=3、displayName、category、capabilities、minPluginVersion、platforms。有独立前端才声明 panel="./dist/panel.js"。
+1. 用 Node.js 22.18+ 和 pnpm 11.1.2。检出主框架 v2 后在其根目录运行 pnpm install --frozen-lockfile。使用 https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template 创建仓库，在主框架运行 pnpm clone your-org/my-bots、pnpm new hello-demo。进入 plugins/your-org/my-bots 运行 pnpm install，提交更新的 pnpm-lock.yaml。回到主框架运行 pnpm dev。同一数据目录只启动一个实例。
+2. 已有插件仓库也可与 dsh-aurabot-qq 平级放置，其他布局在安装前设置 AURABOT_FRAMEWORK_DIR 为主框架绝对路径。在插件仓库根目录运行 pnpm install --frozen-lockfile。postinstall 通过 scripts/link-framework.mjs 将 node_modules/@aurabot/plugin-api 链接到主框架 packages/sdk。切换路径后运行 pnpm run link:framework。若模块下有旧接口副本先移走副本。可从插件仓库运行 pnpm dev。
+3. 插件在 data/modules/ 或 modules/ 下。package.json 使用 @your-org/hello-demo 和 type=module，保留构建脚本。aurabot 声明 api=3、displayName、category、capabilities、minPluginVersion、platforms。有独立前端才声明 panel="./dist/panel.js"。
 4. 开发环境直接加载 src/index.ts，保存后自动重载，打开面板时编译 client/client.ts。先用聊天沙盒验证。安全模式、手动停用和已安装的同 ID 插件优先。
 5. 验证发行包时才单独构建，核对 main 指向 lib/index.js 并检查面板产物。完整流程见 https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/module-quickstart 。
 
@@ -93,7 +93,7 @@ ctx.server.post('/preview', async req => {
 - 冷启动启用、改配置、重载、停用、再启用各一次。重复指令只触发一次；停用后计时器和事件订阅释放。模拟掉线、外部服务超时、空消息、缺少权限及第二个同平台账号。
 - 检查普通消息继续走后续管线，明确指令有响应；确认不相关群友不会被当作上一条请求的发起人。主动发送测试使用沙盒，验证回执与状态记录。
 - 在桌面和手机宽度从导航打开配置页，测试未保存草稿、取消、保存、重开。自定义面板和独立页面分别测试。服务依赖缺失时应能看见可解释的状态。
-- 模板根目录运行 pnpm run check、pnpm test、pnpm run dry-run。按模板 CI 刷新 SDK 可用 pnpm -r update @aurabot/plugin-api --lockfile-only，再 pnpm install --frozen-lockfile。dry-run 检查 ZIP；检查其中有正确 package.json、main、声明过的面板以及运行必需的静态文件和依赖。
+- 模板根目录运行 pnpm run check、pnpm test、pnpm run dry-run。Release 工作流检出主仓 v2 到 .aurabot/framework，设置 AURABOT_FRAMEWORK_DIR 并先后在主框架和插件仓库执行 pnpm install --frozen-lockfile。测试后用 pnpm run release --check-unchanged 构建全部插件，仅发布版本变化的插件。dry-run 检查 ZIP；检查其中有正确 package.json、main、声明过的面板以及运行必需的静态文件和依赖。
 - 正式发行由模板工作流按包名与版本生成 Release，并更新 .aurabot/versions.json，包含下载地址、字节数与 SHA-256。市场以清单和产物校验为准。市场和宿主接受 kind=plugin、adapter、service；服务插件声明 kind=service，并独立填写业务 category（如 manage）。
 - 故障定位顺序：发现不了插件先看安装路径和 main；启动失败看实例日志和 inject；面板空白查 panel 指向的文件、导出与浏览器错误；面板能开但操作无效查 call 路由、草稿及响应；仅某个账号失效查生效配置、目标、登录号、网关能力与权限。
 
@@ -626,7 +626,7 @@ const env = python.detect({ executable, modules: ['numpy'], force: true })
 
 ## 源码与规范入口
 
-- 公共 SDK https://github.com/aureth-labs/dsh-aurabot-qq/tree/plugin-api-latest/packages/sdk
+- 公共 SDK https://github.com/aureth-labs/dsh-aurabot-qq/tree/v2/packages/sdk
 - 可运行模板 https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/tree/main/modules/auto-reply
 - 市场清单约束 https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/tree/main/data/schemas
 - 开发文档 https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/anatomy

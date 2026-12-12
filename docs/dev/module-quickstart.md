@@ -12,6 +12,10 @@
 
 同一数据目录只启动一个实例。切换入口前先按 Ctrl+C 退出原实例。打开本次终端打印的完整登录链接，进入「Aurabot」，在聊天沙盒中验证。开发模式会执行插件代码，只启动可信的仓库。
 
+## 框架内开发
+
+在主框架根目录运行 `pnpm clone alice/my-bots`，替换为自己的仓库。进入 `plugins/alice/my-bots` 安装依赖，回到主框架根目录运行 `pnpm dev`。新建插件和更新锁文件的步骤见[写第一个插件](./first-plugin)。
+
 ## 平级仓库联调
 
 ~~~text
@@ -26,6 +30,7 @@
 
 ~~~sh
 cd dsh-aurabot-qq-market-dev-plugins
+pnpm install --frozen-lockfile
 pnpm dev
 ~~~
 
@@ -35,14 +40,11 @@ pnpm dev
 
 ~~~powershell
 $env:AURABOT_FRAMEWORK_DIR = 'D:\projects\dsh-aurabot-qq'
+pnpm install --frozen-lockfile
 pnpm dev
 ~~~
 
-这个变量用于定位框架源码。自定义 Harness 安装位置则运行 `pnpm dev --configure`。
-
-## 框架内的插件仓库
-
-从[插件模板创建自己的仓库](./first-plugin)时，也可在主框架根目录使用 `pnpm clone` 和 `pnpm new` 创建插件。主框架的 `pnpm dev` 会自动发现 `plugins/<用户名>/<仓库名>/` 下的插件。此处沿用独立 Git 仓库，提交前进入对应插件仓库。
+首次安装前先设置这个变量。更换路径后请在插件仓库根目录执行 `pnpm run link:framework`，再启动开发环境。自定义 Harness 安装位置则运行 `pnpm dev --configure`。
 
 ## 验证热重载
 
@@ -58,7 +60,7 @@ pnpm dev
 
 ## 手动安装编译后的插件
 
-1. 在插件所属的 `modules/<插件>/` 目录运行 `pnpm install`、`pnpm run check` 和 `pnpm run build`。确认清单中的后端和面板产物均存在。
+1. 在插件仓库根目录运行 `pnpm install --frozen-lockfile`、`pnpm run check` 和 `pnpm run build`。确认清单中的后端和面板产物均存在。
 2. 在 AuraBot 的「插件 → 已安装」查看本地插件目录。把这个插件的清单、后端产物、面板产物及运行依赖放在一起。源码模板仓的 `modules/` 是开发目录，运行实例的插件安装位置由该实例决定。
 3. 让控制台重新扫描插件，进入它的设置页，保存配置并启用。在日志中查看启动结果。
 4. 在沙盒验证正常输入、无效输入和停用后的行为。有自定义面板时，再验证配置重开后仍保留、恢复默认后草稿正确。

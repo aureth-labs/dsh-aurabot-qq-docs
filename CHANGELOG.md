@@ -1,8 +1,12 @@
 # 更新记录
 
+## 开发中
+
+- 插件开发和发布直接使用主框架 v2 源码，详见[迁移说明](./docs/dev/build-release.md)。
+
 ## 2.0.0-beta.29
 
-- 新建插件通过 GitHub 分支 `plugin-api-latest` 跟随已发布 SDK。
+- 新建插件通过 独立 GitHub 分支 跟随已发布 SDK。
 
 ## 2.0.0-beta.28
 
