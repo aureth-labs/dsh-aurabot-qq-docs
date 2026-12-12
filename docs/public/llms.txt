@@ -1,238 +1,590 @@
-﻿# AuraBot 插件 API 3 开发指南（给 AI 助手）
+# AuraBot 插件开发指南 · 公共 API 3
 
-## 先做什么
+> 面向第一次开发 AuraBot 插件的人和代码模型。依次完成「选入口 → 跑通最小插件 → 选择扩展点 → 测试与发行」。后半部分是可离线查阅的 SDK 契约。框架版本、包版本和清单中的 api 是三个独立的值；这里的 3 是接口代际。
 
-在宿主面板里创建本地插件时，脚手架会生成 package.json 和入口 index.ts。安装 SDK 后，直接在这个入口写 apply(ctx, config)。如果要构建可分发的 ZIP，可以从市场插件模板开始：
+## 1. 找到实际运行的接口
 
-1. 克隆模板，再进入仓库。仓库按插件划分工作区，共用根目录的锁文件。当前示例有 ping（指令）、remind（定时提醒）、bv-parse（消息匹配）、auto-reply（中间件及自定义面板）。
+- 项目中从 @aurabot/plugin-api 导入 Schema、h、工具定义函数和类型。SDK 开发依赖指向 github:aureth-labs/dsh-aurabot-qq-v2#plugin-api-latest。以当前目标宿主生成的 aurabot.d.ts 和它随附的 API.md 核对方法名、参数、返回值与可空性。框架源码位于主仓 packages/ 和 src/，它们用来查实现；发行插件仅依赖公共 SDK。
+- 模板仓 dsh-aurabot-qq-plugins-template 的完整包示例是 modules/auto-reply，包含服务端、面板、构建和测试。ping、remind、bv-parse 是脚本市场中的例子。在本地项目复制目录时用 auto-reply。
+- 社区实现位于 dsh-aurabot-qq-market-dev-plugins/data/modules/。需要数据库驱动看 database-jsonl，需要后台投递的来源记录看 bilibili-browse，需要独立网页看 webqq。这些插件的专属平台假设只适用于各自声明的业务。
+- 目标宿主需要支持所用的 API。开发时用实际最低支持版本检验，再填写 minPluginVersion。更新 SDK 锁文件后重新进行类型检查和真实宿主加载测试。
 
-~~~sh
-git clone https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template
-cd dsh-aurabot-qq-plugins-template
-~~~
+## 2. 从空目录到第一次回复
 
-2. 在 modules/ 下复制最接近需求的示例。要做每天喝水提醒，复制 modules/remind，保留 SDK 的 plugin-api-latest 分支，把一次性定时改为按配置时间触发，并确认时区和重启后的行为。改目录名、作用域包名、导出的 name、指令名和测试。发布流程按包名将版本和产物信息写入仓库根目录的 .aurabot/versions.json。
-3. 接口以本次安装的 @aurabot/plugin-api 的声明和 API.md 为准。更完整的实例可克隆公开市场仓库，对照 bilibili、qzone、web-search、database-jsonl 的实现。
-https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins
+开发一个本地小功能，创建控制台显示的数据目录中的 modules/hello-demo.js。它是单文件 ESM，没有编译步骤。保存以下完整代码，在模块管理中启用，再从聊天沙盒或接入的账号发送 /hello-demo。若已自定义指令前缀，改用当前前缀。将插件页的「问候语」改为「晚上好」，保存后再次执行以验证配置热更新。
 
-## 安装 API 3 SDK
+~~~js
+import { Schema } from '@aurabot/plugin-api'
 
-脚手架和市场模板已经配置好 SDK。新建或复制插件时保留下面的配置即可。aurabot.api 声明宿主识别的插件接口版本，@aurabot/plugin-api 的 GitHub 分支决定构建时使用的 SDK 源码。
-
-~~~json
-{
-  "aurabot": { "api": 3 },
-  "devDependencies": {
-    "@aurabot/plugin-api": "github:aureth-labs/dsh-aurabot-qq-v2#plugin-api-latest"
-  },
-  "scripts": { "postinstall": "aurabot-build-sdk" }
-}
-~~~
-
-GitHub Actions 在构建插件前刷新锁文件中的 SDK 提交。包管理器从主框架的 plugin-api-latest 分支取得源码，aurabot-build-sdk 生成类型声明、开发用运行时代码和手册。插件仓库无需保存 SDK 的 .tgz 压缩包，也无需为每次 SDK 发版更改依赖。安装后在插件目录查阅 node_modules/@aurabot/plugin-api/dist/sdk/API.md。源码从 @aurabot/plugin-api 导入 Schema、h、Bot 和类型。宿主加载插件时提供运行时实现。
-
-## 环境要求
-
-使用 Node.js 22.18 或更高版本，启用 Corepack（corepack enable），使用仓库指定的 pnpm。若用户日常使用 DSH 桌面版，开发时另开一个独立的工作区和测试配置，避免向日常会话投递测试消息。可用 pnpm dlx @deepseek-ai/dsh web 打开 Web 实例，使用终端打印的完整登录链接。
-
-## 插件目录结构
-
-服务性社区插件默认按服务命名。包名短名用 ffmpeg、puppeteer；文本转语音、数据库和适配器分别用 tts-xxx、database-xxx 和 adapter-xxx，xxx 写具体实现。FFmpeg 的显示名保留原有大小写。
-
-开发适配器时，在连接返回的 Bot 上实现 supports(capability, type?)。例如，目标是私信时用 bot.supports('image', 'private') 判断是否能发图。框架由此向模型说明当前会话缺少的 Satori 元素，并从实例的 replyElements 读取可用的平台扩展、语法和示例。本地文件读取、编码与平台上传由适配器负责。
-
-package.json 的 name 使用自己的 @scope/name，type 为 module，aurabot.api 为数字 3。宿主脚手架的 main 指向 ./index.ts。下面的目录结构用于市场模板，main 指向编译入口 lib/index.js。有自定义面板时，aurabot.panel 指向构建出的 dist/panel.js。保留模板的 scripts、devDependencies 与 tsconfig.json。
-
-- src/index.ts 导出插件名、配置及 apply。可选的字符串导出 usage 用 Markdown 编写，显示在配置页顶部。package.json 的 description 用于市场简介。标准设置由 Schema 自动生成。
-- client/client.ts 导出面板组件，client/Panel.tsx 编写界面，client/panel.css 保存样式。可参考 auto-reply 的读取、暂存、保存和错误提示。
-- build.mjs 编译后端与可选面板，test/ 覆盖插件行为。remind/examples/sdk.ts 是随模板一起做类型检查的独立用法示例。
-
-## 写法约定
-
-### 指令与生命周期
-
-从 ping 的完整入口开始。ctx.command 注册指令，框架卸载插件时回收它。
-
-~~~ts
-import { Schema, type Ctx } from '@aurabot/plugin-api'
-
-export const name = 'ping'
-export const usage = '发送 `ping` 指令，收到 `pong` 表示机器人在线。'
-export const config = Schema.object({})
-
-export function apply(ctx: Ctx) {
-  ctx.command('ping').description('检查机器人是否在线').action(({ session }) => session.send('pong'))
-}
-~~~
-
-资源的初始化和清理可写在同一个 ctx.effect(setup) 中。宿主立即执行 setup，在插件停用时调用它返回的清理函数。只需在停用时执行已有回调时，用 ctx.on('dispose', cleanup)。
-
-### 标准设置
-
-bv-parse 使用 Schema 声明模式、名称和回复模板，宿主自动显示表单。
-
-~~~ts
+export const name = '问候示例'
+export const version = '1.0.0'
+export const usage = '发送 /hello-demo 读取当前机器人的问候语。'
 export const config = Schema.object({
-  mode: Schema.union(['仅指令', '仅中间件', '指令加中间件']).role('radio').default('仅中间件').title('解析方式'),
-  command: Schema.string().default('bv').title('指令名称'),
-  template: Schema.string().role('textarea', { rows: [2, 4] }).default(template).title('回复模板（{{BV}} 为视频号）'),
+  greeting: Schema.string().default('你好').title('问候语'),
+})
+
+export function apply(ctx) {
+  ctx.command('hello-demo').description('显示问候语').action(async ({ session }) => {
+    const settings = ctx.configForBot(session)
+    await session.send(String(settings.greeting ?? '你好'))
+  })
+}
+~~~
+
+单文件脚本 ID 使用小写字母开头，遵循 ^[a-z][a-z0-9-]{1,39}$，最大 256 KB。框架的 AI 自主开发脚本采用这种形式。人工维护的独立发行包、依赖其他包的插件和带自定义面板的插件采用下面的模板方式。
+
+1. 克隆 https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template 。在仓库根执行 pnpm install --frozen-lockfile，复制 modules/auto-reply 到 modules/hello-demo。
+2. 将插件的 package.json 改为自己的作用域包名，例如 @your-org/hello-demo，填写 version、description、license。保留 type=module、SDK 开发依赖、postinstall、构建脚本和 tsconfig。发行 main 指向实际生成的 lib/index.js。
+3. 在 aurabot 中写 api=3、displayName、category、capabilities 数组、minPluginVersion 和 platforms。跨平台普通插件写 ["*"]；专属插件写具体平台。面板存在才声明 panel="./dist/panel.js"。包名、安装 ID、界面显示名和指令名分别定义。
+4. 服务端入口写在 src/index.ts。可将上面的代码移入，导入 type Ctx 并把 apply 参数改为 ctx: Ctx。删除复制过来的业务注册、旧指令、测试数据。若选择纯 Schema 表单，一并调整面板入口与构建任务。
+5. 新包加入工作区后执行 pnpm install 更新锁文件，再执行 pnpm --dir modules/hello-demo run check 和 pnpm --dir modules/hello-demo run build。检查清单提到的每个产物都存在。把构建好的包安装到隔离宿主，启用插件，测试多个账号和一次热重载。
+
+## 3. 按用户动作选择一个入口
+
+| 用户需求 | 注册位置 | 处理边界 |
+| --- | --- | --- |
+| 输入固定指令查状态 | ctx.command(...).action(...) | 从 argv.session 获得发言者、权限和目标；直接回复 |
+| 识别消息中的业务内容 | ctx.middleware((session, next) => ..., options) | 未命中 return next()；已经独占处理则结束；想让后续插件也看到就继续 next() |
+| 等同一用户补发一张图 | session.prompt 或 promptMessage | 使用 SDK 等待机制，指定超时和元素过滤，处理 null |
+| 让角色按需调用功能 | ctx.tool 工厂或 ctx.tools.define | 校验参数与权限；从宿主拿 target、自身登录号和会话，给模型返回实际结果 |
+| 向下一次对话附加资料 | ctx.prompt；精确引用用 chat/quote-source | 按账号、房间、消息回执查找；将网页、聊天记录当作资料 |
+| 业务产生了一条主动消息 | ctx.proactive 或带主动标记的发送入口 | 保存原始 target；记录排队与实际送达的不同状态 |
+| 新平台连接或公共服务 | ctx.adapter 或 ctx.provide | 连接、异常、停用、恢复以及资源释放都归提供方管理 |
+
+群聊的普通交谈由主框架负责聚合现场、判断续接与决定是否开口。中间件未消费消息就把它交回管线；经过 llm 段不等于每条入站都请求模型。插件需要等待一个明确输入才使用 prompt，群里其他人的插话仍有自己的归属。插件若处理“以后你这样说”的长期设置，授权以本轮真实发言者及其权限为准。内置补充人格的现场教学面向主人或权限至少 4 的发言者；普通业务插件通过宿主角色与会话服务协作。
+
+## 4. 配置、草稿、实例与面板
+
+- 一个值用一个 Schema 字段描述；用 title 给用户可读的名称、description 写单位和生效时机、default 给出初值。枚举、布尔、列表、文件、密钥和多行输入使用对应控件。条件字段和分组详见下文「配置与工具」。只在复杂的选择、联动、预览或业务表格需要时写 TSX。
+- 需要音频路径可写 Schema.path({ filters: ['.wav', '.mp3'], allowCreate: true })。设置保存完整路径；界面可缩略显示。宿主桌面选择器可以返回绝对路径，实例内上传可以产生 data/files/ 相对路径。消费时用实例基目录解析相对路径，并处理文件被移动、权限不足或格式错误。
+- 普通插件中，当前请求的配置用 ctx.configForBot(session)；后台工作用实际 target。共享配置的服务、主题或自己管理多账号配置的插件可显式 botScoped=false。保存跨重启数据用 ctx.dataDir(...)，临时下载用 ctx.tempDir(...)；细分账号的缓存和目录用 ctx.botScope(...)。配置改动后刷新派生状态。不要让首次 apply 捕获的旧值永久生效。
+- TSX 模板 client/client.ts 默认导出 Panel，构建脚本把其输出为 dist/panel.js 并复用宿主 React。保留 host.d.ts、styles.d.ts、host-react.js 与相应的构建配置。界面从 draftSettings ?? settings 读取，按模板的 setSettings 或 save(patch) 接口提交改动；在题为“测试”的按钮中传当前草稿。保存、重置和启停由宿主面板处理。
+- 使用 ui.Card、ui.Row、ui.Switch、ui.SchemaField 等宿主组件。用 ui.schemaToField(schema, key) 转换 Schema。面板样式可通过 ui.usePanelStyle(css) 挂载到组件根节点。在窄屏测真实长路径、无空格长值、按钮、空选项和出错反馈。触屏上的操作入口须能直接点到。
+- 自定义面板的 call('/test', body) 走所属实例的后端；服务端在 apply 中 ctx.server.post('/test', async req => { ... }) 并用 await ctx.server.body(req) 读取输入。验证服务端参数；预览返回 { ok, ... }，失败给出可读原因。call('/status') 对应 ctx.server.get。独立页面用 ctx.page，远程网络与登录配置按页面自己的实际用途设计。
+
+### 可直接运行的草稿预览
+
+在模块的 apply(ctx) 内增加以下后端路由：
+
+~~~ts
+ctx.server.post('/preview', async req => {
+  const body = await ctx.server.body(req)
+  if (typeof body.greeting !== 'string') return { ok: false, message: '问候语必须是文字' }
+  return { ok: true, text: body.greeting.trim() || '你好' }
 })
 ~~~
 
-### AI 工具
+在模板的 Panel 组件内，编辑时调用 setSettings({ greeting: value })，点击预览时 await call('/preview', { greeting: draftSettings.greeting ?? '' })。把成功返回的 text 作为 React 文本显示，失败显示 message。宿主给 call 自动加上插件接口前缀。在本地点击预览、取消，然后重新打开页面，已保存的问候语应保持原值。
 
-固定工具用 ctx.tools.define 注册；若工具随会话目标变化，用 ctx.tool 的工厂形式按目标返回工具。示例将提醒间隔换算为秒。
+### 何时需要重新注册
+
+如果设置改变了指令名、中间件模式或是否注册某个工具，读取新值无法撤销已经注册的处理函数。可在包清单的 aurabot 下声明 reloadOnConfig: true；单文件脚本导出 export const reloadOnConfig = true。验收时在保持插件启用的情况下保存新名称，验证旧名称消失且新名称只注册一次。单纯改变回复文字可以在处理时读 ctx.configForBot(session)。
+
+## 5. 跨平台、多机器人、停用与重试
+
+1. 实例路由用 target.platform 和 target.botId；selfId 表示当前登录的平台账号。房间目标同时保存 type 和 id，平台标识符保持字符串。私聊用户 ID 与频道 ID 的含义按所调用方法区分。保存引用关系还要记录实际发送的消息 ID。延迟执行前重新取得对应 Bot，检查在线及登录号。
+2. 普通消息优先用 session.send 和 h 元素。编辑等操作查 bot.supportsApi，图片等元素查 bot.supports(capability, type)。网关专有动作用 bot.internal，声明平台条件并核实具体网关能力。nativeActions 未提供只表示能力未知。一个 QQ 官方账号、一个 Satori 上的 QQ 账号和一个 OneBot QQ 账号可能具有不同能力。
+3. 同平台多账号至少测试两份实例；相同用户、相同群号也要隔离。处理有副作用的工具时，参数中的 userId、昵称、引用文本都不能充当授权。使用可信会话上下文，校验目标、确认真实发起人并在执行时复核。缺少会话的后台工具需要自己明确授权来源。
+4. ctx.setTimeout(fn, ms)、ctx.setInterval(fn, ms)、ctx.effect 和 ctx.on('dispose', ...) 绑定实例生命周期。重载或停用会取消绑定资源。业务需要重启后恢复的计划，将执行时间、目标、意图、状态写入持久存储；执行前复核意图是否仍成立。外部请求有失败、超时和部分成功，重试按目标与业务 ID 去重。
+5. 可选依赖不可用时只关闭相关入口并给出原因；硬依赖用 inject。日志写 ctx.logger，面板返回可操作的错误，成功状态以实际回执为准。网络、浏览器、Python 和媒体处理优先使用宿主服务，以继承实例配置和卸载清理。
+
+## 6. 提交前在隔离宿主做一次验收
+
+- 冷启动启用、改配置、重载、停用、再启用各一次。重复指令只触发一次；停用后计时器和事件订阅释放。模拟掉线、外部服务超时、空消息、缺少权限及第二个同平台账号。
+- 检查普通消息继续走后续管线，明确指令有响应；确认不相关群友不会被当作上一条请求的发起人。主动发送测试使用沙盒，验证回执与状态记录。
+- 在桌面和手机宽度从导航打开配置页，测试未保存草稿、取消、保存、重开。自定义面板和独立页面分别测试。服务依赖缺失时应能看见可解释的状态。
+- 模板根目录运行 pnpm run check、pnpm test、pnpm run dry-run。按模板 CI 刷新 SDK 可用 pnpm -r update @aurabot/plugin-api --lockfile-only，再 pnpm install --frozen-lockfile。dry-run 检查 ZIP；检查其中有正确 package.json、main、声明过的面板以及运行必需的静态文件和依赖。
+- 正式发行由模板工作流按包名与版本生成 Release，并更新 .aurabot/versions.json，包含下载地址、字节数与 SHA-256。市场以清单和产物校验为准。市场和宿主接受 kind=plugin、adapter、service；服务插件声明 kind=service，并独立填写业务 category（如 manage）。
+- 故障定位顺序：发现不了插件先看安装路径和 main；启动失败看实例日志和 inject；面板空白查 panel 指向的文件、导出与浏览器错误；面板能开但操作无效查 call 路由、草稿及响应；仅某个账号失效查生效配置、目标、登录号、网关能力与权限。
+
+## 公共 SDK 详查
+
+下列接口按插件开发任务分组。完整的独立入口示例见上文「第一次回复」。参考片段中 lookup、listModels、ExampleBot 等业务名称需要按插件实现。工具、数据库、适配器示例各自属于独立插件。
+
+
+## 导出
+
+| 导出 | 说明 |
+| --- | --- |
+| `name` / `version` / `description` | 插件名称、版本与列表简介。市场简介来自包清单的 `description` |
+| `usage` | 可选字符串。以 Markdown 编写使用说明，显示在插件配置页顶部。省略时隐藏说明 |
+| `config`（或 `Config`） | `Schema.object({...})`；面板表单和默认值都从它派生 |
+| `inject` | 依赖的服务名数组，服务就绪后才调用 `apply` |
+| `kind = 'adapter'` | 适配器插件 |
+| `kind = 'service'` | 服务插件。在包清单的 `aurabot.kind` 中同步声明分类。可在 `apply` 的返回值中提供 `checkService(): boolean`，仅同步检查本机配置或依赖，禁止访问网络、执行生成或启动推理。首次启用和配置变化时执行，已有相同配置的可用性记录时直接读取。用户手动测试或将停用的实例重新开启时调用 `testService()` 实测服务。注册服务处理业务请求时按实际结果更新实例状态。 |
+| `reusable = true` | 允许多份配置（适配器默认开） |
+| `reloadOnConfig = true` | 改配置后整个插件重载；默认只更新 `ctx.config` |
+
+`Schema` 字段用 `title()` 设标签、`description()` 设提示、`role('secret')` 遮盖凭据。字符串使用 `Schema.string().role('textarea', { rows: [2, 4] })` 后按内容从两行增至四行。对象数组使用 `Schema.array(Schema.object({ prefix: Schema.string() })).role('table')` 后可在表格里编辑、增删整行。
+
+## 配置与工具
+
+指令按签名解析位置参数，并将它们传给 `.action((argv, ...args) => ...)`。处理函数也可以读取 `argv.args`、原始参数文本 `argv.rawArgs` 和选项 `argv.options`。
+
+| | 指令 `ctx.command` | 工具 `ctx.tool` |
+| --- | --- | --- |
+| 触发者 | 用户发「前缀 + 指令名」 | 模型在回复过程中自己决定调用 |
+| 经过 AI | 不经过 | 经过；结果回给模型继续说话 |
+| 权限 | `.authority(1..5)` 设最低等级 | 在工具工厂检查 `where.session?.authority`，敏感操作在执行时复核 |
+| 适合 | 确定性操作：查状态、改设置 | 需要理解语义的能力：查天气、画图 |
+
+```ts
+ctx.command('weather <city:text>')
+  .description('查天气')
+  .alias('天气')
+  .authority(1)
+  .action(async ({ session }, city) => session.send(await lookup(city)))
+
+```
+
+配置文件使用 `Schema.path({ filters: ['.wav', '.mp3'], allowCreate: true })`。选择宿主文件时，原生对话框返回绝对路径。也可在字段右侧的「编辑 JSON」中输入绝对路径。宿主没有桌面选择器时，可浏览插件或实例的 `data/files/`，已有的相对路径仍按 `ctx.baseDir` 解析。将 `directory` 加入 filters 可以选择目录。启用 `allowCreate` 后，也可以上传文件或创建目录。
+
+基础类型支持 string、number、boolean、date、bitset、object、array、tuple 和 dict。String、Number、Boolean 是相应必填字段的简写。required、default、title、description、hidden、disabled 和 role 可用于嵌套字段。声明式配置使用控制台主题，自定义面板中的原生输入框也继承基础样式，可在面板 CSS 中覆盖。
+
+用 `Schema.intersect([...])` 将对象分组。用 `Schema.union([...])` 声明单选项或不同类型，用 `Schema.const(value)` 作为标记字段控制分支。旧输入可通过 `Schema.transform(String, value => [value])` 在校验时转换。`Schema.computed(Number)` 接受数值或条件表。调用 `resolveComputed(value, { platform: session.platform })` 按顺序计算条件分支。AuraBot 支持会话字段的等值条件，例如 `{ $switch: { branches: [{ case: { $eq: [{ $: 'platform' }, 'qq'] }, then: 2 }], default: 1 } }`。
+
+`Schema` 基于 `@deepseek-ai/schemastery` 实现。需要从 Schema 派生默认值、面板字段、JSON Schema 或执行校验时，统一使用 `@aurabot/plugin-api` 导出的辅助函数：`schemaDefaults(schema)`、`schemaToSettings(schema)`、`schemaToField(schema, key)`、`schemaToJSONSchema(schema)`、`validateSchema(schema, value)`、`resolveComputed(value, session)`。自定义面板里的 `ui` 宿主对象同样提供 `ui.Schema`、`ui.schemaToField`、`ui.schemaToSettings`、`ui.schemaDefaults` 与 `ui.SchemaField`。
+
+### 按机器人配置覆盖与运行作用域隔离
+
+普通非适配器插件支持「全局默认配置 + 按机器人覆盖（`botOverrides`）」与基于 Cordis 的机器人级运行作用域隔离。覆盖项绑定适配器实例生命周期：停用或临时掉线会保留配置，只有显式删除适配器实例时才会清理对应覆盖并释放运行作用域。
+
+插件模块可通过具名导出 `export const botScoped = false` 显式声明不支持按适配器单独配置（省略或导出 `true` 时默认支持，由框架自动代理按适配器切换配置）。
+
+- `ctx.configForBot(bot)`：合并插件默认配置与目标机器人的覆盖项，返回生效配置；`bot` 可传 `{ platform, botId }`、`Session`、`Target` 或 `chatId`。
+- `ctx.botScope(bot)`：获取或创建目标机器人的隔离作用域 `BotScope`，提供实时 `scope.config`、串行队列 `scope.enqueue(task, { queue })`、按 bot 缓存 `scope.state(name, init, dispose)`、隔离目录 `scope.dataDir(...)` / `scope.tempDir(...)` 及生命周期清理 `scope.onDispose(fn)` / `scope.dispose()`。
+- `ctx.forBot(bot, factory, { key?, dispose? })`：`ctx.botScope(bot).state(...)` 的便捷封装，按机器人懒初始化并复用隔离状态或服务实例。
+- `ctx.botScopes()` / `ctx.disposeBotScope(bot)`：列举或手动释放当前插件已激活的机器人运行作用域。
+
+### 动态单选候选项
+
+提供方可以发布一个具名的单选列表。其他插件在配置里引用同一个名字即可。列表更新后再次展开下拉框即可看到新选项。普通和动态下拉框都能按显示名称或实际值搜索，方向键选择，回车确认。单选项统一使用下拉框。枚举数组与位集多选也在下拉框内勾选。
+
+```ts
+// 提供字体的插件，在字体列表变化时再次调用
+ctx.schema.set('glyph.fonts', Schema.union(fontNames))
+
+// 使用字体的插件
+export const config = Schema.object({
+  font: Schema.dynamic('glyph.fonts').default('千图马克手写体lite'),
+})
+```
+
+候选项需要查询服务时，可以传入异步函数。配置中的 `refresh` 指定获取按钮的文字，`dependencies` 列出提供方需要的同级草稿字段。`allowCustom` 允许输入并确认列表以外的字符串。提供方卸载时，宿主会移除其注册的候选来源。
+
+```ts
+const model = Schema.dynamic('example.models', {
+  refresh: '获取模型',
+  dependencies: ['baseUrl'],
+  allowCustom: true,
+})
+// 在提供方的 apply 中注册，listModels 由插件实现
+ctx.schema.set('example.models', async ({ baseUrl }) =>
+  Schema.union(await listModels(String(baseUrl))),
+)
+```
+
+下面是可独立加载的固定工具插件。参数由 Schema 推导，管理面板显示输入与输出结构，卸载时会撤销工具。模型只有在本轮选择工具后才执行 run。
 
 ~~~ts
-export function registerCountdown(ctx: Ctx) {
+import { defineTool, Schema, type Context } from '@aurabot/plugin-api'
+
+export const name = '时间换算'
+export const inject = ['tools']
+
+export function apply(ctx: Context) {
   ctx.tools.define(defineTool({
-    name: 'reminder_minutes_to_seconds',
-    description: '把提醒间隔从分钟换算成秒',
-    args: Schema.object({ minutes: Schema.natural().required() }),
+    name: 'minutes_to_seconds',
+    description: '将分钟数换算为秒',
+    args: Schema.object({ minutes: Schema.number().min(0).required() }),
+    outputSchema: { type: 'number', description: '换算后的秒数' },
     run({ minutes }) { return minutes * 60 },
   }))
 }
 ~~~
 
-### 面板接口
+如果工具按账号、权限或群类型变化，用 ctx.tool(where => ...) 返回当轮可见的 ToolSpec 数组。where.target 或 where.session 可以为空，缺少必要上下文时返回 []。先用 ctx.bots.get(target.botId, target.platform) 确认账号在线，再根据会话类型、发言人权限、服务配置、bot.supports 和已知的群内身份筛选。部分动作不可用时缩小参数枚举，所有动作都不可用时隐藏整个工具。构造工具时避免联网或产生副作用。
 
-auto-reply 使用 ctx.server.get 向面板提供规则。前端通过宿主的 call 访问本插件的相对路由。
+可以通过 ctx.tool(builder, ['example_lookup', 'example_send']) 声明这个构造函数可能返回的全部工具名，用于检测重名和统计已注册工具数。仅声明名称不会向模型开放工具。未声明的动态工具可能要到首次生成定义后才计入总数。
 
-~~~ts
-ctx.server.get('/rules', () => ({
-  ok: true,
-  rules: state.rules.map((rule) => ({
-    pattern: rule.pattern,
-    reply: rule.reply,
-    match: rule.match,
-    alsoToModel: rule.alsoToModel,
-    error: rule.error || null,
-  })),
-}))
-~~~
+执行前要重新核验权限、账号和目标，异步处理后发送前也要再确认账号仍然有效。用 where.actors?.() 或 ctx.chat.turnSenders(where.sessionId) 读取本轮发言者，用 where.sourceMessage?.(messageId) 核对原话、身份和权限。ToolSpec 的处理函数名是 execute。以上 defineTool 的处理函数名是 run。工具执行失败要返回原因或抛错，不要承诺尚未送达的结果。
 
-### 保存自定义设置
+指令前缀来自全局配置 `prefix`（默认 `[null, '/']`，不带前缀和带 `/` 都认）。`ctx.commands(session?)` 列出已注册指令；传入会话时只列它有权用的。`session.authority` 是当前等级，5 级用户可以用 `session.authorize(userId, level)` 在当前 Bot 内授权。
 
-auto-reply 在 client/client.ts 导出 Panel，Panel.tsx 引入 panel.css。草稿在组件中编辑，用户点击保存后才调用宿主提供的 props.save。下面摘自面板的保存按钮处理函数。
 
-~~~tsx
-function saveRules() {
-  Promise.resolve(props.save({ rules: rules }))
-    .then(function () {
-      toast('已保存 ' + rules.length + ' 条规则')
-      refreshErrors()
-    })
-    .catch(function (failure: Error) {
-      toast(failure.message, 'err')
-    })
-}
-~~~
+## 向下一轮对话提供插件活动记录
 
-### 权限与会话目标
+浏览或分享插件可以在 `ctx.dataDir()` 下持久化来源。每次发送成功后，把会话 `target`（`platform`、`botId`、`type`、`id`）、当前登录的 `selfId`、发送回执的消息 ID 和实际送达时间一起保存。浏览时间单独记录。来源快照可包含平台内容 ID、原始链接、标题、简介和带时间点的画面说明。评论、字幕等第三方内容标明出处，作为资料提供给模型。
 
-权限使用当前发送者的 session.authority。处理当前消息时，用 session.bot 取得接收消息的机器人，用 session.send 回复。已知平台和登录号 selfId 时，在全局机器人列表 ctx.bots 中查找：
+- `ctx.prompt(({ target, selfId }) => …)` 在生成对话上下文时同步读取该账号、该会话最近的分享。插件根据自己的配置决定是否返回摘要。系统会话或没有匹配记录时返回空字符串。
+- `ctx.tool(({ target, selfId }) => …)` 可以注册“查本会话最近分享”的工具。执行时从持久记录重新查询，并核对当前登录账号。查询范围由宿主传入，工具参数只接受查询词或数量。
+- `ctx.on('chat/quote-source', …)` 用相同的会话、账号加平台消息 ID 查找被引用的那一次投递，返回其来源和原始发送时间。多段消息应保存每个成功回执。
 
-~~~ts
-import type { Ctx } from '@aurabot/plugin-api'
+未提供 `selfId` 的早期 API 3 宿主可用 `ctx.bots.get(target.botId, target.platform)?.selfId` 取得当前登录账号。缺少账号信息时跳过注入。这样同一账号在不同私聊、以及不同机器人面对相同用户 ID 的记录都能分别查询。
 
-export function findNextChatBot(ctx: Ctx, selfId: string) {
-  return ctx.bots.find(b => b.platform === 'nextchat' && b.selfId === selfId)
-}
-~~~
+## ctx
 
-find 未命中时返回 undefined。ctx.bots[0]?.selfId 读取首个机器人的登录号，ctx.bots[0]?.name 读取平台提供的账号名称。列表支持 map 和 filter。ctx.platform('nextchat') 会筛选会话，其 bots 仍包含全局机器人。
+| 写法 | 说明 |
+| --- | --- |
+| `ctx.config` / `ctx.updateConfig(patch)` | 本插件配置（活值） |
+| `ctx.root.config` | 全局配置，如指令前缀 |
+| `ctx.logger` | `info / warn / error / debug`；`debug` 只在调试模式输出 |
+| `ctx.setInterval / setTimeout / effect` | 定时器接受 (fn, ms)。effect(setup) 立即执行 setup，卸载时执行返回的清理函数 |
+| `ctx.middleware(fn, options?)` | 入站中间件 |
+| `ctx.command(signature)` / `ctx.commands(session?)` | 注册 / 列出指令 |
+| `ctx.tools.define(defineTool({ name, description, args, outputSchema?, run }))` | 声明固定工具，管理页展示其说明、输入和输出 JSON Schema，停用插件时自动撤销 |
+| `ctx.tool(spec 或 builder, names?)` | 按会话提供工具，names 可声明完整名称列表 |
+| `ctx.prompt(fn)` / `ctx.rule(fn)` | 每轮追加上下文 / 系统提示规则 |
+| `ctx.think(bot, session.target, prompt, options?)` / `await ctx.thinkCooldown(bot, session.target, key?)` | 以人格跑一轮后台会话，返回正文；退避期给出 `retryAt` |
+| `ctx.ask(options)` | 直接问一次模型（无人格、无会话） |
+| `ctx.llm.generate / polish / rewrite / summarize` | 由 `llm` 服务提供的文本能力；失败抛错 |
+| `ctx.llm.config.model` | `list()` 模型目录；`get(target, selfId)` / `set(target, selfId, choice \| null)` 读写会话的模型。模型目录的 reasoning.efforts 列出支持的档位，用 setEffort(target, selfId, choice, effort) 保存选择 |
+| `ctx.bots.get(botId, platform).sendMessage(channelId, content, options?)` | 发到指定目标；`proactive: true` 表示主动消息，会过出站治理 |
+| `ctx.broadcast(channels, content, forced?)` | 发送到数据库中已分配的频道，返回消息 ID。需要 database 服务。 |
+| `ctx.broadcastTo(bot, channelIds, content)` | 批量发送，返回每个目标的结果 |
+| `ctx.proactive.submit(input)` / `statusOf(id)` | 主动消息排队，交给档位与预算决定何时发 |
+| `await ctx.chatLog.read(target, day)` / `await ctx.chatLog.append(target, who, text, userId?)` | 按会话读取当天的聊天流水。追加返回 Promise<boolean>，提交成功后才返回 true。 |
+| `ctx.chat` | 聊天中枢运行态（房间键用 `roomKey(target)`）；`available` 为 false 时没有聊天中枢 |
+| `ctx.server.get/post/put/patch/delete` + `ctx.server.body/raw/query/send` | 面板接口，默认走面板鉴权 |
+| `ctx.page({ path, name, icon?, order?, url? })` | 在最左侧图标栏注册独立页面，随插件启停自动添加和移除 |
+| `ctx.on(event, fn)` / `ctx.once(event, fn)` / `ctx.emit(event, ...args)` | 订阅事件、只监听一次或触发事件 |
+| `ctx.on('chat/quote-source', ({ target, selfId, messageId }) => …)` | 用户引用机器人分享时，同步返回这条消息的来源资料 `{ text, at }`。用发送回执按目标会话、登录账号和消息 ID 精确匹配，`at` 为发送时间的毫秒时间戳。未命中时返回 `undefined`。 |
+| `ctx.debounce(fn, ms)` | 等待期内重复调用时，使用最后一次的参数执行回调。停用时取消待执行的回调 |
+| `ctx.platform(platform).self(selfId)` | 按平台和登录号筛选会话。子上下文的 `ctx.bots` 仍包含全部机器人 |
+| `ctx.inject(deps, child => …)` | 服务就绪时激活子插件。依赖移除时释放注册项，再次就绪时重新激活 |
+| `ctx.provide / ctx.require / ctx.get / ctx.lazy / ctx.has / ctx.services` | 服务 |
+| `ctx.bots.find(b => b.platform === 'nextchat' && b.selfId === selfId)` | 在全局按平台和登录号找机器人；未命中返回 undefined。也支持 map、filter 等数组方法，持有数组引用时也能看到机器人上线和移除。 |
+| `ctx.bots[0]` | 全局注册顺序中的第一个机器人。列表为空时返回 undefined。 |
+| `ctx.bots.find(b => b.status === 'online')` | 查找全局内首个在线实例，未找到时返回 undefined。 |
+| `bot.selfId` / `bot.userId` / `bot.sid` | 前两者是平台登录号。`sid` 形如 `nextchat:42`，可用 `ctx.bots[bot.sid]` 读取全局的首个匹配实例。 |
+| `bot.user` | 登录账号资料。`bot.name`、`bot.nick`、`bot.avatar` 分别读取 `user.name`、`user.nick`、`user.avatar`。同步读取不会发起请求，平台未提供的字段为 undefined。 |
+| `bot.status` / `bot.isActive` | 连接中和在线时 `isActive` 为 true。判断是否已上线可用 `bot.status === 'online'`。 |
+| `ctx.http(url, config?)` | 启用 HTTP 服务后，可从返回值读取 `status`、`headers` 和解码后的 `data` |
+| `ctx.http.get/delete(url, config?)`、`ctx.http.post/put/patch(url, data?, config?)` | 返回解码后的正文。`ctx.http.head(url)` 返回响应头，`ctx.http.fetch(url, init)` 返回原生 `Response`。控制台可按插件实例配置代理。公开 GitHub 文件默认与全局选中的镜像竞速，鉴权请求和分段下载使用原地址 |
+| `ctx.baseDir` / `ctx.pluginDir` | 实例工作目录 / 安装源码目录。`join(ctx.baseDir, 'data')` 与 `ctx.dataDir()` 相同。 |
+| `session.isDirect` / `await session.send(content)` | 使用适配器的会话类型；发送返回消息 ID 数组，可传给 `session.bot.deleteMessage(session.channelId, ids)`。 |
+| `ctx.accessOf(session)` | 返回 owner、whitelisted、blacklisted 或 ordinary。 |
+| `session.authority` | 当前发言人的有效权限等级，4–5 可以管理。 |
+| `ctx.turnFromOwner(sessionId)` | 工具执行时，这一轮说话的人是否都是主人 |
+| `ctx.llm.generateImage` / `ctx.llm.generateVideo` | 生成服务（需 `inject`） |
+| `ctx.text.clean / isSilence / sent` | 模型输出进平台前的清洗 |
+| `ctx.media.download / inspect` | 下载并识别媒体 |
+| `ctx.dataDir(...parts)` | 当前实例的持久数据目录（已建好） |
+| `ctx.tempDir(...parts)` | 当前实例的系统临时目录（已建好）。缓存可以被系统清理，插件应限制容量并处理缓存未命中。 |
+| `ctx.harness` | DeepSeek Harness 原生 ctx |
 
-~~~ts
-export function registerAdminCheck(ctx: Ctx) {
-  ctx.command('reminder-admin').action(async ({ session }) => {
-    if (session.authority < 4) return session.send('需要管理员权限。')
-    await session.send('可以管理提醒。')
-  })
-}
-~~~
-
-延迟投递时保存 session.target。它包含 platform、botId、type 和 id。用目标中的 botId 和 platform 取回原来的机器人实例，再按会话类型发送。
-
-~~~ts
-const target: Target = session.target
-ctx.setTimeout(async () => {
-  const bot = ctx.bots.get(target.botId, target.platform)
-  if (bot?.status !== 'online') return
-  if (target.type === 'private') await bot.sendPrivateMessage(target.id, text)
-  else await bot.sendMessage(target.id, text)
-}, delay * 60_000)
-~~~
-
-### 聊天流水
-
-追加和读取都要 await。读取时给出目标和日期，追加失败时不要对用户报告成功。运行诊断写入 ctx.logger。
-
-~~~ts
-export async function recordDelivery(ctx: Ctx, target: Target, text: string, day: string) {
-  const saved = await ctx.chatLog.append(target, 'bot', text)
-  if (!saved) throw Error('提醒流水未写入')
-  return await ctx.chatLog.read(target, day)
-}
-~~~
-
-### 定时任务与取消
-
-周期工作用 ctx.setInterval，单次提醒用 ctx.setTimeout；插件卸载会清理定时器。下面的地址由开发者配置为可信的提醒服务，ctx.http 请求随调用它的插件卸载自动取消。
+本机托管前端时，把创建 HTTP 服务的函数交给 `ctx.page()`。框架在监听成功后公布入口，插件卸载时移除页面并关闭连接。
 
 ~~~ts
-export function checkReminderSource(ctx: Ctx, url: URL) {
-  ctx.setInterval(async () => {
-    if (!ctx.http) return
-    const response = await ctx.http.fetch(url, { method: 'HEAD' })
-    if (!response.ok) ctx.logger.warn('提醒服务响应 ' + response.status)
-  }, 60_000)
-}
+import { createServer } from 'node:http'
+
+const page = await ctx.page({
+  path: '/hello', name: 'Hello', entry: '/',
+  createServer: () => createServer((_req, res) => res.end('Hello')),
+})
+ctx.logger.info(page.url)
 ~~~
+
+框架在本机回环地址 `127.0.0.1` 上分配空闲端口，重启或重载后端口可能变化。需要提前撤下页面时调用 `page.dispose()`。已有外部页面仍可用 `ctx.page({ path, name, url })` 注册。
+
 
 ## 数据库
 
-下面是一份完整的建表示例。依赖持久化的插件声明 inject，在插件自己的开发依赖中声明 minato，用接口扩展补全 reminder 的类型。修改数据要放在实际指令或工具的处理函数里，避免每次启动都插入相同提醒。
+依赖数据库的插件声明 `export const inject = ['database']`。用 TypeScript 扩展 minato.Tables 时在插件中声明相应的 minato 类型依赖。SQLite 与社区 JSONL 驱动提供相同的 Minato 查询接口。在控制台启用第二个驱动并确认后，框架冻结原库写入、迁移并核对目标库，再切换服务。身份数据通过框架的身份目录校验与发布，迁移时应同时核对用户、频道和关联分组。
 
-~~~ts
-import type { Ctx } from '@aurabot/plugin-api'
+```ts
+import type { Context } from '@aurabot/plugin-api'
 
 declare module 'minato' {
   interface Tables {
-    reminder: { id: number; text: string; done: boolean; parentId: number }
+    reminder: { id: number; text: string; done: boolean }
   }
 }
 
 export const inject = ['database']
-
-export function apply(ctx: Ctx) {
+export async function apply(ctx: Context) {
   const db = ctx.database!
-  db.extend('reminder', {
-    id: 'unsigned', text: 'string', done: 'boolean', parentId: 'unsigned',
-  }, { primary: 'id', autoInc: true, indexes: ['done'] })
+  db.extend('reminder', { id: 'unsigned', text: 'string', done: 'boolean' }, { autoInc: true })
+  // 在指令中创建记录，避免重载插件时重复写入。
+  ctx.command('reminder-demo').action(async ({ session }) => {
+    const row = await db.create('reminder', { text: '发送活动通知', done: false })
+    const pending = await db.select('reminder', { done: false }).orderBy('id', 'desc').limit(5).execute()
+    await db.set('reminder', { id: row.id }, { done: true })
+    await session.send('本次查询到 ' + pending.length + ' 条待办')
+  })
 }
+```
+
+`ctx.model.extend` 与 `ctx.database.extend` 注册同一份模型。驱动支持主键、索引、投影、分页、聚合、联表、`upsert` 和 `withTransaction`。在事务回调内使用传入的数据库对象执行操作。插件可扩展内置的 `user` 和 `channel` 表。匹配实际身份时同时指定 `platform`、`botId`、`kind` 和 `id`。平台名称随收到的消息更新，`user.channelId`（`string[]`）自动记录该用户与当前机器人共同所在的群组/频道 ID 列表，修改 `nickname` 设置称呼，管理权限遵守私聊验证规则。
+
+
+### 编写存储驱动
+
+驱动通过 `ctx.provide('database-backend', backend)` 注册，并导出 `openDatabaseBackend(ctx)` 供切换时打开目标库。面板、模型和业务插件共用 Minato 的 `ctx.database`。查询示例见 [AuraBot 查询与写入](https://aureth-labs.github.io/dsh-aurabot-qq-docs/reference/database#查询与写入)。
+
+JSONL 提供 `kind: 'records'`。框架使用 Minato 的 JavaScript 查询引擎，驱动只负责同步读取表快照（`load`）、原子提交有变化的表和删除名单（`commit`）、原子替换全库（`replace`）及检测是否初始化（`initialized`）。每张表携带模型字段、主键和索引配置、自增计数、数据行。非 JSON 值由框架编码。
+
+需要自行执行查询或使用异步 I/O 的存储可以实现 `kind: 'minato'`。其 `open({ directory })` 返回 Minato 服务、冻结写入并返回解锁函数的 `freeze()`、导出表快照的 `exportTables()` 和 `close()`。驱动另提供异步 `replace(tables)` 与 `load()` 用于导入及校验，适用于 LevelDB 等键值存储。身份表使用框架的 `directory` 读取身份和校验授权。
+
+## 目标与房间
+
+发送目标是 `{ platform, botId, type, id }`，`type` 为 `private`、`group` 或 `channel`，`id` 原样使用平台给的频道或用户 ID（任意字符串，不限数字）。同一个人在不同 Bot 下是不同的目标。
+
+群聊工具可用 `ctx.chat.turnSenders(sessionId)` 获取发起当前回合的用户 ID 列表。多人同时发起时，根据具体操作向用户确认归属。`ctx.chat.speakersOf(sessionId)` 返回聊天上下文中出现的发言人 ID。两个方法在会话不可用时都返回空数组。
+
+`roomKey(target)` 生成房间键 `type:id#platform/botId`，`ctx.chat` 和记忆服务都用它。
+
+## Bot
+
+Schema 字段可用 `.visibleWhen('开关键')` 绑定同级布尔设置。开关为 true 时，控制台才展示该字段。安装社区插件后，先在模块管理中配置并启用。
+
+Bot 承载平台 API，方法面对齐 Satori：
+
+- 消息：`sendMessage`、`sendPrivateMessage`、`getMessage`、`getMessageList`、`editMessage`、`deleteMessage`
+- 资源：`getSelf`、`getUser`、`getFriendList`、`getGuild`、`getGuildList`、`getUserList`、`getChannel`、`getChannelList`
+- 表态：`createReaction`、`deleteReaction`
+- 状态：`id`、`platform`、`selfId`、`status`（`registered / connecting / online / offline / error`）、`supports(capability, type?)`
+
+订阅 `login-added`、`login-updated` 和 `login-removed` 可取得当前实例和 Login 资源。订阅 `message-created` 可处理入站消息。从 `session.event` 读取事件、来源和消息资源，从 `session.messageId` 读取消息 ID。`session.sendQueued(content, delay)` 与下一条排队发送间隔指定毫秒数（默认 0），`cancelQueued()` 取消同一机器人、同一会话仍在等待的消息。
+
+OneBot v11 机器人额外提供 `bot._request(action, params, options?)`，用当前实例的连接向协议端发送原始动作。
+
+`bot.protocol` 是账号实际使用的接入协议。普通 OneBot 和托管的 NotRainMeow 均声明 `onebot`，QQ 开放平台声明 `qq-official`。适配器可同时在 `aurabot.protocol` 清单字段和 Bot 实例上声明协议，供面板在账号离线和在线时读取。
+
+`bot.nativeActions` 是当前网关明确公布的原生操作名列表。字段缺省表示网关尚未提供枚举，空数组表示网关明确返回了空列表。先核对当前账号的平台、协议及已公布的动作，再通过 `bot.internal(action, params)` 调用网关扩展并处理返回结果或错误。自定义面板的 `accounts` 属性也提供协议和动作列表。
+
+插件通过 `bot.supportsApi('editMessage')` 查询当前实例是否实现方法，通过 `bot.supportsEvent('poke')` 查询事件声明（未声明时返回 undefined）。编辑用 `await bot.editMessage(channelId, messageId, content)`，撤回用 `await bot.deleteMessage(channelId, messageId)`。当前实例缺少所调用的标准编辑或撤回方法时，宿主记录带实例名和方法名的错误日志，并向调用方抛出 `UnsupportedApiError`（错误码 `UNSUPPORTED_API`）。调用已实现的方法遇到权限或网络错误时，Promise 会拒绝。需要返回资源的查询和创建方法无法执行时抛出 `UnsupportedApiError`。
+
+平台专属能力走 `bot.internal.方法名(params)`，也兼容 `bot.internal(action, params)`。适配器可以返回只包含已实现操作的 `AdapterBot`，原生方法可以由对象或统一的 action 分派函数提供。只支持部分平台的插件在 `package.json` 写 `aurabot.platforms`，例如 `["telegram"]`。
+
+```ts
+for (const bot of ctx.bots.list()) {
+  if (bot.status !== 'online' || !bot.supports('image')) continue
+  await bot.sendMessage(channelId, [h.text('早安'), h.image(url)])
+}
+```
+
+使用 `bot.getMessagePage(channelId, query)` 可读取 Satori 风格分页结果 `{ data, prev?, next? }`。游标、方向和排序由适配器实现。`getMessageList` 返回本页消息数组。
+
+群和私聊可能共用编号的平台，用 `bot.getChannel(channelId, session.type)` 或 `bot.getMessageList(channelId, { channelType: session.type })` 指明类型。直接读取 `session.channelId` 时使用频道 ID。手里只有私聊用户 ID 时，调用 `bot.getMessageList(userId, { address: 'user', channelType: 'private', limit: 30 })`；适配器会使用当前登录账号的直聊频道。
+
+## 消息元素
+
+`h.parse()` 将标记解析为具有 `type`、`attrs` 和可选 `children` 的有序树，保留格式正确的自定义元素。适配器从 `@aurabot/plugin-api` 导入 `MessageEncoder`，在 Bot 的 `createMessageEncoder(channelId, options)` 中为每次发送创建实例。编码器用 `visit(element)` 处理平台支持的元素，用 `await this.render(children)` 保留包装元素内的内容，用 `flush()` 调用平台接口并返回回执。已有适配器也可直接实现 `sendMessage`，接收同一份元素树。
+
+OneBot 的戳一戳是适配器扩展。使用 `h("onebot:poke", { id: userId })` 或 `<onebot:poke id="12345"/>`；OneBot 也接受 `<poke/>`。会话回复可省略目标，群内主动发送须指定目标。通过 `bot.supports("onebot:poke")` 查询能力。
+
+### 声明模型可用的专属标签
+
+模型回复和工具代发的 XML 使用完整的 `<message>` 外壳。宿主根据目标机器人实例的 `bot.supports(capability, target.type)` 提示缺少哪些标准元素，并从该实例的 `replyElements` 读取专属标签的用法和示例。模型写 `<img>`、`<audio>` 时，插件分别用 `supports('image')`、`supports('voice')` 查询。只支持文字的实例可对 `text` 返回 true。连接状态、配置或会话类型影响支持情况时，查询应反映当前值。
+
+每个键对应一种编码器能够处理的标签，推荐小写命名空间，如 `onebot:poke`。每个值符合 SDK 导出的 `ReplyElementSpec`，整个对象可用 `satisfies ReplyElements` 检查。若标准元素对输入有额外限制，可通过可选的 `readonly replyConstraints: string` 告诉模型可用的写法，例如图片必须使用公开链接。
+
+| 字段 | 作用 |
+| --- | --- |
+| `description` | 必填。说明使用时机以及用户看到的效果。 |
+| `example` | 必填。提供编码器能发送的最小完整消息，包含 `<message>` 外壳。 |
+| `attributes` | 可选。逐个说明属性用途、取值来源、必填与否及省略效果。 |
+| `body` | 可选。说明子元素或正文的格式，如 Markdown 的真实换行。 |
+
+下例的演示平台把徽章发成文字 `【已完成】`，私聊频道 ID 等于用户 ID。在 `connect` 中把实例 ID、登录账号 ID 和平台的文本发送函数传给 `BadgeBot`。编码器负责参数校验和回执。
+
+```ts
+import { Bot, MessageEncoder, type Element, type ReplyElements } from '@aurabot/plugin-api'
+
+type PostText = (channelId: string, text: string) => Promise<{ id: string }>
+
+class BadgeEncoder extends MessageEncoder<{ id: string }> {
+  private text = ''
+  constructor(private channelId: string, private post: PostText) { super() }
+
+  protected async visit(element: Element) {
+    if (element.type === 'demo:badge') {
+      const label = element.attrs.label
+      if (typeof label !== 'string' || !label.trim()) throw Error('徽章缺少 label')
+      this.text += '【' + label.trim() + '】'
+    } else if (element.type === 'text') this.text += element.attrs.content
+    else if (element.children) await this.render(element.children)
+  }
+  protected flush() { return this.post(this.channelId, this.text) }
+}
+
+export class BadgeBot extends Bot {
+  readonly platform = 'demo'
+  readonly status = 'online' as const
+  readonly replyElements = {
+    'demo:badge': {
+      description: '把状态显示为带方括号的文字徽章，适合标记任务进度。',
+      attributes: { label: '必填。填写要显示的简短状态文字。' },
+      example: '<message><demo:badge label="已完成"/></message>',
+    },
+  } satisfies ReplyElements
+
+  constructor(readonly id: string, readonly selfId: string, private post: PostText) { super() }
+  supports(cap: string) { return cap === 'text' || Object.hasOwn(this.replyElements, cap) }
+  protected createMessageEncoder(channelId: string) { return new BadgeEncoder(channelId, this.post) }
+  sendPrivateMessage(userId: string, content: unknown) { return this.sendMessage(userId, content) }
+}
+```
+
+消息是 Satori 元素树。`h` 由宿主注入到全局，也可以从 `@aurabot/plugin-api` 导入。
+
+```ts
+await session.send([h.text('看这个：'), h.image('https://example.com/a.png')])
+await session.send(h('at', { id: session.userId }))
+h.select(h.parse('<at id="u1"/> 你好'), 'at')
+```
+
+| 元素 | 能力名 |
+| --- | --- |
+| `text` / `at` / `quote` | `text` / `at` / `quote` |
+| `image` / `voice` / `video` / `file` | 同名 |
+| `face` | `face`（平台表情，按适配器能力决定；QQ OneBot 的独立消息使用图片表情包，给原消息贴表情使用 `bot.createReaction`） |
+| `<message forward>` | `forward` |
+| `<button>` / `<sharp>` / `<emoji>` / `<a>` | `button` / `sharp` / `emoji` / `a` |
+
+通用 Satori 连接查询的是网关可以接收的元素。网关声明缺少 `message.create` 时，标准发送能力和模型扩展都会撤下。实际呈现效果取决于网关下游平台。
+
+`reaction` 对应给现有消息添加回应的 API。图片、文件等消息元素由适配器编码发送。模型输出中的未知或未闭合标签整块丢弃。`<voice>要念的话</voice>` 出站时交给 TTS 服务。原消息带引用时可读 `session.quote`，至少含消息 ID 与频道 ID。
+
+## 服务
+
+`ctx.provide(name, impl)` 提供服务；同名服务只能有一个持有者，面板会显示冲突双方。消费方三种取法：
+
+- `export const inject = ['llm']`：服务就绪才启动，提供者下线时本插件随之释放，恢复后重启。
+- `ctx.require(name)`：必须可用，没有就抛错。
+- `ctx.services.get(name)` / `ctx.lazy(id)`：可选能力，没有时自己降级。
+
+宿主与内置模块提供的服务：
+
+| 服务名 | 类型 | 提供者 |
+| --- | --- | --- |
+| `llm` | `LlmFacade` | llm |
+| `tts` / `voice` / `asr` | 语音合成 / 语音条 / 识别 | voice、asr |
+| `generateImage` / `generateVideo` | 生成函数 | imagegen、video |
+| `room-timeline` | `RoomTimeline` | 宿主 |
+| `room-memory` | `RoomMemory` | memory |
+| `persona` | `PersonaService` | persona |
+| `mutes` | 会话静音表 | commands |
+| `faceService(platform, botId)` | `FaceTable` | 各平台适配器 |
+| `stickerService(platform, botId)` | `StickerSource` | 支持平台表情包的适配器 |
+
+按 Bot 区分的服务用 `faceService(...)`、`stickerService(...)` 生成服务名，适配器以自己的平台和 `ctx.instanceId` 提供，消费方按 `session.platform` 与 `session.bot.id` 取。
+
+## 事件
+
+| `ctx.on` 事件 | 参数与时机 |
+| --- | --- |
+| `before-parse` | 解析入站消息前按注册顺序调用，可异步替换 `draft.elements` |
+| `message` | 指令和中间件之前收到 `Session` |
+| `before-send` | 参数含 `bot`、`target`、`elements`；可修改 `elements` 替换发送内容，返回 `false` 取消此次发送，未返回值时继续 |
+| `send` | 发送成功后；平台返回消息 ID 时写入 `messageId`，拆成多条时每个 ID 触发一次 |
+| `guild-member-added / removed / updated` | 成员变更，带 `botId`、`guildId`、`userId` 与平台资源 `data` |
+| `friend-request / guild-request / guild-member-request` | 好友、邀请或入群申请，附言在 `data.message` |
+| `message-deleted / message-updated` | 撤回或编辑，按 `platform`、`botId`、`channelId`、`messageId` 定位 |
+| `reaction-added / reaction-removed` | 表态变化 |
+
+入队和被取消的发送不会触发 `send`。
+
+## 适配器
+
+在 `package.json` 的 `aurabot` 字段中填写 `{"kind":"adapter","platforms":["qq","sandbox"]}`。添加机器人时只展示该适配器逐项声明的平台。
+
+适配器插件导出 `kind = 'adapter'`，在 `apply` 里调用 `ctx.adapter(spec, config)`。发送能力由 `connect` 返回的机器人实例提供。适配器负责本地媒体读取、平台所需的转码和上传，发送成功时返回平台回执。
+
+```ts
+export const name = 'Example'
+export const kind = 'adapter'
+export const config = Schema.object({ token: Schema.string().role('secret').required() })
+
+export async function apply(ctx, config) {
+  await ctx.adapter({
+    platform: 'example',
+    async connect(cfg, runtime) {
+      const bot = new ExampleBot(cfg, runtime)
+      await bot.login()
+      return bot
+    },
+    async disconnect(bot) {
+      await bot.logout()
+    },
+  }, config)
+}
+```
+
+生命周期：
+
+1. 宿主调用 `connect(config, runtime)`；适配器建立连接，返回一个继承 `Bot` 的实例，此时 `status` 为 `online`。
+2. 收到消息时调用 `runtime.emitMessage({ type, channelId, userId, content 或 elements, messageId, guildId? })`。平台要求回复固定父消息时，通过入站字段 `replyTo` 提供路由 ID。`session.send()` 和聊天分段回复沿用这个 ID。`session.quote` 描述用户引用的内容。平台事件用 `runtime.emitEvent(name, payload)`。
+3. 掉线或恢复时先改 `bot.status`，再调 `runtime.statusChanged(reason?)`。重连期间保持同一个 `bot.id`。
+4. 插件卸载、配置变化或 `runtime.signal` 中止时，宿主调用 `disconnect(bot, config)`，适配器释放连接和定时器。分段发送和重试前检查单次发送的 `options.signal`，以响应已取消的回复。
+
+一个适配器插件可以有多份配置，每份是一个独立 Bot。平台专属服务（表情表、表情包源）在 `apply` 里用 `ctx.provide(faceService(platform, ctx.instanceId), table)` 提供。
+
+## 生成图片与视频
+
+声明 `inject = ['generateImage']` 后，`await ctx.llm.generateImage(prompt, { references, shape, size, count, format })` 返回图片元素数组。`references` 是按顺序排列的图片字节。
+
+`await ctx.llm.generateVideo(prompt, { seconds, firstFrame })` 返回一个 MP4 视频元素。服务只负责生成，是否发送由插件决定。提供者在生成过程中下线时调用会抛错。
+
+## 开发
+
+- 入口写 `.ts`，从 `@aurabot/plugin-api` 导入类型。框架也在本地模块目录提供 `aurabot.d.ts` 入口，用于 `ctx`、`session`、`h` 的补全。
+- 保存即热重载（监听整个插件文件夹）。
+- 日志在 `<数据目录>/logs/`。
+
+交互式指令可调用 `await session.prompt(30000)` 等待同一机器人、会话、发送者的下一条文字。传入 `{ question: "请发送动图", elements: true }` 可先登记等待，再发送提示并取得原始消息元素，交给 `h.select(reply, "image")` 选图。等待超时、指令或中间件所属实例停用时，返回 `null`。等待语音等消息可用 `session.promptMessage(timeoutMs, { signal, accept })`，过滤条件不匹配的消息继续走正常管线。
+
+插件使用 `ctx.http`、`ctx.media.download`、`ctx.ffmpeg.run` 和 `ctx.puppeteer.launch` 时，框架会将资源绑定到调用方实例。停用调用方或 FFmpeg 服务都会取消相关的 FFmpeg 进程。每次重载都会创建新的 scope。插件直接调用 Node.js 原生 I/O 时，可用 `await ctx.scope.run(signal => work(signal))` 把取消信号传给原生接口。如果旧任务在停用后才完成，`scope.run` 会拒绝返回其结果。需要检查实例状态时，可读取 `ctx.scope.isActive`。
+
+### 浏览器服务
+
+启用浏览器服务后，插件可通过 `ctx.puppeteer.executablePath()` 取得当前可执行文件，并通过 `ctx.puppeteer.launch(options)` 启动独立浏览器。启动参数及返回的 Browser 和 Page 沿用 Puppeteer 接口。需要完整类型的插件可以安装开发依赖 `puppeteer-core@24`，并使用 `ctx.puppeteer.launch<import('puppeteer-core').Browser>()`。
+
+```ts
+if (!ctx.puppeteer) return
+const browser = await ctx.puppeteer.launch({ headless: true })
+try {
+  const page = await browser.newPage()
+  await page.setContent('<title>AuraBot</title>')
+  ctx.logger.info(await page.title())
+} finally {
+  await browser.close()
+}
+```
+
+控制台可设置浏览器路径与闲置回收时间，默认 10 分钟。页面导航及鼠标、键盘操作会更新活动时间。执行较长的后台任务时可调用 `ctx.puppeteer.touch(page)` 更新活动时间。
+
+插件配置页默认继承控制台的主题与表单布局。自定义面板可用 `const ref = ui.usePanelStyle('.preview { padding: 1rem }')`，将 `ref` 传给该面板的根元素。规则仅作用于这个面板，卸载时自动移除。
+
+### 控制台外观
+
+在 `apply(ctx)` 中调用 `ctx.theme(id, { name, mode, colors, dots })` 注册一个方案。可选的 styles 按 sidebar、sidebarHeader、breadcrumb、card、activeEntry、headerDecoration、breadcrumbDecoration 分别设置背景、边框、阴影和装饰。样式只在选中本方案时生效，支持纯 CSS 渐变。ID 使用 `ext-` 前缀，mode 为 `light` 或 `dark`。colors 按以下顺序传 20 个空格分隔的六位十六进制颜色，dots 为三个预览色。
+
+```
+canvas panel surface sunk ink sub dim acc accFill accInk accWash eye ok okBg warn warnBg err errBg off offBg
+```
+
+框架在插件停止时注销方案；重新启用会恢复用户先前选定的配色。参见社区插件「新年配色方案」。
+
+## Python 服务
+
+在「服务 → Python」查看宿主 Python 3 的版本与解释器路径、指定解释器或重新检测。服务停用时，`ctx.python` 为 `null`。插件可以这样读取宿主环境，或为自己的依赖创建独立虚拟环境：
+
+~~~ts
+const python = ctx.python
+if (!python) throw Error('请启用 Python 服务')
+const host = python.detect()
+if (host) ctx.logger.info(`Python ${host.version} · ${host.path}`)
+const executable = await python.prepare(ctx.dataDir('venv'))
+const env = python.detect({ executable, modules: ['numpy'], force: true })
 ~~~
 
-条件查询、投影、排序、分页、计数、联表和事务的可运行示例在 modules/remind/examples/sdk.ts。事务回调里要使用传入的 tx。
-https://aureth-labs.github.io/dsh-aurabot-qq-docs/reference/database#查询与写入
+`detect()` 返回解释器的绝对路径、完整版本和所查顶层模块的可用状态；找不到可用解释器时返回 `null`。指定 `executable` 时只检查该解释器。`force: true` 会立即复查，默认缓存 30 秒。`prepare()` 接收绝对目录，复用或创建虚拟环境，返回环境内的解释器路径。可指定 `version: '3.12'`。宿主解释器无法创建所需环境时，服务会尝试使用 uv 准备对应版本。首次安装可能需要下载工具和解释器。插件要用 uv 安装业务依赖时，可通过 `await python.ensureUv()` 取得命令或路径。创建过程支持 `signal`，并随调用方或服务停用而取消。插件自行安装和维护其业务依赖。处理音视频时可调用 `ctx.ffmpeg.run(args)`，需要流式输出时通过 `ctx.ffmpeg.path()` 取得可执行文件路径。
 
-## 自检命令
+## 源码与规范入口
 
-在模板仓库根目录运行下列命令，按 GitHub Actions 的顺序刷新 SDK、安装依赖并自检。新复制插件或新增其他依赖后，先执行 pnpm install 更新工作区锁文件。dry-run 会编译并检查 ZIP，产物位于 dist/。
-
-~~~sh
-pnpm -r update @aurabot/plugin-api --lockfile-only
-pnpm install --frozen-lockfile
-pnpm run check
-pnpm test
-pnpm run dry-run
-~~~
-
-## 文档链接
-
-- 最新版 SDK 的 API 3 手册：https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/plugin-api-latest/packages/sdk/API.md
-- 可克隆的插件模板：https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template
-- 插件结构：https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/anatomy
-- 自定义面板：https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/panel
-- 数据库：https://aureth-labs.github.io/dsh-aurabot-qq-docs/reference/database
-- 接口总览：https://aureth-labs.github.io/dsh-aurabot-qq-docs/reference/plugin-api
-- 打包发布：https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/build-release
+- 公共 SDK https://github.com/aureth-labs/dsh-aurabot-qq-v2/tree/plugin-api-latest/packages/sdk
+- 可运行模板 https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/tree/main/modules/auto-reply
+- 市场清单约束 https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/tree/main/data/schemas
+- 开发文档 https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/anatomy
