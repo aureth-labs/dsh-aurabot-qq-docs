@@ -1,12 +1,14 @@
 # 更新记录
 
+V2 初期迭代密集，未逐版记录所有改动。下面保留已整理的条目，具体变更可查看[主框架提交历史](https://github.com/aureth-labs/dsh-aurabot/commits/v2/)。
+
 ## 开发中
 
 - 插件开发和发布直接使用主框架 v2 源码，详见[迁移说明](./docs/dev/build-release.md)。
 
 ## 2.0.0-beta.29
 
-- 新建插件通过 独立 GitHub 分支 跟随已发布 SDK。
+- 当时的模板通过独立分支获取 SDK。此方式已停用，请按[当前开发流程](./docs/dev/anatomy.md)使用主框架接口。
 
 ## 2.0.0-beta.28
 

@@ -1,4 +1,18 @@
-# 插件目录与构建入口
+# 插件结构
+
+如果打算用 AI 编程，先把 [llms.txt](/llms.txt) 发给编程助手。它包含主框架接口、最小示例、测试和发布步骤。可以附上这段要求，再把示例功能换成自己的需求。
+
+> 请先读完 llms.txt，检查当前主框架和插件仓库的目录。用模板写一个「问候」插件，收到 /hello 时回复可配置的问候语。从 aurabot 导入接口。完成后运行类型检查、测试和构建，并说明怎样在沙盒里验证修改配置后的回复。
+
+## 主框架与插件仓库
+
+主框架的 `packages/sdk` 提供类型和运行入口。插件仓库安装依赖时，`scripts/link-framework.mjs` 把 `node_modules/aurabot` 链接到这里。开发时直接导入接口，发布时由宿主提供运行环境，无需安装独立 SDK。
+
+~~~ts
+import { Schema, type Ctx } from 'aurabot'
+~~~
+
+## 插件目录与构建入口
 
 在社区仓库或新版模板仓库根目录运行 `pnpm dev` 即可[联调源码](./module-quickstart)。社区仓库的插件位于 `data/modules/`，模板仓的插件位于 `modules/`。每个 `modules/<目录>/package.json` 对应一个独立发布包，`name` 是带作用域的包名。以下是 `auto-reply` 模板中与编写插件直接相关的文件。
 

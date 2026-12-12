@@ -1,6 +1,8 @@
 # 写第一个插件
 
-先在[主框架 v2](https://github.com/aureth-labs/dsh-aurabot-qq/tree/v2) 根目录执行 `pnpm install --frozen-lockfile`。已有插件仓库可以直接[在本机加载](./module-quickstart)，无需再次创建。
+使用 AI 编程时，先把 [llms.txt](/llms.txt) 和[示例提示词](./anatomy)交给助手。下面以创建一个独立插件仓库为例。
+
+先在[主框架 v2](https://github.com/aureth-labs/dsh-aurabot/tree/v2) 根目录执行 `pnpm install --frozen-lockfile`。已有插件仓库可以直接[在本机加载](./module-quickstart)，无需再次创建。
 
 ## 创建自己的插件仓库
 

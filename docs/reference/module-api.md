@@ -14,4 +14,4 @@
 
 通过 `ctx` 注册的资源随插件停用而回收。已创建的资源可以用 `ctx.on('dispose', cleanup)` 登记清理。也可以用 `ctx.effect(setup)` 创建资源，并由 `setup` 返回清理函数。框架提供的网络、浏览器和 FFmpeg 接口自动绑定实例。原生异步操作可用 `ctx.scope.run(signal => work(signal))`。支持多实例的插件应按实例隔离配置、账号和数据。
 
-[社区服务插件命名](../dev/market-publish#社区服务插件命名) · [SDK 接口参考](./plugin-api) · [模板文件树](../dev/anatomy)
+[社区服务插件命名](../dev/market-publish#社区服务插件命名) · [插件 API 参考](./plugin-api) · [模板文件树](../dev/anatomy)

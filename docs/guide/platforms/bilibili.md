@@ -4,6 +4,8 @@
 
 <ConsoleFigure class="figure-medium" src="/console/platforms/bilibili.webp" alt="在接入向导选择「哔哩哔哩私信」。下一步会显示登录二维码，请在自己的设备上扫码。" />
 
+连接后，用自己的账号私信机器人发送向导中的验证码，[绑定主人](../configure#放行会话)。验证码只发在私信中。
+
 ## 放行视频评论
 
 1. 在权限设置中保持「允许机器人的所有会话」关闭。

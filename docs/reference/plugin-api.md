@@ -1,5 +1,7 @@
 # 插件 API 3 参考
 
+接口随主框架源码维护。开发时链接 `packages/sdk`，运行时由 AuraBot 提供。首次开发请先看[插件结构](../dev/anatomy)。
+
 在插件的 `package.json` 中声明 `"aurabot": { "api": 3 }`。从 `aurabot` 根入口导入。`Schema` 描述配置和工具参数，`h` 构造平台消息，`Bot` 是适配器的基类。`Ctx`、`Session`、`ToolSpec` 等通过 `import type` 导入。在 VS Code 对符号使用「转到定义」，即可进入对应领域的声明文件。
 
 ## 插件的生命周期
@@ -197,4 +199,4 @@ ctx.logger.info(page.url)
 
 框架在本机回环地址 `127.0.0.1` 上分配空闲端口，重启或重载后端口可能变化。需要提前撤下页面时调用 `page.dispose()`。已有外部页面仍可用 `ctx.page({ path, name, url })` 注册。
 
-随包提供的 `API.md` 还收录了模型服务、媒体、浏览器、平台事件和驱动契约。核对某个版本时，以安装包随附的声明为准。[框架 SDK 源码与 API 手册](https://github.com/aureth-labs/dsh-aurabot-qq/tree/v2/packages/sdk)
+主框架的 `packages/sdk/API.md` 还收录了模型服务、媒体、浏览器、平台事件和驱动契约。开发时请对照目标版本源码中的类型声明。[主框架插件接口与 API 手册](https://github.com/aureth-labs/dsh-aurabot/tree/v2/packages/sdk)

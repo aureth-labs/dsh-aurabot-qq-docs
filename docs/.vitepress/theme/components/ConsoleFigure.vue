@@ -2,20 +2,18 @@
 import { ref } from 'vue'
 import { withBase } from 'vitepress'
 
-defineProps<{ src: string; alt: string; preview?: boolean }>()
+defineProps<{ src: string; alt: string }>()
 const dialog = ref<HTMLDialogElement>()
 </script>
 
 <template>
-  <figure class="console-figure" :class="{ 'console-preview': preview }">
+  <figure class="console-figure">
     <button class="figure-trigger" type="button" :aria-label="'查看原图：' + alt" @click="dialog?.showModal()">
-      <span v-if="preview" class="window-bar"><i aria-hidden="true"></i>工作台 <span aria-hidden="true">/</span> 概览</span>
       <span class="figure-viewport">
-        <img :src="withBase(src)" :alt="alt" :loading="preview ? 'eager' : 'lazy'" decoding="async" />
+        <img :src="withBase(src)" :alt="alt" loading="lazy" decoding="async" />
       </span>
-      <span v-if="preview" class="figure-expand" aria-hidden="true">⛶</span>
     </button>
-    <figcaption v-if="!preview">
+    <figcaption>
       <span>{{ alt }}</span>
       <button type="button" class="figure-open" @click="dialog?.showModal()">查看原图</button>
     </figcaption>

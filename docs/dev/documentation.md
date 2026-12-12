@@ -1,32 +1,29 @@
 # 开始编写文档
 
-本站使用 VitePress。文档是 `docs/` 目录下的 Markdown 文件，主题和导航配置位于 `docs/.vitepress/`。
+## 克隆文档仓库
 
-## 本地环境
+~~~sh
+git clone https://github.com/aureth-labs/dsh-aurabot-qq-docs.git
+cd dsh-aurabot-qq-docs
+~~~
 
-安装 Node.js 22.18 或更高版本。文档仓库使用 pnpm 11.1.2，在仓库根目录核对版本并安装依赖。
+## 启动本地预览
 
-```bash
-corepack enable
-pnpm --version
+准备 [Node.js 和 pnpm](../guide/environment#node-js)，在刚克隆的文档仓库根目录执行以下命令。
+
+~~~sh
 pnpm install --frozen-lockfile
-```
-
-启动预览：
-
-```bash
 pnpm docs:dev
-```
+~~~
 
-终端会显示本地地址。修改 Markdown、Vue 组件或样式后，页面会自动更新。
+打开终端打印的本地地址。本站使用 VitePress，保存 Markdown、Vue 或样式文件后，预览会自动更新。
 
-提交前执行完整构建：
+## 写作规范
 
-```bash
-pnpm docs:build
-```
-
-构建失败时先修正报错，不要直接提交。
+- 一页解决一个具体问题。先说明读者需要准备什么，再按界面顺序列出操作，最后说明如何确认成功。
+- 使用当前面板里的中文名称。截图放到 `docs/public/console/` 对应分类，遮住真实账号、密钥和登录链接，图注指出要操作的位置。
+- 示例要写明运行目录，代码块标注语言。涉及插件接口时对照主框架 `packages/sdk`，同步检查 [llms.txt](/llms.txt)。
+- 参照[写作规范](./docs-style)和[术语表](./glossary)检查用词、链接和截图。
 
 ## 文件位置
 
@@ -52,12 +49,10 @@ pnpm docs:build
 
 不要把主仓库的 HMR 配置写进社区插件教程。前者由 DSH 加载器处理，后者由 AuraBot 扫描构建产物，两套重载机制不同。
 
-## 修改顺序
+## 提交前检查
 
-1. 先读[写作规范](docs-style.md)和[术语表](glossary.md)。
-2. 修改正文；涉及界面名称、命令或字段时，以当前代码为准。
-3. 检查站内链接、代码块语言和命令格式。
-4. 运行 `pnpm docs:build`。
-5. 按[贡献指南](contributing.md)提交修改。
+~~~sh
+pnpm docs:build
+~~~
 
-写作规范规定表达形式，术语表规定名称。修改术语表会同时影响全站，提交时应说明原因。
+修正构建报错，在电脑和手机宽度下确认目录、链接、图片和代码块可用，再按[贡献指南](./contributing)提交修改。

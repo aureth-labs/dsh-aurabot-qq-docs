@@ -2,10 +2,9 @@
 import { computed, nextTick, watch } from 'vue'
 import { useData, useRoute, withBase } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
-import SiteFooter from './components/SiteFooter.vue'
 
 const route = useRoute()
-const { frontmatter, page, theme } = useData()
+const { page, theme } = useData()
 const section = computed(() => theme.value.nav?.find((item: { link?: string }) =>
   item.link?.split('/')[1] === page.value.relativePath.split('/')[0]))
 
@@ -35,6 +34,5 @@ watch(() => route.path, async (_path, _previous, onCleanup) => {
       <a v-if="section" class="doc-section-link" :href="withBase(section.link)">{{ section.text }}</a>
     </template>
     <template #sidebar-nav-before><button class="close-directory" type="button" @click="closeDirectory">关闭目录 <span aria-hidden="true">×</span></button></template>
-    <template #layout-bottom><SiteFooter v-if="frontmatter.layout === 'home'" /></template>
   </DefaultTheme.Layout>
 </template>

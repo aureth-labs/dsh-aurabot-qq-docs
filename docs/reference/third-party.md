@@ -1,6 +1,6 @@
 # 第三方声明与致谢
 
-AuraBot 主仓库采用 MIT 许可证，完整文本见[主仓库的 LICENSE](https://github.com/aureth-labs/dsh-aurabot-qq/blob/v2/LICENSE)。本页记录移植、参考和运行依赖的第三方项目。涉及代码移植的部分保留对应许可原文，更新相关文件时不得删除这些声明。
+AuraBot 主仓库采用 MIT 许可证，完整文本见[主仓库的 LICENSE](https://github.com/aureth-labs/dsh-aurabot/blob/v2/LICENSE)。本页记录移植、参考和运行依赖的第三方项目。涉及代码移植的部分保留对应许可原文，更新相关文件时不得删除这些声明。
 
 ## 架构与接口参考
 

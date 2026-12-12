@@ -1,13 +1,24 @@
 # AuraBot 插件开发指南 · 公共 API 3
 
-> 面向第一次开发 AuraBot 插件的人和代码模型。依次完成「选入口 → 跑通最小插件 → 选择扩展点 → 测试与发行」。后半部分是可离线查阅的 SDK 契约。框架版本、包版本和清单中的 api 是三个独立的值；这里的 3 是接口代际。
+> 面向第一次开发 AuraBot 插件的人和代码模型。依次完成「选入口 → 跑通最小插件 → 选择扩展点 → 测试与发行」。后半部分是可离线查阅的主框架接口说明。框架版本、包版本和清单中的 api 是三个独立的值；这里的 3 是接口代际。
+
+## 给编程助手的工作说明
+
+先确定用户要做的是单文件脚本、独立插件还是适配器。确认目标平台、触发方式、权限、数据保存位置和预期回复。优先阅读本地已有示例和目标版本主框架的类型声明，不要猜测方法签名。
+
+当前 AuraBot 没有单独发布的 SDK 包。主框架仓库和插件仓库各自保留 Git 历史。主框架提供接口，在插件仓库内实现功能，除非任务明确要求修改框架。
+
+- 典型布局为 dsh-aurabot/packages/sdk/ 和 dsh-aurabot/plugins/<owner>/<repo>/modules/<plugin>/。社区仓库下的插件位于 data/modules/。
+- TypeScript 源码统一写 import { Schema, type Ctx } from 'aurabot'。运行时值使用普通导入，纯类型用 type。不要从主框架 src 目录跨仓库导入，不要复制声明或链接到独立 SDK 分支。
+- 独立构建和 CI 也要检出匹配的主框架 v2 源码，先在主框架根目录安装依赖，再到插件仓库安装依赖。非标准布局先设 AURABOT_FRAMEWORK_DIR 指向主框架根目录。找不到 aurabot 时先核实该路径、postinstall 和链接目标。
+- 根据目标仓库 package.json 中实际存在的脚本执行类型检查、测试和构建。在沙盒验证正常调用、权限不足、修改配置和停用后的表现。交付时列出改动、执行过的命令和结果，标出未验证项。
 
 ## 1. 找到实际运行的接口
 
 - 项目中从 aurabot 导入 Schema、h、工具定义函数和类型。类型以主框架 v2 的 packages/sdk/aurabot.d.ts 和 API.md 为准。独立测试和打包时通过 packages/sdk/index.mjs 加载 index.ts。aurabot 由宿主提供，不要从 npm 安装同名包。插件清单不要添加 aurabot 依赖，打包时将它保留为外部导入，由宿主提供。
 - 模板仓 dsh-aurabot-qq-plugins-template 的完整包示例是 modules/auto-reply，包含服务端、面板、构建和测试。ping、remind、bv-parse 是脚本市场中的例子。在本地项目复制目录时用 auto-reply。
 - 社区实现位于 dsh-aurabot-qq-market-dev-plugins/data/modules/。需要数据库驱动看 database-jsonl，需要后台投递的来源记录看 bilibili-browse，需要独立网页看 webqq。这些插件的专属平台假设只适用于各自声明的业务。
-- 目标宿主需要支持所用的 API。开发时用实际最低支持版本检验，再填写 minPluginVersion。更新 SDK 锁文件后重新进行类型检查和真实宿主加载测试。
+- 目标宿主需要支持所用的 API。开发时用实际最低支持版本检验，再填写 minPluginVersion。切换主框架版本或重新链接后重新进行类型检查和真实宿主加载测试。
 
 ## 2. 从空目录到第一次回复
 
@@ -34,7 +45,7 @@ export function apply(ctx) {
 单文件脚本 ID 使用小写字母开头，遵循 ^[a-z][a-z0-9-]{1,39}$，最大 256 KB。框架的 AI 自主开发脚本采用这种形式。人工维护的独立发行包、依赖其他包的插件和带自定义面板的插件采用下面的模板方式。
 
 1. 用 Node.js 22.18+ 和 pnpm 11.1.2。检出主框架 v2 后在其根目录运行 pnpm install --frozen-lockfile。使用 https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template 创建仓库，在主框架运行 pnpm clone your-org/my-bots、pnpm new hello-demo。进入 plugins/your-org/my-bots 运行 pnpm install，提交更新的 pnpm-lock.yaml。回到主框架运行 pnpm dev。同一数据目录只启动一个实例。
-2. 已有插件仓库也可与 dsh-aurabot-qq 平级放置，其他布局在安装前设置 AURABOT_FRAMEWORK_DIR 为主框架绝对路径。在插件仓库根目录运行 pnpm install --frozen-lockfile。postinstall 通过 scripts/link-framework.mjs 将 node_modules/aurabot 链接到主框架 packages/sdk。切换路径后运行 pnpm run link:framework。若模块下有旧接口副本先移走副本。可从插件仓库运行 pnpm dev。
+2. 已有插件仓库也可与 dsh-aurabot 平级放置，其他布局在安装前设置 AURABOT_FRAMEWORK_DIR 为主框架绝对路径。在插件仓库根目录运行 pnpm install --frozen-lockfile。postinstall 通过 scripts/link-framework.mjs 将 node_modules/aurabot 链接到主框架 packages/sdk。切换路径后运行 pnpm run link:framework。若模块下有旧接口副本先移走副本。可从插件仓库运行 pnpm dev。
 3. 插件在 data/modules/ 或 modules/ 下。package.json 使用 @your-org/hello-demo 和 type=module，保留构建脚本。aurabot 声明 api=3、displayName、category、capabilities、minPluginVersion、platforms。有独立前端才声明 panel="./dist/panel.js"。
 4. 开发环境直接加载 src/index.ts，保存后自动重载，打开面板时编译 client/client.ts。先用聊天沙盒验证。安全模式、手动停用和已安装的同 ID 插件优先。
 5. 验证发行包时才单独构建，核对 main 指向 lib/index.js 并检查面板产物。完整流程见 https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/module-quickstart 。
@@ -45,7 +56,7 @@ export function apply(ctx) {
 | --- | --- | --- |
 | 输入固定指令查状态 | ctx.command(...).action(...) | 从 argv.session 获得发言者、权限和目标；直接回复 |
 | 识别消息中的业务内容 | ctx.middleware((session, next) => ..., options) | 未命中 return next()；已经独占处理则结束；想让后续插件也看到就继续 next() |
-| 等同一用户补发一张图 | session.prompt 或 promptMessage | 使用 SDK 等待机制，指定超时和元素过滤，处理 null |
+| 等同一用户补发一张图 | session.prompt 或 promptMessage | 使用框架等待机制，指定超时和元素过滤，处理 null |
 | 让角色按需调用功能 | ctx.tool 工厂或 ctx.tools.define | 校验参数与权限；从宿主拿 target、自身登录号和会话，给模型返回实际结果 |
 | 向下一次对话附加资料 | ctx.prompt；精确引用用 chat/quote-source | 按账号、房间、消息回执查找；将网页、聊天记录当作资料 |
 | 业务产生了一条主动消息 | ctx.proactive 或带主动标记的发送入口 | 保存原始 target；记录排队与实际送达的不同状态 |
@@ -97,7 +108,7 @@ ctx.server.post('/preview', async req => {
 - 正式发行由模板工作流按包名与版本生成 Release，并更新 .aurabot/versions.json，包含下载地址、字节数与 SHA-256。市场以清单和产物校验为准。市场和宿主接受 kind=plugin、adapter、service；服务插件声明 kind=service，并独立填写业务 category（如 manage）。
 - 故障定位顺序：发现不了插件先看安装路径和 main；启动失败看实例日志和 inject；面板空白查 panel 指向的文件、导出与浏览器错误；面板能开但操作无效查 call 路由、草稿及响应；仅某个账号失效查生效配置、目标、登录号、网关能力与权限。
 
-## 公共 SDK 详查
+## 主框架插件接口详查
 
 下列接口按插件开发任务分组。完整的独立入口示例见上文「第一次回复」。参考片段中 lookup、listModels、ExampleBot 等业务名称需要按插件实现。工具、数据库、适配器示例各自属于独立插件。
 
@@ -420,7 +431,7 @@ OneBot 的戳一戳是适配器扩展。使用 `h("onebot:poke", { id: userId })
 
 模型回复和工具代发的 XML 使用完整的 `<message>` 外壳。宿主根据目标机器人实例的 `bot.supports(capability, target.type)` 提示缺少哪些标准元素，并从该实例的 `replyElements` 读取专属标签的用法和示例。模型写 `<img>`、`<audio>` 时，插件分别用 `supports('image')`、`supports('voice')` 查询。只支持文字的实例可对 `text` 返回 true。连接状态、配置或会话类型影响支持情况时，查询应反映当前值。
 
-每个键对应一种编码器能够处理的标签，推荐小写命名空间，如 `onebot:poke`。每个值符合 SDK 导出的 `ReplyElementSpec`，整个对象可用 `satisfies ReplyElements` 检查。若标准元素对输入有额外限制，可通过可选的 `readonly replyConstraints: string` 告诉模型可用的写法，例如图片必须使用公开链接。
+每个键对应一种编码器能够处理的标签，推荐小写命名空间，如 `onebot:poke`。每个值符合 aurabot 导出的 `ReplyElementSpec`，整个对象可用 `satisfies ReplyElements` 检查。若标准元素对输入有额外限制，可通过可选的 `readonly replyConstraints: string` 告诉模型可用的写法，例如图片必须使用公开链接。
 
 | 字段 | 作用 |
 | --- | --- |
@@ -626,7 +637,7 @@ const env = python.detect({ executable, modules: ['numpy'], force: true })
 
 ## 源码与规范入口
 
-- 公共 SDK https://github.com/aureth-labs/dsh-aurabot-qq/tree/v2/packages/sdk
+- 主框架内置插件接口 https://github.com/aureth-labs/dsh-aurabot/tree/v2/packages/sdk
 - 可运行模板 https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/tree/main/modules/auto-reply
 - 市场清单约束 https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/tree/main/data/schemas
 - 开发文档 https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/anatomy

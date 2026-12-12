@@ -1,6 +1,17 @@
 # 开发主框架
 
-主框架在 `dsh-aurabot-qq` 的 `v2` 分支。以下命令都在这份源码仓库的根目录运行。首次使用请按[从源码运行](../guide/install-aurabot#从源码运行-开发者)准备 DSH 并安装依赖。首次启动会自动构建面板。开发平级社区插件时，改在插件仓库根目录执行 `pnpm dev`，见[本机加载插件](./module-quickstart)。
+主框架在 `dsh-aurabot` 的 `v2` 分支。以下命令都在这份源码仓库的根目录运行。首次使用请按[从源码运行](../guide/install-aurabot#source)准备 DSH 并安装依赖。首次启动会自动构建面板。开发平级社区插件时，改在插件仓库根目录执行 `pnpm dev`，见[本机加载插件](./module-quickstart)。
+
+## 更新主仓库地址
+
+如果已经在主仓库的 `v2` 分支上，仓库更名后只需在本地更新远程地址。现有目录可以保留原名。
+
+~~~sh
+git remote set-url origin https://github.com/aureth-labs/dsh-aurabot.git
+git fetch origin v2
+git branch --set-upstream-to=origin/v2 v2
+git remote -v
+~~~
 
 ## 从原独立仓库切换
 
@@ -8,13 +19,13 @@
 
 ~~~sh
 git remote rename origin standalone
-git remote add origin https://github.com/aureth-labs/dsh-aurabot-qq.git
+git remote add origin https://github.com/aureth-labs/dsh-aurabot.git
 git fetch --no-tags origin v2
 git switch --track origin/v2
 pnpm install --frozen-lockfile
 ~~~
 
-后续向主仓的 [v2 分支](https://github.com/aureth-labs/dsh-aurabot-qq/tree/v2) 提交 PR。插件开发直接链接该分支的 `packages/sdk`，详见[构建与发布插件](./build-release)。
+后续向主仓的 [v2 分支](https://github.com/aureth-labs/dsh-aurabot/tree/v2) 提交 PR。插件开发直接链接该分支的 `packages/sdk`，详见[构建与发布插件](./build-release)。
 
 更新器只读取主仓 `v2` 分支的 2.x 清单。若该分支已进入下一轮预览，正式渠道从最近 100 条 GitHub 发布记录中选择版本最高的 2.x 正式版。自动下载前还会检查对应标签的安装包。
 
@@ -35,8 +46,8 @@ pnpm dev
 ## 保存后页面没变
 
 1. 在源码仓库检查 `dist/client.js` 的修改时间。Windows 可运行 `Get-Item dist/client.js | Select-Object LastWriteTime`。若文件没有随保存更新，查看监听终端的构建错误。
-2. 如果产物已经更新，核对浏览器端口和 Web 配置实际加载的插件目录。在默认 Windows Web 配置下，运行 `node -p "require('fs').realpathSync(require('path').join(process.env.USERPROFILE,'.dsh/profiles/web/node_modules/dsh-aurabot-qq'))"` 可查看实际目录。自定义 `DSH_HOME` 时相应替换该路径。
-3. 如果目录和端口都正确，打开浏览器开发者工具的「网络」，刷新一次页面，检查 `/plugins/events` 事件流。再次保存时应出现与 `dsh-aurabot-qq` 对应的 `rebuilt` 事件。能在刷新后看到改动但收不到事件时，检查 Web 配置中的 `client-hmr`，以及反向代理是否允许长连接。
+2. 如果产物已经更新，核对浏览器端口和 Web 配置实际加载的插件目录。在默认 Windows Web 配置下，运行 `node -p "require('fs').realpathSync(require('path').join(process.env.USERPROFILE,'.dsh/profiles/web/node_modules',require('./package.json').name))"` 可查看实际目录。自定义 `DSH_HOME` 时相应替换该路径。
+3. 如果目录和端口都正确，打开浏览器开发者工具的「网络」，刷新一次页面，检查 `/plugins/events` 事件流。再次保存时应出现与主框架 `package.json` 中 `name` 对应的 `rebuilt` 事件。能在刷新后看到改动但收不到事件时，检查 Web 配置中的 `client-hmr`，以及反向代理是否允许长连接。
 
 ## 按修改范围验收
 

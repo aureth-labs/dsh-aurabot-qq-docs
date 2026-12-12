@@ -1,59 +1,41 @@
 import { defineConfig } from 'vitepress'
 
 const guide = [
-  { text: '框架概览', link: '/guide/what-is-this' },
   { text: '安装准备', link: '/guide/prepare' },
   { text: '安装 DeepSeek Harness', link: '/guide/install' },
-  { text: '配置模型', link: '/guide/models' },
+  { text: '安装环境（按需）', link: '/guide/environment' },
   { text: '安装 AuraBot', link: '/guide/install-aurabot' },
+  { text: '配置模型', link: '/guide/models' },
   {
     text: '平台连接',
     items: [
-      { text: '平台总览', link: '/guide/platforms/' },
-      { text: '接入 Telegram', link: '/guide/platforms/telegram' },
-      { text: '接入哔哩哔哩', link: '/guide/platforms/bilibili' },
       { text: '接入 QQ', link: '/guide/platforms/qq' },
+      { text: '接入哔哩哔哩', link: '/guide/platforms/bilibili' },
+      { text: '接入 Telegram', link: '/guide/platforms/telegram' },
+      { text: '接入蔷薇花园', link: '/guide/platforms/iirose' },
+      { text: '接入云湖', link: '/guide/platforms/yunhu' },
+      { text: '接入 Satori', link: '/guide/platforms/satori' },
+      { text: '聊天沙盒', link: '/guide/platforms/sandbox' },
     ],
   },
-  {
-    text: '运行与配置',
-    items: [
-      { text: '配置工作台', link: '/guide/configure' },
-      { text: '平台指令', link: '/guide/commands' },
-    ],
-  },
+  { text: '配置工作台', link: '/guide/configure' },
+  { text: '平台指令', link: '/guide/commands' },
   { text: '故障排查', link: '/guide/faq' },
   { text: '安装社区插件', link: '/guide/install-plugin' },
 ]
 
 const features = [
-  { text: '功能总览', link: '/features/' },
-  {
-    text: '聊天',
-    items: [
-      { text: '人格、心情与群聊', link: '/features/chat' },
-      { text: '记忆', link: '/features/memory' },
-      { text: '表情包', link: '/features/sticker' },
-    ],
-  },
-  {
-    text: '说和唱',
-    items: [
-      { text: '语音', link: '/features/voice' },
-      { text: '语音合成', link: '/features/tts' },
-      { text: '翻唱', link: '/features/cover' },
-    ],
-  },
-  {
-    text: '其他功能',
-    items: [
-      { text: '画图', link: '/features/image' },
-      { text: '点歌', link: '/features/music' },
-      { text: 'QQ 空间', link: '/features/qzone' },
-      { text: '刷 B 站', link: '/features/bilibili' },
-      { text: '主动搭话', link: '/features/speakup' },
-    ],
-  },
+  { text: '人格、心情与群聊', link: '/features/chat' },
+  { text: '记忆', link: '/features/memory' },
+  { text: '表情包', link: '/features/sticker' },
+  { text: '语音', link: '/features/voice' },
+  { text: '语音合成', link: '/features/tts' },
+  { text: '翻唱', link: '/features/cover' },
+  { text: '画图', link: '/features/image' },
+  { text: '点歌', link: '/features/music' },
+  { text: 'QQ 空间', link: '/features/qzone' },
+  { text: '刷 B 站', link: '/features/bilibili' },
+  { text: '主动搭话', link: '/features/speakup' },
 ]
 
 const dev = [
@@ -85,9 +67,9 @@ const dev = [
 ]
 
 const reference = [
-  { text: '数据库与身份', link: '/reference/database' },
+  { text: '数据库、身份与迁移', link: '/reference/database' },
   { text: '插件接口入口', link: '/reference/module-api' },
-  { text: 'SDK 接口参考', link: '/reference/plugin-api' },
+  { text: '插件 API 参考', link: '/reference/plugin-api' },
   { text: '消息处理管线', link: '/reference/design' },
   { text: '框架与插件架构', link: '/reference/architecture' },
   { text: '数据目录与升级', link: '/reference/host-changes' },
@@ -109,10 +91,10 @@ export default defineConfig({
 
   themeConfig: {
     nav: [
-      { text: '入门', link: '/guide/what-is-this', activeMatch: '^/guide/' },
-      { text: '功能', link: '/features/', activeMatch: '^/features/' },
-      { text: '开发', link: '/dev/first-plugin', activeMatch: '^/dev/' },
-      { text: '参考', link: '/reference/plugin-api', activeMatch: '^/reference/' },
+      { text: '入门', link: guide[0].link!, activeMatch: '^/guide/' },
+      { text: '功能', link: features[0].link, activeMatch: '^/features/' },
+      { text: '开发', link: dev[0].items[0].link, activeMatch: '^/dev/' },
+      { text: '参考', link: reference[0].link, activeMatch: '^/reference/' },
       { text: '链接', link: '/links' },
     ],
 

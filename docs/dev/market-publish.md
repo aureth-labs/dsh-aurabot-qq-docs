@@ -43,7 +43,7 @@ wakeWords: [大肥鱼, 肥鱼, 鱼鱼, 鲸鱼, 小鲸鱼]
 interests: [白米饭, 游戏, 追剧, 动漫, 猫, 奶茶]
 minRecentMessages: 3
 activeWindowSec: 300
-referenceImages: ["https://github.com/aureth-labs/dsh-aurabot-qq/blob/v2/data/personas/dafeiyu/deepseek.webp", "https://github.com/aureth-labs/dsh-aurabot-qq/blob/v2/data/personas/dafeiyu/3526.webp"]
+referenceImages: ["https://github.com/aureth-labs/dsh-aurabot/blob/v2/data/personas/dafeiyu/deepseek.webp", "https://github.com/aureth-labs/dsh-aurabot/blob/v2/data/personas/dafeiyu/3526.webp"]
 ---
 ```
 
@@ -85,6 +85,6 @@ certification: 认证说明
 
 > 帮我用 persona-loop 的轻量模式试一下这份人格。她平时很温柔，熟人游戏翻车时偶尔会接梗。请分别试试群友说「我又开局就送了」和「今天真的玩得很难受」。先让我看她会怎么回，再一起改。只改人格正文，保留文件顶部的配置。
 
-轻量模式也会多次调用模型，可以先跑一轮。挑出你觉得最像这个角色的回复，写进对话示例，再到 [AuraBot 聊天沙盒](../guide/what-is-this) 换个场景试聊。
+轻量模式也会多次调用模型，可以先跑一轮。挑出你觉得最像这个角色的回复，写进对话示例，再到 [AuraBot 聊天沙盒](../guide/platforms/sandbox) 换个场景试聊。
 
 AuraBot 的部分人格设定参考了 [AI 梗图公开人格库](https://aigengtu.com/persona)。创作时可以参考角色的语气、关系和对话范例，再结合自己的使用场景改写。引用他人设定时请保留作者署名，并核对原作的使用条件。

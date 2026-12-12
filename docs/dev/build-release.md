@@ -7,13 +7,13 @@
 使用 Node.js 22.18 或更高版本和 pnpm 11.1.2。仅做独立构建时，无需启动 Harness。已有主框架源码时，更新到最新 `v2` 并安装锁定依赖即可。
 
 ~~~sh
-git clone --branch v2 --single-branch https://github.com/aureth-labs/dsh-aurabot-qq.git
-cd dsh-aurabot-qq
+git clone --branch v2 --single-branch https://github.com/aureth-labs/dsh-aurabot.git
+cd dsh-aurabot
 pnpm install --frozen-lockfile
 ~~~
 
 - **框架内开发**。在主框架根目录运行 `pnpm clone alice/my-bots`，将示例替换为自己的仓库。新建插件时接着运行 `pnpm new weather`。切换到 `plugins/alice/my-bots` 执行下节命令。
-- **独立构建**。将插件仓库放在 `dsh-aurabot-qq` 旁边。如果两者不在同一父目录，先将 `AURABOT_FRAMEWORK_DIR` 设为主框架的绝对路径。进入插件仓库根目录。
+- **独立构建**。将插件仓库放在 `dsh-aurabot` 旁边。如果两者不在同一父目录，先将 `AURABOT_FRAMEWORK_DIR` 设为主框架的绝对路径。进入插件仓库根目录。
 
 ## 安装和验收
 

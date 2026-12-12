@@ -2,7 +2,7 @@
 
 | 仓库 | 在这里找什么 |
 | --- | --- |
-| [AuraBot v2 主框架](https://github.com/aureth-labs/dsh-aurabot-qq/tree/v2) | 核心、内置插件、控制台和 SDK |
+| [AuraBot v2 主框架](https://github.com/aureth-labs/dsh-aurabot/tree/v2) | 核心、内置插件、控制台和插件接口 |
 | [插件模板](https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template) | 自动回复示例、构建脚本和发布流程 |
 | [官方社区插件](https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins) | WebQQ、JSONL、新年配色等插件源码 |
 | [插件市场](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/tree/market) | 收录清单和市场索引 |

@@ -74,7 +74,7 @@
   .vp-doc :is(td, th):first-child, .vp-doc :is(td, th):first-child code { white-space: nowrap; }
   .vp-doc td code { overflow-wrap: anywhere; white-space: normal; }
 }
-body, .VPSidebar, .VPNavBar, .home-paths section, .figure-trigger {
+body, .VPSidebar, .VPNavBar, .figure-trigger {
   transition: background-color 220ms var(--ab-ease), border-color 220ms var(--ab-ease);
 }
 @media (prefers-reduced-motion: reduce) {
