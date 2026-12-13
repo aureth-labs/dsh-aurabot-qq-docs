@@ -6,10 +6,10 @@
 
 先确定用户要做的是单文件脚本、独立插件还是适配器。确认目标平台、触发方式、权限、数据保存位置和预期回复。优先阅读本地已有示例和目标版本主框架的类型声明，不要猜测方法签名。
 
-当前 AuraBot 没有单独发布的 SDK 包。主框架仓库和插件仓库各自保留 Git 历史。主框架提供接口，在插件仓库内实现功能，除非任务明确要求修改框架。
+普通用户在 DeepSeek Harness 的「插件 → 添加插件」中输入 github:aureth-labs/dsh-aurabot 安装并启用。插件开发请使用主框架源码。主框架仓库和插件仓库各自保留 Git 历史。主框架提供接口，在插件仓库内实现功能，除非任务明确要求修改框架。
 
 - 典型布局为 dsh-aurabot/packages/sdk/ 和 dsh-aurabot/plugins/<owner>/<repo>/modules/<plugin>/。社区仓库下的插件位于 data/modules/。
-- TypeScript 源码统一写 import { Schema, type Ctx } from 'aurabot'。运行时值使用普通导入，纯类型用 type。不要从主框架 src 目录跨仓库导入，不要复制声明或链接到独立 SDK 分支。
+- TypeScript 源码统一写 import { Schema, type Ctx } from 'aurabot'。运行时值使用普通导入，纯类型用 type。不要从主框架 src 目录跨仓库导入，不要复制声明或手动安装同名包。
 - 独立构建和 CI 也要检出匹配的主框架 v2 源码，先在主框架根目录安装依赖，再到插件仓库安装依赖。非标准布局先设 AURABOT_FRAMEWORK_DIR 指向主框架根目录。找不到 aurabot 时先核实该路径、postinstall 和链接目标。
 - 根据目标仓库 package.json 中实际存在的脚本执行类型检查、测试和构建。在沙盒验证正常调用、权限不足、修改配置和停用后的表现。交付时列出改动、执行过的命令和结果，标出未验证项。
 

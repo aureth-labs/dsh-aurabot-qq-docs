@@ -14,7 +14,7 @@
 
 ## 框架内开发
 
-在主框架根目录运行 `pnpm clone alice/my-bots`，替换为自己的仓库。进入 `plugins/alice/my-bots` 安装依赖，回到主框架根目录运行 `pnpm dev`。新建插件和更新锁文件的步骤见[写第一个插件](./first-plugin)。
+假设 GitHub 用户名为 `alice`，仓库名为 `my-bots`，在主框架根目录运行 `pnpm clone alice/my-bots`。请按你的仓库网址替换这两部分。进入 `plugins/alice/my-bots` 安装依赖，回到主框架根目录运行 `pnpm dev`。新建插件和更新锁文件的步骤见[写第一个插件](./first-plugin)。
 
 ## 平级仓库联调
 

@@ -12,4 +12,4 @@
 
 ## 从插件调用
 
-依赖生图服务的插件可以声明 `inject = ['generateImage']`。`ctx.llm.generateImage(prompt, options)` 返回消息元素，可由当前会话的 `session.send` 发送。服务测试、生成请求和平台投递对应不同环节，排查时先确认哪一步返回了错误。[SDK 接口参考](../reference/plugin-api)
+依赖生图服务的插件可以声明 `inject = ['generateImage']`。`ctx.llm.generateImage(prompt, options)` 返回消息元素，可由当前会话的 `session.send` 发送。服务测试、生成请求和平台投递对应不同环节，排查时先确认哪一步返回了错误。[插件接口参考](../reference/plugin-api)

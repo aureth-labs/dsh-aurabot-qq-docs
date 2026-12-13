@@ -43,17 +43,20 @@ const dev = [
     text: '插件开发',
     items: [
       { text: '插件结构', link: '/dev/anatomy' },
+      { text: 'TypeScript 与类型提示', link: '/dev/why-typescript' },
       { text: '写第一个插件', link: '/dev/first-plugin' },
       { text: '编写面板', link: '/dev/panel' },
       { text: '快速试用模块', link: '/dev/module-quickstart' },
       { text: '构建与发布', link: '/dev/build-release' },
       { text: '发布到市场', link: '/dev/market-publish' },
-      { text: '为什么用 TypeScript', link: '/dev/why-typescript' },
     ],
   },
   {
-    text: '主仓库本体开发',
-    items: [{ text: '框架开发环境', link: '/dev/develop-framework' }],
+    text: '主仓库开发',
+    items: [
+      { text: '框架开发环境', link: '/dev/develop-framework' },
+      { text: '贡献指南', link: '/dev/contributing' },
+    ],
   },
   {
     text: '文档开发',
@@ -61,7 +64,6 @@ const dev = [
       { text: '开始编写文档', link: '/dev/documentation' },
       { text: '写作规范', link: '/dev/docs-style' },
       { text: '术语表', link: '/dev/glossary' },
-      { text: '贡献指南', link: '/dev/contributing' },
     ],
   },
 ]

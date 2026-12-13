@@ -12,7 +12,7 @@ cd dsh-aurabot
 pnpm install --frozen-lockfile
 ~~~
 
-- **框架内开发**。在主框架根目录运行 `pnpm clone alice/my-bots`，将示例替换为自己的仓库。新建插件时接着运行 `pnpm new weather`。切换到 `plugins/alice/my-bots` 执行下节命令。
+- **框架内开发**。在主框架根目录运行 `pnpm clone alice/my-bots`，其中 `alice` 是 GitHub 用户名或组织名，`my-bots` 是仓库名。新建插件时接着运行 `pnpm new weather`。切换到 `plugins/alice/my-bots` 执行下节命令。
 - **独立构建**。将插件仓库放在 `dsh-aurabot` 旁边。如果两者不在同一父目录，先将 `AURABOT_FRAMEWORK_DIR` 设为主框架的绝对路径。进入插件仓库根目录。
 
 ## 安装和验收
@@ -35,7 +35,7 @@ pnpm run dry-run
 先更新主框架。已发布的旧插件仍可由新版宿主加载。迁移源码时，把 `@aurabot/plugin-api` 改为 `aurabot`，同时更新类型导入、`declare module`、`tsconfig.json` 的 `paths` 和打包器的外部依赖配置。不要运行 `pnpm add aurabot`。
 
 1. 对照[最新模板](https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template)合并 `scripts/framework.mjs`、`scripts/link-framework.mjs`、`scripts/dev.mjs` 和 `scripts/release.mjs`。保留自己的插件目录、打包规则和 `.aurabot/versions.json`。
-2. 在根 `package.json` 中让 `postinstall` 和 `link:framework` 执行 `node scripts/link-framework.mjs`。已有安装逻辑时按顺序串联。移除各插件清单中指向独立 SDK 分支的依赖和旧 SDK 编译命令。保留代码里的 `aurabot` 导入，打包时将它标记为外部依赖。
+2. 在根 `package.json` 中让 `postinstall` 和 `link:framework` 执行 `node scripts/link-framework.mjs`。已有安装逻辑时按顺序串联。清理插件清单中过时的接口依赖和编译命令。保留代码里的 `aurabot` 导入，打包时将它标记为外部依赖。
 3. 在插件仓库根目录运行 `pnpm install` 重建锁文件。若提示旧依赖遮蔽了主框架接口，先移走报错路径中旧的 `node_modules/aurabot` 副本，再重新安装。不要移动链接指向的主框架目录。
 4. 对照[模板发布流程](https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/blob/main/.github/workflows/release.yml)更新 Actions。核对触发路径、工作区范围和插件所在目录，按上节逐项验收。
 

@@ -2,6 +2,12 @@
 
 ## 从 GitHub 安装
 
+推荐直接从 GitHub 安装。使用桌面版时，无需手动下载压缩包、安装 Node.js 或编译源码。
+
+::: tip 先检查网络
+运行 Harness 的电脑需要能访问 GitHub 并下载依赖。如果浏览器能打开仓库，安装却一直超时，请检查代理是否也覆盖 Harness 和它启动的下载进程。需要代理时，可以使用代理客户端的虚拟网卡（TUN）模式，再重试安装。
+:::
+
 1. 在 DeepSeek Harness 左侧打开「插件」，点击右上角的「添加插件」。
 2. 在「包名或地址」中粘贴下面这一行。保留开头的 `github:`。
 
@@ -15,15 +21,11 @@ github:aureth-labs/dsh-aurabot
 
 <ConsoleFigure class="figure-small" src="/console/guide/harness-entry.webp" alt="安装和启用在「插件」中完成。日常使用直接打开「Aurabot」。" />
 
-::: tip 版本不对或提示找不到入口文件
-主仓库的默认分支是 `v2`。如果装到了 `1.x`，或启用时提示缺少 `lib/packages/app/index.js`，可以改用已构建的 V2 发布包。
-
-打开 [GitHub Releases](https://github.com/aureth-labs/dsh-aurabot/releases)，找到 `v2` 开头的版本，在 Assets 中复制以 `aurabot-2` 开头、以 `.tgz` 结尾的发布包的下载链接，粘贴到同一个「添加插件」窗口安装。也可下载后输入本机 `.tgz` 文件的绝对路径。请选发布包，跳过 Source code 源码压缩包。
-:::
-
 ## 检查安装结果
 
 <ConsoleFigure src="/console/guide/home-connect.webp" alt="进入概览后可以看到「添加机器人」。尚未接入平台时，没有机器人在线是正常的。" />
+
+如果一直显示「正在读取面板」，先确认插件已启用，再完整退出并重启 Harness。仍然失败时，记录面板显示的接口、错误信息和 Harness 启动日志，分享前请遮盖登录链接和密钥。
 
 看到工作台后，继续[配置模型](./models)。使用桌面版的用户到这里就完成了安装。
 

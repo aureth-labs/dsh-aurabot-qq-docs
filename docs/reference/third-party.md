@@ -93,19 +93,69 @@ SOFTWARE.
 | dsh-fish-memory | 记忆组织方式 |
 | [Emotionana](https://github.com/Emotionana) 的 persona-memory | 人物画像、群印象、分层记忆和人物关系 |
 
-## 依赖与许可
+## 随框架提供的代码与模型
 
-| 组件 | 许可 | 用途 |
+[平台协议说明](https://github.com/aureth-labs/dsh-aurabot/blob/v2/packages/adapters/PROTOCOLS.md)记录了上游版本和适配方式。下表链接到对应目录的许可原文或模型说明。
+
+| 来源 | 用途 | 许可记录 |
 | --- | --- | --- |
-| [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) | 见官方仓库 | 宿主 |
-| `edge-tts` | LGPL-3.0 | 默认 TTS |
-| Applio / RVC | 见各自仓库 | 翻唱换声 |
-| audio-separator | MIT | 人声与伴奏分离 |
-| `ffmpeg` | LGPL / GPL（取决于构建） | 抽音、混音、缩图 |
-| OneBot v11 服务 | 见所选项目 | QQ 连接 |
+| adapter-iirose 0.15.3 · BST_luo | 蔷薇花园的协议解析与编码 | [MIT](https://github.com/aureth-labs/dsh-aurabot/blob/v2/packages/adapters/iirose/src/protocol/LICENSE.txt) |
+| adapter-yunhupro 2.3.5 | 云湖的协议实现 | [Apache-2.0](https://github.com/aureth-labs/dsh-aurabot/blob/v2/packages/adapters/yunhu/src/protocol/LICENSE.txt) |
+| adapter-bilibili-dm 2.8.5 · shangxue | 哔哩哔哩服务的协议实现 | [MIT](https://github.com/aureth-labs/dsh-aurabot/blob/v2/packages/modules/bilibili/protocol/LICENSE.txt) |
+| `@satorijs/adapter-telegram` 4.5.11 | Telegram 原生方法的接口参考 | 本地适配器的声明存在差异，见[待核对项](#review) |
+| [astrbot_debouncer_small](https://modelscope.cn/models/advent259141/astrbot_debouncer_small) | 判断群聊消息是否说完。随包附带权重和词表，参考 [AstrBot 连续消息插件](https://github.com/advent259141/astrbot_plugin_debounce) | [Apache-2.0](https://github.com/aureth-labs/dsh-aurabot/blob/v2/data/models/debouncer-small/LICENSE.txt) |
+| [BAAI/bge-small-zh-v1.5](https://huggingface.co/BAAI/bge-small-zh-v1.5) | 本地记忆检索，使用 `data/models/model_int8.onnx` 和词表 | 原模型卡标注 MIT，量化文件的制作来源待补充 |
+| [markdown-it](https://github.com/markdown-it/markdown-it) | 沙盒渲染 Markdown | [MIT](https://github.com/aureth-labs/dsh-aurabot/blob/v2/lib/packages/adapters/sandbox/web/markdown-it.LICENSE) |
 
-分发时应保留各自的许可文件。AuraBot 不提供音色模型，用户需要自行导入并确认使用授权。
+语音面板标注的大肥鱼参考音频来自 [B 站视频 BV1bByDzsERR](https://www.bilibili.com/video/BV1bByDzsERR)。仓库中有音频片段，未见单独的再分发授权说明。使用其他音色或公开分发音频前，应核对素材的授权范围。
 
-## 聊天消息完整性判断
+## 外部服务和按需下载的组件
 
-内置聊天插件参考了 AstrBot 社区的连续消息判断方案。上游仓库提供模型来源与实现说明。[astrbot_plugin_debounce](https://github.com/advent259141/astrbot_plugin_debounce)
+### QQ 自动连接与 NotRainMeow
+
+选择「OneBot v11 → 自动」时，AuraBot 管理本机的 [NotRainMeow](https://rainmeow.de/slowsnowwww/NotRainMeow) 运行环境，按需下载对应发行包。手动连接已有 OneBot 网关时，查看所选网关的许可。
+
+NotRainMeow 按文件区分许可。从 SnowLuma 派生的部分沿用[源码可见非商业许可](https://rainmeow.de/slowsnowwww/NotRainMeow/src/branch/main/LICENSE)。SnowNative 和独立标记的自研文件采用 GPL-3.0-or-later。具体范围见[上游 NOTICE](https://rainmeow.de/slowsnowwww/NotRainMeow/src/branch/main/NOTICE.md)。使用二进制发行包前，请阅读[用户协议](https://rainmeow.de/slowsnowwww/NotRainMeow/src/branch/main/EULA.md)和[隐私政策](https://rainmeow.de/slowsnowwww/NotRainMeow/src/branch/main/PRIVACY.md)。
+
+### 宿主与音视频
+
+| 组件 | 用途 | 上游说明 |
+| --- | --- | --- |
+| [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) | 运行插件、模型会话与面板 | [MIT](https://github.com/deepseek-ai/deepseek-harness/blob/master/LICENSE) |
+| [VoxCPM](https://github.com/OpenBMB/VoxCPM) | 语音合成服务 | 代码为 Apache-2.0，模型与托管服务另查所用版本 |
+| [edge-tts](https://pypi.org/project/edge-tts/) | 可选语音合成 | PyPI 标注 LGPL-3.0-only AND MIT |
+| [Applio](https://github.com/IAHispano/Applio) / RVC | 翻唱换声 | Applio 项目标注 MIT，声线及模型另查来源 |
+| [audio-separator](https://github.com/nomadkaraoke/python-audio-separator) | 人声、伴奏分离 | MIT，模型权重另计 |
+| [FFmpeg](https://www.ffmpeg.org/legal.html) | 转码、混音与缩图 | 取决于构建选项，可能涉及 LGPL 或 GPL |
+
+## 社区插件
+
+- [WebQQ](https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/tree/main/data/modules/webqq) 的清单标为 AGPL-3.0-only。构建时打包了 [Stapxs QQ Lite 3.5.2 的前端](https://github.com/Stapxs/Stapxs-QQ-Lite-2.0/tree/v3.5.2)。
+- 洛克王国远行商人的查询与订阅参考 [ChengTu-Lazy 的 Koishi 插件](https://github.com/ChengTu-Lazy/koishi-plugin-roco-world-merchant)。
+- Steam 好友状态订阅从 [steam-friend-status-fork](https://github.com/koishi-shangxue-plugins/koishi-shangxue-apps/tree/main/plugins/steam-friend-status-fork) 迁移，参考 [MomoiAiri 的状态播报方案](https://github.com/MomoiAiri/Koishi-Plugin-Steam-Friend-Status)。
+
+## 直接依赖清单
+
+以下按用途整理主框架、社区插件、插件模板、市场和文档仓库的 `package.json`。同名包合并列出，许可取自本次安装的包元数据。具体版本见各仓库的 `pnpm-lock.yaml`。表中不含传递依赖，发布时请同时检查构建产物所附的许可文件。
+
+| 范围 | 包名 | 许可标记 |
+| --- | --- | --- |
+| 配置、插件与数据库 | `@deepseek-ai/schemastery`、`cordis`、`minato`、`@minatojs/driver-memory`、`@minatojs/driver-sqlite` | MIT |
+| QQ 官方机器人 | [`@tencent-connect/qqbot-connector`](https://registry.npmjs.org/@tencent-connect/qqbot-connector/1.2.0) | `UNLICENSED`，见下文 |
+| 网络与消息 | `undici`、`ws`、`socks`、`qrcode`、`markdown-it` | MIT |
+| 脚本、语音与本地推理 | `acorn`、`silk-wasm`、`onnxruntime-web`、`onnxruntime-node`（可选） | MIT |
+| 浏览器 | `puppeteer-core`、`puppeteer-finder` | 分别为 Apache-2.0、ISC |
+| 社区插件构建、测试 | `fflate`、`json5`、`esbuild`、`cordis`、`minato`、`@minatojs/driver-memory` | MIT |
+| 市场索引、解压与校验 | `mustache`、`yauzl`、`ajv`、`ajv-formats` | MIT |
+| 构建与文档 | `esbuild`、`rollup`、`vitepress` | MIT |
+| 类型检查与声明构建 | `typescript`、`rollup-plugin-dts` | 分别为 Apache-2.0、LGPL-3.0-only |
+| 类型声明 | `@types/node`、`@types/react`、`@types/ws`、`@types/mustache`、`@types/yauzl` | MIT |
+
+## 待核对的许可声明 {#review}
+
+下列项目的包清单和文件不能给出一致或完整的授权信息。重新分发前请向相应维护者核实。
+
+- **QQ 官方连接器**。已安装的 `@tencent-connect/qqbot-connector@1.2.0` 标记为 `UNLICENSED`，包内未见独立的 LICENSE。需要单独核对使用和再分发条款。
+- **Telegram 适配器**。[清单](https://github.com/aureth-labs/dsh-aurabot/blob/v2/packages/adapters/telegram/package.json)标注 MIT，同目录的 [LICENSE](https://github.com/aureth-labs/dsh-aurabot/blob/v2/packages/adapters/telegram/LICENSE) 为 CC BY-NC-SA 4.0。
+- **四个社区插件**。[哔哩哔哩](https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/tree/main/data/modules/bilibili)、[网上冲浪](https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/tree/main/data/modules/bilibili-browse)、[QQ 工具箱](https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/tree/main/data/modules/qq-toolkit)、[QQ 空间](https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/tree/main/data/modules/qzone) 的清单标注 MIT，随附 LICENSE 为 CC BY-NC-SA 4.0。
+- **内置浏览器**。[模块清单](https://github.com/aureth-labs/dsh-aurabot/blob/v2/packages/modules/browser/package.json)未单列 `license` 字段。主仓库根目录保留 MIT 声明。

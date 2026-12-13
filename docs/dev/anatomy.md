@@ -6,7 +6,7 @@
 
 ## 主框架与插件仓库
 
-主框架的 `packages/sdk` 提供类型和运行入口。插件仓库安装依赖时，`scripts/link-framework.mjs` 把 `node_modules/aurabot` 链接到这里。开发时直接导入接口，发布时由宿主提供运行环境，无需安装独立 SDK。
+插件直接从 `aurabot` 导入主框架的接口和类型。开发时，插件仓库的 `pnpm install` 会运行 `scripts/link-framework.mjs`，把 `node_modules/aurabot` 链接到主框架的 `packages/sdk` 目录。发布时保留导入，由运行中的 AuraBot 提供实现。请勿运行 `pnpm add aurabot`。
 
 ~~~ts
 import { Schema, type Ctx } from 'aurabot'

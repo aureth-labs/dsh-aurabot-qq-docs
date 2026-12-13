@@ -6,7 +6,14 @@
 
 ## 创建自己的插件仓库
 
-打开 [AuraBot 插件模板](https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template)，点击 **Use this template**，在自己的 GitHub 账号或组织下新建仓库。以下示例使用 `alice/my-bots`，请替换成自己的仓库。
+打开 [AuraBot 插件模板](https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template)，点击 **Use this template**，在自己的 GitHub 账号或组织下新建仓库。下面假设你的 GitHub 用户名是 `alice`，个人资料里的昵称是「小爱」。你创建了一个名为 `my-bots` 的仓库，准备在里面写一个叫「天气查询」的插件。
+
+| 用途 | 本文示例 | 你应该填什么 |
+| --- | --- | --- |
+| GitHub 仓库地址 | `alice/my-bots` | 仓库网址中 `github.com/` 后的所有者和仓库名。组织仓库用组织名，个人昵称不参与路径。 |
+| 本地插件仓库 | `plugins/alice/my-bots` | 主框架下的 `plugins/<所有者>/<仓库名>`，在这里提交插件代码。 |
+| 插件标识 | `weather` | 用于目录和包名的英文标识。 |
+| 插件显示名 | 天气查询 | 用户在控制台看到的名称。 |
 
 在已安装好依赖的 AuraBot V2 主框架根目录执行以下命令。开发模式会运行仓库里的插件代码，请只克隆可信的仓库。
 
@@ -49,7 +56,7 @@ ctx.command('weather').action(async ({ session }) => {
 
 ## 保存自己的工作
 
-在 `plugins/alice/my-bots` 内使用 Git 提交和推送。主框架的 Git 会忽略整个 `plugins/` 目录，插件仓库独立记录变更。
+从主框架根目录执行 `cd plugins/alice/my-bots`，再用 `git remote -v` 确认远程地址指向自己的插件仓库，然后提交和推送。主框架的 Git 会忽略整个 `plugins/` 目录，插件仓库独立记录变更。
 
 [查看本地加载步骤](./module-quickstart) · [给插件加配置面板](./panel)
 

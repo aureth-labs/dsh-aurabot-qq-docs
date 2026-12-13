@@ -2,33 +2,6 @@
 
 主框架在 `dsh-aurabot` 的 `v2` 分支。以下命令都在这份源码仓库的根目录运行。首次使用请按[从源码运行](../guide/install-aurabot#source)准备 DSH 并安装依赖。首次启动会自动构建面板。开发平级社区插件时，改在插件仓库根目录执行 `pnpm dev`，见[本机加载插件](./module-quickstart)。
 
-## 更新主仓库地址
-
-如果已经在主仓库的 `v2` 分支上，仓库更名后只需在本地更新远程地址。现有目录可以保留原名。
-
-~~~sh
-git remote set-url origin https://github.com/aureth-labs/dsh-aurabot.git
-git fetch origin v2
-git branch --set-upstream-to=origin/v2 v2
-git remote -v
-~~~
-
-## 从原独立仓库切换
-
-已有旧仓库的本地副本时，先提交或暂存修改，并用 `git remote -v` 确认 `origin` 仍指向独立仓库。下面的操作保留原远程和本地开发分支。若已检出主仓的 `v2`，无需重复执行。
-
-~~~sh
-git remote rename origin standalone
-git remote add origin https://github.com/aureth-labs/dsh-aurabot.git
-git fetch --no-tags origin v2
-git switch --track origin/v2
-pnpm install --frozen-lockfile
-~~~
-
-后续向主仓的 [v2 分支](https://github.com/aureth-labs/dsh-aurabot/tree/v2) 提交 PR。插件开发直接链接该分支的 `packages/sdk`，详见[构建与发布插件](./build-release)。
-
-更新器只读取主仓 `v2` 分支的 2.x 清单。若该分支已进入下一轮预览，正式渠道从最近 100 条 GitHub 发布记录中选择版本最高的 2.x 正式版。自动下载前还会检查对应标签的安装包。
-
 ## 同时开发后端和面板
 
 在主框架根目录运行以下命令。自定义 Harness 安装路径可运行 `pnpm dev --configure`。
@@ -63,6 +36,8 @@ pnpm dev
 | 插件与宿主接线 | `packages/modules/`、`packages/app/` | 用沙盒触发，再停用、重载 |
 | 适配器 | `packages/adapters/` | 核对收发、账号和能力 |
 | 控制台 | `client/`、各插件的 `web/` | 浏览器检查桌面与窄屏 |
-| 开发 SDK | `packages/sdk/` | 运行 `pnpm build` 核对 `dist/sdk` 的产物。在插件仓库执行 `pnpm run check` 和 `pnpm test`，确认公共接口与源码一致 |
+| 插件公共接口 | `packages/sdk/` | 运行 `pnpm build` 核对 `dist/sdk` 的产物。在插件仓库执行 `pnpm run check` 和 `pnpm test`，确认公共接口与源码一致 |
+
+向[主仓库的 v2 分支](https://github.com/aureth-labs/dsh-aurabot/tree/v2) 提交 PR 前，运行 `pnpm run check` 和 `pnpm run build`，核对 `lib/`、`dist/client.js` 的变更。直接从 GitHub 安装时会用到这些文件。
 
 生产入口加载 `lib/`，开发模式加载 TypeScript 源文件。需要验证发行形态时，用 `pnpm run build` 后的 `pnpm run start`。启动地址以本次终端输出为准。
