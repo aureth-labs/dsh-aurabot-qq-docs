@@ -97,6 +97,7 @@ export default defineConfig({
       { text: '功能', link: features[0].link, activeMatch: '^/features/' },
       { text: '开发', link: dev[0].items[0].link, activeMatch: '^/dev/' },
       { text: '参考', link: reference[0].link, activeMatch: '^/reference/' },
+      { text: '插件市场', link: '/market' },
       { text: '链接', link: '/links' },
     ],
 

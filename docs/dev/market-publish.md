@@ -121,7 +121,7 @@ AuraBot 的部分人格设定参考了 [AI 梗图公开人格库](https://aigeng
 
 市场每三小时重建一次，市场仓库的收录表或构建代码更新到 `main` 时也会触发构建。个别条目校验失败时，其他合格条目仍可发布。查看[构建报告](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/blob/market/report.md)的跳过原因，修正后等待下次构建。
 
-[市场首页](https://aureth-labs.github.io/dsh-aurabot-qq-market-dev/)供浏览器访问。控制台读取的 `market.json` 有三个入口，分别是 [GitHub Pages](https://aureth-labs.github.io/dsh-aurabot-qq-market-dev/market.json)、[固定 Release](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/releases/download/market-latest/market.json) 和 [market 分支](https://raw.githubusercontent.com/aureth-labs/dsh-aurabot-qq-market-dev/market/market.json)。
+在[插件市场](/market)可以切换插件、脚本和人格，输入关键词搜索，或点击头像查看同一发布者的作品。控制台读取的 `market.json` 有三个入口，分别是 [GitHub Pages](https://aureth-labs.github.io/dsh-aurabot-qq-market-dev/market.json)、[固定 Release](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/releases/download/market-latest/market.json) 和 [market 分支](https://raw.githubusercontent.com/aureth-labs/dsh-aurabot-qq-market-dev/market/market.json)。
 
 ### 在本地验证发行包
 
