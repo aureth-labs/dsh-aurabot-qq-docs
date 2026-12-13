@@ -4,7 +4,7 @@
 
 ## Node.js 与 pnpm {#node-js}
 
-开发主框架、编写插件或构建文档时，从 [Node.js 官网](https://nodejs.org/zh-cn/download)安装 22.18 或更高版本。安装 [pnpm](https://pnpm.io/zh/installation) 后，在仓库根目录检查版本。项目使用 pnpm 11.1.2。
+开发主框架、编写插件或构建文档时，从 [Node.js 官网](https://nodejs.org/zh-cn/download)安装 22.18 或更高版本，再安装 [pnpm](https://pnpm.io/zh/installation)。本地推荐使用 pnpm 12.x，不锁定具体版本。在仓库根目录检查版本。
 
 ~~~sh
 node --version

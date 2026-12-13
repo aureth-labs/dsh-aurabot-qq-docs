@@ -44,7 +44,7 @@ export function apply(ctx) {
 
 单文件脚本 ID 使用小写字母开头，遵循 ^[a-z][a-z0-9-]{1,39}$，最大 256 KB。框架的 AI 自主开发脚本采用这种形式。人工维护的独立发行包、依赖其他包的插件和带自定义面板的插件采用下面的模板方式。
 
-1. 用 Node.js 22.18+ 和 pnpm 11.1.2。检出主框架 v2 后在其根目录运行 pnpm install --frozen-lockfile。使用 https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template 创建仓库，在主框架运行 pnpm clone your-org/my-bots、pnpm new hello-demo。进入 plugins/your-org/my-bots 运行 pnpm install，提交更新的 pnpm-lock.yaml。回到主框架运行 pnpm dev。同一数据目录只启动一个实例。
+1. 用 Node.js 22.18+ 和 pnpm 12.x（推荐）。检出主框架 v2 后在其根目录运行 pnpm install --frozen-lockfile。使用 https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template 创建仓库，在主框架运行 pnpm clone your-org/my-bots、pnpm new hello-demo。进入 plugins/your-org/my-bots 运行 pnpm install，提交更新的 pnpm-lock.yaml。回到主框架运行 pnpm dev。同一数据目录只启动一个实例。
 2. 已有插件仓库也可与 dsh-aurabot 平级放置，其他布局在安装前设置 AURABOT_FRAMEWORK_DIR 为主框架绝对路径。在插件仓库根目录运行 pnpm install --frozen-lockfile。postinstall 通过 scripts/link-framework.mjs 将 node_modules/aurabot 链接到主框架 packages/sdk。切换路径后运行 pnpm run link:framework。若模块下有旧接口副本先移走副本。可从插件仓库运行 pnpm dev。
 3. 插件在 data/modules/ 或 modules/ 下。package.json 使用 @your-org/hello-demo 和 type=module，保留构建脚本。aurabot 声明 api=3、displayName、category、capabilities、minPluginVersion、platforms。有独立前端才声明 panel="./dist/panel.js"。
 4. 开发环境直接加载 src/index.ts，保存后自动重载，打开面板时编译 client/client.ts。先用聊天沙盒验证。安全模式、手动停用和已安装的同 ID 插件优先。

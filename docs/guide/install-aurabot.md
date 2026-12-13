@@ -29,7 +29,7 @@ github:aureth-labs/dsh-aurabot
 
 ## 从源码运行（开发者） {#source}
 
-首次运行时，准备好 Node.js 22.18 或更高版本及 pnpm 11.1.2，获取 v2 分支并在主框架根目录安装依赖。已有源码仓库时跳过克隆。
+首次运行时，准备好 Node.js 22.18 或更高版本及 pnpm 12.x（推荐），获取 v2 分支并在主框架根目录安装依赖。已有源码仓库时跳过克隆。
 
 ~~~sh
 git clone --branch v2 https://github.com/aureth-labs/dsh-aurabot.git

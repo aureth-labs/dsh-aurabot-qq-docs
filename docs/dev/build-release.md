@@ -4,7 +4,7 @@
 
 ## 准备主框架
 
-使用 Node.js 22.18 或更高版本和 pnpm 11.1.2。仅做独立构建时，无需启动 Harness。已有主框架源码时，更新到最新 `v2` 并安装锁定依赖即可。
+使用 Node.js 22.18 或更高版本和 pnpm 12.x（推荐）。仅做独立构建时，无需启动 Harness。已有主框架源码时，更新到最新 `v2` 并安装锁定依赖即可。
 
 ~~~sh
 git clone --branch v2 --single-branch https://github.com/aureth-labs/dsh-aurabot.git
