@@ -16,7 +16,7 @@
 
 例如，JSONL 驱动的包名是 `@aurabot-plugin/database-jsonl`，控制台显示名是「JSONL 数据库」，其他插件通过 `ctx.database` 使用它。包名标明具体实现，服务名供调用方声明依赖。
 
-在「插件 → 插件市场」选择「服务」，查看同类插件的名称、简述和版本。收录后可以在这里按名称检索自己的服务。
+在「模块市场 → 插件市场」选择「服务」，查看同类插件的名称、简述和版本。收录后可以在这里按名称检索自己的服务。
 
 <ConsoleFigure src="/console/dev/market-services.webp" alt="选中「服务」后，结果只保留服务类模块。卡片上的「配置」表示该模块已有设置入口。" />
 
@@ -38,6 +38,18 @@ WebUI 插件市场读取 `package.json` 顶层的 `description`，按原文顺�
 2. 按[构建与发布](./build-release)生成发行包。自定义面板随 ZIP 一起分发。
 3. 打开仓库根目录的 `.aurabot/versions.json`，按包名找到对应版本，核对 `artifact` 中的 URL、字节数和 SHA-256。该 URL 应指向当前版本的 ZIP。
 4. 按市场仓 `registry.jsonl` 中现有记录的格式提交清单地址。收录成功后，用完整包名在模块市场搜索，实际验证安装、启用和停用。
+
+## 提交收录链接
+
+向[市场仓库](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev)提交 Pull Request。每项作品在对应文件追加一行，使用公开 GitHub 文件链接。
+
+| 投稿类型 | 收录表 | 链接指向 |
+| --- | --- | --- |
+| 插件 | [registry.jsonl](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/blob/main/data/registry/registry.jsonl) | 单个插件的 `package.json`，例如 `modules/weather/package.json` |
+| 脚本 | [scripts.jsonl](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/blob/main/data/registry/scripts.jsonl) | 单文件 ESM 脚本，例如 `data/scripts/ping.js` |
+| 人格 | [personas.jsonl](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/blob/main/data/registry/personas.jsonl) | 人格 Markdown 文件，按现有格式用英文双引号包住链接 |
+
+插件的发行记录在同仓库、同分支的 `.aurabot/versions.json` 中。市场按包名和版本查找 ZIP，校验文件大小与 SHA-256。发布 Release 后仍需单独提交收录链接。
 
 ## 投稿人格预设与人设图
 
@@ -63,7 +75,11 @@ referenceImages: ["https://github.com/aureth-labs/dsh-aurabot/blob/v2/data/perso
 4. **正文规范**：人格正文只写角色设定与自然对话示例，不要写死内部工具名或 `<message>`、`<voice>` 等协议标签（发消息协议由 AuraBot 系统提示词统一提供）。
 5. 向市场仓库提交 PR，在 `data/registry/personas.jsonl` 中追加该 Markdown 文件的 GitHub 链接即可参与每 3 小时一次的自动索引构建。
 
-[市场仓与收录格式](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev) · [参考实现](https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template)
+[收录表与文件格式](#提交收录链接) · [参考实现](https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template)
+
+人格文件可链接分支或固定提交。分支名含斜杠时请使用 GitHub 的永久链接。中文文件名会生成稳定的本地 ID；重名时可写成 `{"id":"seabreeze","url":"文件链接"}`，ID 由 1 至 40 个小写字母、数字、下划线或连字符组成。
+
+正文可使用 `${date}`、`${weekday}`、`${time}` 和 `${timezone}`。AuraBot 每轮按宿主本地时间替换这四个变量，其他表达式保留原文。
 
 ### 在文件里保留署名和来源
 
@@ -100,3 +116,29 @@ certification: 认证说明
 轻量模式也会多次调用模型，可以先跑一轮。挑出你觉得最像这个角色的回复，写进对话示例，再到 [AuraBot 聊天沙盒](../guide/platforms/sandbox) 换个场景试聊。
 
 AuraBot 的部分人格设定参考了 [AI 梗图公开人格库](https://aigengtu.com/persona)。创作时可以参考角色的语气、关系和对话范例，再结合自己的使用场景改写。引用他人设定时请保留作者署名，并核对原作的使用条件。
+
+## 市场索引与构建报告
+
+市场每三小时重建一次，市场仓库的收录表或构建代码更新到 `main` 时也会触发构建。个别条目校验失败时，其他合格条目仍可发布。查看[构建报告](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/blob/market/report.md)的跳过原因，修正后等待下次构建。
+
+[市场首页](https://aureth-labs.github.io/dsh-aurabot-qq-market-dev/)供浏览器访问。控制台读取的 `market.json` 有三个入口，分别是 [GitHub Pages](https://aureth-labs.github.io/dsh-aurabot-qq-market-dev/market.json)、[固定 Release](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/releases/download/market-latest/market.json) 和 [market 分支](https://raw.githubusercontent.com/aureth-labs/dsh-aurabot-qq-market-dev/market/market.json)。
+
+### 在本地验证发行包
+
+日常开发直接[加载插件源码](./module-quickstart)。需要验证市场安装时，先在插件仓库执行 `pnpm run dry-run`，再在市场仓库执行以下命令。
+
+~~~sh
+pnpm install --frozen-lockfile
+pnpm run market:local
+~~~
+
+默认在市场仓库的上级目录查找收录表中列出的插件仓库。其他布局可用 `pnpm run market:local -- <包含各仓库的目录>`。构建完成后在「模块市场 → 模块市场地址」选择「本机开发市场」并保存。框架和构建命令应使用相同的 `AURABOT_DATA_DIR`，本机索引位于该目录旁的 `<目录名>.market-local`。
+
+只检查某个作者仓库的预览包时，可以直接指定它生成的收录表。下面假设社区插件仓库与市场仓库平级，在市场仓库执行。
+
+~~~sh
+pnpm run build
+node lib/index.js build --registry ../dsh-aurabot-qq-market-dev-plugins/dist/registry.jsonl --artifact-dir ../dsh-aurabot-qq-market-dev-plugins/dist --out dist/preview/market.json --report dist/preview/report.md --strict
+~~~
+
+`--strict` 会在有条目被跳过时返回非零退出码，具体原因仍写入报告。要核对正式收录表，运行 `pnpm run market`，查看 `dist/market.json` 和 `dist/report.md`。构建器测试使用 `pnpm test`。

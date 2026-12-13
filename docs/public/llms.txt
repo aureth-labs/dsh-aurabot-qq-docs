@@ -16,7 +16,7 @@
 ## 1. 找到实际运行的接口
 
 - 项目中从 aurabot 导入 Schema、h、工具定义函数和类型。类型以主框架 v2 的 packages/sdk/aurabot.d.ts 和 API.md 为准。独立测试和打包时通过 packages/sdk/index.mjs 加载 index.ts。aurabot 由宿主提供，不要从 npm 安装同名包。插件清单不要添加 aurabot 依赖，打包时将它保留为外部导入，由宿主提供。
-- 模板仓 dsh-aurabot-qq-plugins-template 的完整包示例是 modules/auto-reply，包含服务端、面板、构建和测试。ping、remind、bv-parse 是脚本市场中的例子。在本地项目复制目录时用 auto-reply。
+- 模板仓 dsh-aurabot-qq-plugins-template 的 examples/auto-reply 包含服务端、面板、构建和测试。示例独立安装依赖，默认不加载、不构建、不发布。不要把示例整体复制进 modules/。用 pnpm new 创建自己的插件，再按需参考示例。ping、remind、bv-parse 是脚本市场中的例子。
 - 社区实现位于 dsh-aurabot-qq-market-dev-plugins/data/modules/。需要数据库驱动看 database-jsonl，需要后台投递的来源记录看 bilibili-browse，需要独立网页看 webqq。这些插件的专属平台假设只适用于各自声明的业务。
 - 目标宿主需要支持所用的 API。开发时用实际最低支持版本检验，再填写 minPluginVersion。切换主框架版本或重新链接后重新进行类型检查和真实宿主加载测试。
 
@@ -44,7 +44,7 @@ export function apply(ctx) {
 
 单文件脚本 ID 使用小写字母开头，遵循 ^[a-z][a-z0-9-]{1,39}$，最大 256 KB。框架的 AI 自主开发脚本采用这种形式。人工维护的独立发行包、依赖其他包的插件和带自定义面板的插件采用下面的模板方式。
 
-1. 用 Node.js 22.18+ 和 pnpm 12.x（推荐）。检出主框架 v2 后在其根目录运行 pnpm install --frozen-lockfile。使用 https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template 创建仓库，在主框架运行 pnpm clone your-org/my-bots、pnpm new hello-demo。进入 plugins/your-org/my-bots 运行 pnpm install，提交更新的 pnpm-lock.yaml。回到主框架运行 pnpm dev。同一数据目录只启动一个实例。
+1. 用 Node.js 22.18+ 和 pnpm 12.x（推荐）。检出主框架 v2 后在其根目录运行 pnpm install --frozen-lockfile。使用 https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template 创建仓库，在主框架运行 pnpm clone your-org/my-bots、pnpm new hello-demo。模板默认只有 modules/.gitkeep 占位。生成的插件位于 modules/hello-demo，只有 modules/ 下的插件参与开发加载和发布。不要移动或删除 examples/ 下的参考代码。进入 plugins/your-org/my-bots 运行 pnpm install，提交目录变更和更新的 pnpm-lock.yaml。回到主框架运行 pnpm dev。同一数据目录只启动一个实例。
 2. 已有插件仓库也可与 dsh-aurabot 平级放置，其他布局在安装前设置 AURABOT_FRAMEWORK_DIR 为主框架绝对路径。在插件仓库根目录运行 pnpm install --frozen-lockfile。postinstall 通过 scripts/link-framework.mjs 将 node_modules/aurabot 链接到主框架 packages/sdk。切换路径后运行 pnpm run link:framework。若模块下有旧接口副本先移走副本。可从插件仓库运行 pnpm dev。
 3. 插件在 data/modules/ 或 modules/ 下。package.json 使用 @your-org/hello-demo 和 type=module，保留构建脚本。aurabot 声明 api=3、displayName、category、capabilities、minPluginVersion、platforms。有独立前端才声明 panel="./dist/panel.js"。
 4. 开发环境直接加载 src/index.ts，保存后自动重载，打开面板时编译 client/client.ts。先用聊天沙盒验证。安全模式、手动停用和已安装的同 ID 插件优先。
@@ -642,7 +642,7 @@ const env = python.detect({ executable, modules: ['numpy'], force: true })
 ## 源码与规范入口
 
 - 主框架内置插件接口 https://github.com/aureth-labs/dsh-aurabot/tree/v2/packages/sdk
-- 可运行模板 https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/tree/main/modules/auto-reply
+- 可运行模板 https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/tree/main/examples/auto-reply
 - 市场清单约束 https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/tree/main/data/schemas
 - 开发文档 https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/anatomy
 

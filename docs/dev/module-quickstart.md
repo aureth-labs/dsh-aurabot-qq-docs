@@ -10,6 +10,8 @@
 | 修改已有社区插件 | `dsh-aurabot-qq-market-dev-plugins/` | 上述内容和当前仓库的 `data/modules/` |
 | 修改新版模板中的插件 | 自己的插件仓库根目录 | 上述框架环境和当前仓库的 `modules/` |
 
+无论从哪个目录启动，模板的 `examples/` 都不会自动加载。新仓库只有示例时，先在主框架根目录运行 `pnpm new weather` 创建自己的插件。
+
 同一数据目录只启动一个实例。切换入口前先按 Ctrl+C 退出原实例。打开本次终端打印的完整登录链接，进入「Aurabot」，在聊天沙盒中验证。开发模式会执行插件代码，只启动可信的仓库。
 
 ## 框架内开发
@@ -46,6 +48,12 @@ pnpm dev
 
 首次安装前先设置这个变量。更换路径后请在插件仓库根目录执行 `pnpm run link:framework`，再启动开发环境。自定义 Harness 安装位置则运行 `pnpm dev --configure`。
 
+## 只测试一个社区插件
+
+在[社区插件仓库](https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins)根目录执行 `pnpm --dir data/modules/playmusic test`，可以单独测试语音点歌。调试其他插件时先查看对应 `package.json` 是否提供 `test` 命令。
+
+编辑独立面板时，VS Code 会读取 `client/tsconfig.json`。迁移到其他仓库时一并检查共享的 `tsconfig.panel.json` 和 `scripts/host-react.js`，也可直接参考插件模板中的自动回复面板。
+
 ## 验证热重载
 
 在编辑器里保存 `src/index.ts`，等终端出现对应路径和「热重载完成」，再触发一次功能。框架将约 100 毫秒内的连续文件事件合并处理。日常联调无需复制文件、预编译发行包或改动清单中的 `main`。有额外运行依赖时，在插件工程中安装。
@@ -58,7 +66,7 @@ pnpm dev
 
 ### 配置与资源回收
 
-回复文字等动态设置在处理消息时读取 `ctx.config`。需要缓存正则表达式等派生数据时，参考插件模板的 `auto-reply`，只在相关设置改变时更新缓存。不要在 `config` 事件里重复注册命令。
+回复文字等动态设置在处理消息时读取 `ctx.config`。需要缓存正则表达式等派生数据时，参考插件模板的 `examples/auto-reply`，只在相关设置改变时更新缓存。不要在 `config` 事件里重复注册命令。
 
 如果指令名、监听方式或定时间隔在 `apply` 时确定，请在 `package.json` 的 `aurabot` 字段中声明 `"reloadOnConfig": true`。单文件脚本可导出 `export const reloadOnConfig = true`。仅修改一个附加实例的配置时，其他实例继续运行。
 

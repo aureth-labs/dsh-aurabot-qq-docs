@@ -55,4 +55,4 @@ export default function Panel({ settings, draftSettings, save }: Props) {
 
 模板的规则测试通过 `call('/test', { text, rules })` 将**当前草稿**交给后端。后端通过 `ctx.server.post` 注册路由，并用 `await ctx.server.body(request)` 读取请求。测试规则本身无需先保存配置。
 
-[完整 TSX 示例](https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/blob/main/modules/auto-reply/client/Panel.tsx)
+[完整 TSX 示例](https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/blob/main/examples/auto-reply/client/Panel.tsx)

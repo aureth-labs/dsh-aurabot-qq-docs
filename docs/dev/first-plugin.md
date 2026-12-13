@@ -34,6 +34,8 @@ pnpm new weather
 
 插件位于 `plugins/alice/my-bots/modules/weather/`，包名为 `@alice/weather`。同一 GitHub 账号下的多个仓库应使用不同的插件名。
 
+模板里的 `examples/auto-reply/` 展示了完整的自动回复插件。可以留着参考，开发模式和[发布流程](./build-release#release-scope)都会跳过它。按上面的步骤操作后，仓库里只有 `modules/weather/` 会参与加载和发布。
+
 在 `plugins/alice/my-bots` 根目录执行 `pnpm install`，确认 `aurabot` 链接到了当前主框架的 `packages/sdk`。新插件与更新的锁文件一起提交到插件仓库。回到主框架根目录运行 `pnpm dev`。发布前按[构建与发布插件](./build-release)检查类型、测试和 ZIP。
 
 ## 在沙盒里调用

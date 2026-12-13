@@ -14,10 +14,10 @@ import { Schema, type Ctx } from 'aurabot'
 
 ## 插件目录与构建入口
 
-在社区仓库或新版模板仓库根目录运行 `pnpm dev` 即可[联调源码](./module-quickstart)。社区仓库的插件位于 `data/modules/`，模板仓的插件位于 `modules/`。每个 `modules/<目录>/package.json` 对应一个独立发布包，`name` 是带作用域的包名。以下是 `auto-reply` 模板中与编写插件直接相关的文件。
+在社区仓库或新版模板仓库根目录运行 `pnpm dev` 即可[联调源码](./module-quickstart)。社区仓库的插件位于 `data/modules/`，模板仓的插件位于 `modules/`。每个 `modules/<目录>/package.json` 对应一个独立发布包，`name` 是带作用域的包名。例如 `pnpm new weather` 在模板仓库创建 `modules/weather/`。以下目录展示了带自定义面板的完整示例，放在 `examples/` 下便于阅读和单独测试，不会随你的插件加载或发布。
 
 ~~~text
-modules/auto-reply/
+examples/auto-reply/
 ├── package.json               # main、aurabot.api、aurabot.panel
 ├── src/index.ts               # Schema、配置、apply(ctx, config)
 ├── client/
