@@ -1,6 +1,6 @@
 # 安装社区插件
 
-还没安装主框架？在 DeepSeek Harness 的「插件 → 添加插件」里粘贴 `github:aureth-labs/dsh-aurabot`，[安装并启用 AuraBot](./install-aurabot)。
+还没安装主框架？先按[安装指南](./install-aurabot)将 V2 安装包地址粘贴到 DeepSeek Harness 的「插件 → 添加插件」，安装并启用 AuraBot。
 
 ::: tip 下载需要访问 GitHub
 部分社区插件从 GitHub Releases 下载。若下载超时，请确认运行 AuraBot 的设备能访问 GitHub 和发布附件。使用代理时，可开启虚拟网卡（TUN）模式，让下载进程也走代理。

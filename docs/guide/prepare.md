@@ -6,7 +6,7 @@
 
 1. **[安装 DeepSeek Harness](./install)**。下载桌面版，打开工作区，找到「插件」。
 2. **[按需准备环境](./environment)**。开发插件、构建文档或从源码运行时需要 Node.js。只想聊天可以跳过这一步。
-3. **[安装 AuraBot](./install-aurabot)**。在 Harness 的「添加插件」中粘贴 `github:aureth-labs/dsh-aurabot`，安装并启用。
+3. **[安装 AuraBot](./install-aurabot)**。在 Harness 的「添加插件」中粘贴指南里的 V2 安装包地址，安装并启用。
 4. **[配置模型](./models)**。已有可用模型的用户可以直接沿用 Harness 的默认模型。
 
 ## 在哪里试聊

@@ -9,7 +9,7 @@ DeepSeek Harness（下文简称 DSH）负责运行 AuraBot。普通用户只需�
 
 <ConsoleFigure src="/console/guide/harness-plugins.webp" alt="在 DeepSeek Harness 的插件页，点击右上角的「添加插件」。" />
 
-点击「添加插件」，粘贴 `github:aureth-labs/dsh-aurabot`，按[安装指南](./install-aurabot)启用 AuraBot。模型服务稍后再配置。
+点击「添加插件」，复制[安装指南中的 V2 安装包地址](./install-aurabot)，粘贴到「包名或地址」中。模型服务稍后再配置。
 
 ## 开发者使用命令行
 

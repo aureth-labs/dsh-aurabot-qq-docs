@@ -19,4 +19,4 @@ AuraBot 的默认实例数据位于 `~/.dsh/plugins-data/aurabot/`。使用控�
 
 <ConsoleFigure src="/console/reference/backup.webp" alt="点击「立即完整备份」，完成后用「打开备份文件夹」核对生成的文件。" />
 
-<ConsoleFigure src="/console/guide/updates.webp" alt="「订阅不稳定版本」决定是否接收测试版更新。只使用稳定版时保持关闭。" />
+「更新通道」默认使用开发版，按提交检查更新。正式版通道只提示稳定发行版。更新后请在概览核对版本号和提交短码。需要更换历史发行包时，请参阅[更新与回退](../guide/install-aurabot#更新与回退)。
