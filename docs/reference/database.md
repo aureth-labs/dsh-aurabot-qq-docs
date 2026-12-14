@@ -8,6 +8,21 @@
 
 左侧选表，右侧按表或按列筛选。双击可编辑的单元格修改值。主键、由聊天或记忆服务维护的字段和授权字段有各自的写入约束。「跨平台身份关联」在单独的标签页中；关联账号用于找到同一个人，各账号仍保留自己的权限。
 
+## 用户的群名片
+
+`channel.name` 保存群名，`user.nickname` 保存自定义称呼。同一个用户在不同群可以有不同名片。原有的 `user.channelId` 仍是 ID 数组，新增的 `user.channelNicknames` 按会话记录成员名片。这两个字段由框架维护。
+
+~~~ts
+const [user] = await ctx.database!.get('user', {
+  platform: target.platform, botId: target.botId, kind: 'user', id: memberId,
+}, ['channelNicknames'])
+const nickname = user?.channelNicknames.find(
+  item => item.type === target.type && item.channelId === target.id,
+)?.nickname
+~~~
+
+SQLite 和 JSONL 旧库都会保留已有的群列表。成员发言后，框架会记录或更新该群的名片。名片缺失时，可以向支持成员查询的平台核对，避免套用其他群的名片。
+
 <a id="插件添加一张表"></a>
 
 ## 查询与写入
