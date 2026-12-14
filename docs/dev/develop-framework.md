@@ -16,6 +16,21 @@ pnpm dev
 
 <ConsoleFigure src="/console/dev/module-page.webp" alt="以生图为例，页首显示已提供的 AI 工具。右上角还可检查插件是否启用。" />
 
+## 更新本地框架
+
+在运行 `pnpm dev` 的终端按 Ctrl+C 停止实例。进入**主框架仓库根目录**，依次执行以下命令。
+
+~~~sh
+pnpm run upgrade
+pnpm dev
+~~~
+
+保留命令中的 `run`。直接运行 `pnpm upgrade` 会更新依赖。框架更新命令使用 Git 将本地 `v2` 快进到[官方 v2 分支](https://github.com/aureth-labs/dsh-aurabot/tree/v2)的最新提交，再按仓库锁文件安装依赖并重新构建。即使版本号没变，也能收到新的提交。源码分支可能比经过验证的开发版安装包更新。
+
+- 概览显示当前提交和 GitHub 上的变更。全局设置底部可复制命令。Harness 安装包仍使用面板内的版本管理。
+- 有未提交的修改或未跟踪文件时，先提交或用 stash 保存。脚本不会自动合并分叉、切换分支或重置工作区。放在 `plugins/` 的独立仓库不会跟着更新。
+- 如果源码已更新但安装或构建失败，修复报错后重新执行同一条命令即可。
+
 ## 看懂热重载日志
 
 保存后查看终端里的 `hmr`、相对路径和耗时。主框架的 `client/`、`packages/` 和 `src/` 中参与面板打包的文件通过文件系统事件触发增量构建。成功后替换 `dist/client.js` 并通知 Harness。后端源码由 Harness 重载，`lib/` 编译进度与实例是否切换分开记录。

@@ -50,6 +50,8 @@ cd dsh-aurabot
 pnpm install --frozen-lockfile
 ~~~
 
+更新本地框架时，先停止开发实例，在主框架根目录运行 `pnpm run upgrade`，完成后用 `pnpm dev` 重新启动。详见[更新本地框架](../dev/develop-framework#更新本地框架)。
+
 ### 启动开发模式 {#dev-launcher}
 
 开发主框架时在 `dsh-aurabot` 根目录运行 `pnpm dev`。开发平级社区插件时，在[插件仓库根目录](../dev/module-quickstart)运行同一命令即可。两种入口共用一个开发环境，选择其一。首次启动自动构建面板。Node 启动 DeepSeek Harness Web、后端 HMR 和面板编译监听。保持终端运行，打开其中打印的完整登录链接。默认端口为 8787，占用时会尝试附近的端口。
