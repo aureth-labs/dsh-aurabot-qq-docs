@@ -52,7 +52,7 @@
 
 ## 登录恢复
 
-需要登录账号时，打开「服务 → 哔哩哔哩账号」。如果你要让机器人接收私信或评论，请改看[平台接入步骤](../guide/platforms/bilibili)。
+需要登录账号时，打开「服务 → 平台账号管理 → 哔哩哔哩」。如果你要让机器人接收私信或评论，请改看[平台接入步骤](../guide/platforms/bilibili)。
 
 <ConsoleFigure src="/console/features/bilibili-login.webp" alt="未登录时，从「扫码添加或更新账号」进入。扫码完成后回到这里确认登录状态。" />
 
