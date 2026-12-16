@@ -57,10 +57,17 @@ pnpm dev
 
 用户默认从 [v2 源码压缩包](../guide/install-aurabot) 安装。GitHub 归档时根据 `.gitattributes` 的 `export-subst` 将完整提交哈希写入 `src/core/runtime/revision.txt`。本地克隆中的占位符请保持原样。源码安装首次启动会构建面板，之后按指纹复用。
 
-运行时代码推送到 `v2` 后，开发版工作流检查类型和更新逻辑，用 Harness 安装指定提交的归档并核对提交标识。通过后更新 `v2-development` 下的 `development.json`，无需修改版本号。仅改 README 不触发开发版通知。用户确认更新时会再次核对提交，校验下载大小和 SHA-256。
+### 发布与检查更新
 
-需要保留可回退的发行包时再提升版本号。Release 直接加载编译好的后端和面板，本地可用 `pnpm run build` 和 `pnpm run start` 验证。历史发行包继续保留。
+推送运行时代码到 `v2` 后，`Release AuraBot V2` 工作流执行类型检查和测试，用 Harness 安装该提交的归档并核对提交标识。仅修改 README 不触发更新。同一版本已有完整发行包时，普通推送只更新开发版清单。提升版本号后，工作流再构建、验证并发布带版本号的安装包，将提交写入 `lib/revision.txt`。正式版和 Candy 稳定版长期保留，所有 2.x 共用一个 Beta 通道，新 Beta 验证完成后只保留最新 Beta 发行包，旧源码标签保留。
 
-开发版清单记录最近 100 条第一父提交和近期 V2 发行包的下载信息。清单内能确认提交先后时，客户端直接比较；超出范围时再查询 GitHub Compare。发行列表接口限流时，客户端可以使用清单中有校验信息的历史包。Release 构建会把提交写入 `lib/revision.txt`。旧包缺少标识时，概览提供手动切换入口。
+主仓库首次启用静态清单时，在「Settings → Pages → Build and deployment → Source」选择「GitHub Actions」，允许 `github-pages` 环境从 `v2` 部署，再从该分支运行一次上述工作流。站点根目录为 `https://aureth-labs.github.io/dsh-aurabot/`，提供下载页和两份静态文件。
+
+- `v2/development.json` 记录已验证的源码提交、归档大小、SHA-256 和最近 100 条第一父提交。超出历史范围时再查询 GitHub Compare。安装前再次核对提交、下载大小和 SHA-256。
+- `v2/releases.json` 供 V2 正式版检查更新和全局设置列出可安装版本。正式版检查只考虑正式版和 Candy 稳定版。下载页提供镜像、原始地址和摘要。
+
+未启用 Pages 或访问失败时，开发版读取 `v2-development/development.json`，正式版和版本列表依次尝试 GitHub Releases API 和兼容清单。已发布的客户端仍能从原地址读取清单。`v2-latest/aurabot.tgz` 保留为固定安装入口，复用带版本号的安装包并核对大小和 SHA-256。请保留这两个兼容入口。
+
+V1 继续读取原有分支的 `package.json` 和带版本号的发行包。V2 回退到 V1 仍读取 `main` 的版本信息及对应 V1 发行附件。跨版本更新不依赖 Pages。
 
 源码压缩包由 `index.mjs` 加载 TypeScript，启动时校验前端依赖与产物指纹。缓存丢失或失效时重新打包。开发时用 `pnpm dev` 监听文件变化，启动地址以本次终端输出为准。
