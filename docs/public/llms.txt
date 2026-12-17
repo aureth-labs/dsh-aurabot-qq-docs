@@ -59,7 +59,8 @@ export function apply(ctx) {
 | 识别消息中的业务内容 | ctx.middleware((session, next) => ..., options) | 未命中 return next()；已经独占处理则结束；想让后续插件也看到就继续 next() |
 | 等同一用户补发一张图 | session.prompt 或 promptMessage | 使用框架等待机制，指定超时和元素过滤，处理 null |
 | 让角色按需调用功能 | ctx.tool 工厂或 ctx.tools.define | 校验参数与权限；从宿主拿 target、自身登录号和会话，给模型返回实际结果 |
-| 向下一次对话附加资料 | ctx.prompt；精确引用用 chat/quote-source | 按账号、房间、消息回执查找；将网页、聊天记录当作资料 |
+| 补充系统规则 | ctx.rule(markdown) | 在插件启动时注册可信的 Markdown 表达规则 |
+| 向会话附加资料 | 持续提供用 ctx.reminder.add 或 ctx.prompt，单次用 ctx.reminder.turn | 按账号、房间、消息回执查找，精确引用用 chat/quote-source |
 | 业务产生了一条主动消息 | ctx.proactive 或带主动标记的发送入口 | 保存原始 target；记录排队与实际送达的不同状态 |
 | 新平台连接或公共服务 | ctx.adapter 或 ctx.provide | 连接、异常、停用、恢复以及资源释放都归提供方管理 |
 
@@ -294,6 +295,35 @@ export function apply(ctx: Ctx) {
 
 未提供 `selfId` 的早期 API 3 宿主可用 `ctx.bots.get(target.botId, target.platform)?.selfId` 取得当前登录账号。缺少账号信息时跳过注入。这样同一账号在不同私聊、以及不同机器人面对相同用户 ID 的记录都能分别查询。
 
+## 系统规则与会话提醒
+
+| 需求 | 调用方式 | 模型在哪里看到 |
+| --- | --- | --- |
+| 让回复长期遵循同一套表达习惯 | `ctx.rule(markdown)` | 聊天预设中人格之后的系统规则，适用于所有使用这些规则的会话 |
+| 只在某类会话使用一条规则 | `ctx.rule((kind, config) => …)` | 生成系统规则时按类型选择，例如 `private`、`social`、`group-owner` |
+| 根据当前会话提供背景资料 | `ctx.reminder.add(entry)` | 组装运行时上下文时读取，接受文本或同步回调，返回空字符串可跳过 |
+| 只为某个会话补充一次信息 | `ctx.reminder.turn(chatId, text)` | 指定会话提交回合时取出，随本轮附注发送，取出后从队列移除 |
+
+`ctx.reminder.push` 和 `ctx.prompt` 都是 `ctx.reminder.add` 的别名。`push` 注册的内容会持续生效。需要每轮变化的资料时，优先用 `turn`，避免频繁改变整份运行时上下文。以上方法都返回撤销函数，插件停用时框架也会清理注册内容。
+
+### 从 Markdown 加载表达规则
+
+在插件目录创建 `assets/style.md`，写入「回答问题时先给结论，再按需解释」。在 `src/index.ts` 中注册一次，并确保发布包包含 `assets/style.md`。
+
+~~~ts
+import { readFileSync } from 'node:fs'
+import type { Ctx } from 'aurabot'
+
+export function apply(ctx: Ctx) {
+  const markdown = readFileSync(new URL('../assets/style.md', import.meta.url), 'utf8')
+  ctx.rule(markdown)
+}
+~~~
+
+`ctx.rule(markdown)` 接收文件内容。框架会去掉开头由两行 `---` 包围的 YAML 元信息，保留正文的标题和段落。文件头缺少结束分隔线会报错，空正文会跳过。回调返回值和提醒文本不会自动去掉文件头。
+
+示例只在插件启动时读一次文件。修改文件后重新加载插件。每次使用这份系统规则的请求仍会携带正文，占用上下文。不要在每条消息到达时重复注册，也不要把群友发言或网页原文写进系统规则。
+
 ## ctx
 
 | 写法 | 说明 |
@@ -307,7 +337,9 @@ export function apply(ctx: Ctx) {
 | `ctx.tools.define(defineTool({ name, description, args, outputSchema?, run }))` | 声明固定工具，管理页展示其说明、输入和输出 JSON Schema，停用插件时自动撤销 |
 | `ctx.tool(spec 或 builder, names?)` | 按会话提供工具，names 可声明完整名称列表 |
 | `ctx.toolSummary(字符串或函数)` | 提供当前插件的一句话概览，仅在按需工具可用时展示 |
-| `ctx.prompt(fn)` / `ctx.rule(fn)` | 每轮追加上下文 / 系统提示规则 |
+| `ctx.rule(markdown)` / `ctx.rule(fn)` | 注册 Markdown 正文或按会话类型生成系统规则，见[系统规则与会话提醒](#系统规则与会话提醒) |
+| `ctx.reminder.add(entry)` / `ctx.reminder.push(entry)` / `ctx.prompt(entry)` | 持续提供运行时上下文，三者等价 |
+| `ctx.reminder.turn(chatId, text)` | 给指定会话添加一次性附注 |
 | `ctx.think(bot, session.target, prompt, options?)` / `await ctx.thinkCooldown(bot, session.target, key?)` | 以人格跑一轮后台会话，返回正文；退避期给出 `retryAt` |
 | `ctx.ask(options)` | 直接问一次模型（无人格、无会话） |
 | `ctx.llm.generate / polish / rewrite / summarize` | 由 `llm` 服务提供的文本能力；失败抛错 |

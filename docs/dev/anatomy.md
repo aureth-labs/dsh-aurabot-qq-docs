@@ -34,6 +34,35 @@ examples/auto-reply/
 
 后端产物在 `lib/index.js`，面板产物在 `dist/panel.js`。只需要普通字段时，导出 `config = Schema.object(...)` 即可生成设置表单。`auto-reply` 演示规则测试和自定义面板。单文件示例 `ping`、`bv-parse` 位于脚本市场。
 
+## 系统规则与会话提醒
+
+| 需求 | 调用方式 | 模型在哪里看到 |
+| --- | --- | --- |
+| 让回复长期遵循同一套表达习惯 | `ctx.rule(markdown)` | 聊天预设中人格之后的系统规则，适用于所有使用这些规则的会话 |
+| 只在某类会话使用一条规则 | `ctx.rule((kind, config) => …)` | 生成系统规则时按类型选择，例如 `private`、`social`、`group-owner` |
+| 根据当前会话提供背景资料 | `ctx.reminder.add(entry)` | 组装运行时上下文时读取，接受文本或同步回调，返回空字符串可跳过 |
+| 只为某个会话补充一次信息 | `ctx.reminder.turn(chatId, text)` | 指定会话提交回合时取出，随本轮附注发送，取出后从队列移除 |
+
+`ctx.reminder.push` 和 `ctx.prompt` 都是 `ctx.reminder.add` 的别名。`push` 注册的内容会持续生效。需要每轮变化的资料时，优先用 `turn`，避免频繁改变整份运行时上下文。以上方法都返回撤销函数，插件停用时框架也会清理注册内容。
+
+### 从 Markdown 加载表达规则
+
+在插件目录创建 `assets/style.md`，写入「回答问题时先给结论，再按需解释」。在 `src/index.ts` 中注册一次，并确保发布包包含 `assets/style.md`。
+
+~~~ts
+import { readFileSync } from 'node:fs'
+import type { Ctx } from 'aurabot'
+
+export function apply(ctx: Ctx) {
+  const markdown = readFileSync(new URL('../assets/style.md', import.meta.url), 'utf8')
+  ctx.rule(markdown)
+}
+~~~
+
+`ctx.rule(markdown)` 接收文件内容。框架会去掉开头由两行 `---` 包围的 YAML 元信息，保留正文的标题和段落。文件头缺少结束分隔线会报错，空正文会跳过。回调返回值和提醒文本不会自动去掉文件头。
+
+示例只在插件启动时读一次文件。修改文件后重新加载插件。每次使用这份系统规则的请求仍会携带正文，占用上下文。不要在每条消息到达时重复注册，也不要把群友发言或网页原文写进系统规则。
+
 ## 选择标识
 
 清单使用如 `@aurabot-plugin/ping` 的包名。`aurabot.displayName` 控制人看到的名称。插件启用后可能有多个实例，账号数据应使用 `ctx.dataDir(...)`，实例配置通过 `ctx.config` 读取。避免把显示名拼成文件名。
