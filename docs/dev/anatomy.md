@@ -38,8 +38,6 @@ examples/auto-reply/
 
 | 需求 | 调用方式 | 模型在哪里看到 |
 | --- | --- | --- |
-| 让回复长期遵循同一套表达习惯 | `ctx.rule(markdown)` | 聊天预设中人格之后的系统规则，适用于所有使用这些规则的会话 |
-| 只在某类会话使用一条规则 | `ctx.rule((kind, config) => …)` | 生成系统规则时按类型选择，例如 `private`、`social`、`group-owner` |
 | 提供稳定的插件指令 | `ctx.prompt.section(id, entry)` | 具名系统指令，内容变更或撤销时由宿主更新 |
 | 提供会话背景资料 | `ctx.prompt.context(id, entry)` | 运行时上下文，适合群印象、近期分享等状态 |
 | 按轮生成附注 | `ctx.prompt.turn(id, entry)` | 提交消息时计算，适合时间、临时权限等频繁变化的内容 |
@@ -57,11 +55,11 @@ import type { Ctx } from 'aurabot'
 
 export function apply(ctx: Ctx) {
   const markdown = readFileSync(new URL('../assets/style.md', import.meta.url), 'utf8')
-  ctx.rule(markdown)
+  ctx.prompt.section('style', ({ target }) => target ? markdown : '')
 }
 ~~~
 
-`ctx.rule(markdown)` 接收文件内容。框架会去掉开头由两行 `---` 包围的 YAML 元信息，保留正文的标题和段落。文件头缺少结束分隔线会报错，空正文会跳过。回调返回值和提醒文本不会自动去掉文件头。
+固定分区按原文注册。仅在存在目标会话时返回正文，按平台与适配器实例区分绑定。需要去除 YAML 文件头时请在注册前处理。
 
 示例只在插件启动时读一次文件。修改文件后重新加载插件。每次使用这份系统规则的请求仍会携带正文，占用上下文。不要在每条消息到达时重复注册，也不要把群友发言或网页原文写进系统规则。
 
