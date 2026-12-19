@@ -79,7 +79,7 @@ referenceImages: ["https://github.com/aureth-labs/dsh-aurabot/blob/v2/data/perso
 
 人格文件可链接分支或固定提交。分支名含斜杠时请使用 GitHub 的永久链接。中文文件名会生成稳定的本地 ID；重名时可写成 `{"id":"seabreeze","url":"文件链接"}`，ID 由 1 至 40 个小写字母、数字、下划线或连字符组成。
 
-正文可使用 `${date}`、`${weekday}`、`${time}` 和 `${timezone}`。AuraBot 每轮按宿主本地时间替换这四个变量，其他表达式保留原文。
+正文可使用 `${date}`、`${weekday}`、`${time}` 和 `${timezone}`。AuraBot 会将这四个变量显示为本轮时间字段的引用，启用时间提示时随当轮消息提供宿主本地时间。人格正文保持稳定，其他表达式保留原文。
 
 ### 在文件里保留署名和来源
 
