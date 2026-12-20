@@ -55,15 +55,15 @@ pnpm dev
 
 向[主仓库的 v2 分支](https://github.com/aureth-labs/dsh-aurabot/tree/v2) 提交 PR 前，运行 `pnpm run check` 和 `pnpm run build`。构建产生的 `lib/`、`dist/` 仅用于本地验证和发行包，请勿提交。
 
-用户默认从 [v2 源码压缩包](../guide/install-aurabot) 安装。GitHub 归档时根据 `.gitattributes` 的 `export-subst` 将完整提交哈希写入 `src/core/runtime/revision.txt`。本地克隆中的占位符请保持原样。源码安装首次启动会构建面板，之后按指纹复用。
+普通用户推荐安装 [V2 预编译包](../guide/install-aurabot)。仍支持源码压缩包。GitHub 归档时根据 `.gitattributes` 的 `export-subst` 将完整提交哈希写入 `src/core/runtime/revision.txt`。本地克隆中的占位符请保持原样。源码安装首次启动会构建面板，之后按指纹复用。
 
 ### 发布与检查更新
 
-推送运行时代码到 `v2` 后，`Release AuraBot V2` 工作流执行类型检查和测试，用 Harness 安装该提交的归档并核对提交标识。仅修改 README 不触发更新。同一版本已有完整发行包时，普通推送只更新开发版清单。提升版本号后，工作流再构建、验证并发布带版本号的安装包，将提交写入 `lib/revision.txt`。正式版和 Candy 稳定版长期保留，所有 2.x 共用一个 Beta 通道，新 Beta 验证完成后只保留最新 Beta 发行包，旧源码标签保留。
+推送运行时代码到 `v2` 后，`Release AuraBot V2` 工作流执行类型检查和测试，用 Harness 安装该提交的归档并核对提交标识。仅修改 README 不触发更新。每个通过检查的提交都会构建并验证预编译包，提交标识写入 `lib/revision.txt`。首次发布版本号时，固定入口与版本附件共用同一份包。同版后续提交按 SHA-256 命名，放在 `v2-development` 下，不覆盖版本附件。正式版和 Candy 稳定版长期保留，所有 2.x 共用一个 Beta 通道，新 Beta 验证完成后只保留最新 Beta 发行包，旧源码标签保留。
 
 主仓库首次启用静态清单时，在「Settings → Pages → Build and deployment → Source」选择「GitHub Actions」，允许 `github-pages` 环境从 `v2` 部署，再从该分支运行一次上述工作流。站点根目录为 `https://aureth-labs.github.io/dsh-aurabot/`，提供下载页和两份静态文件。
 
-- `v2/development.json` 记录已验证的源码提交、归档大小、SHA-256 和最近 100 条第一父提交。超出历史范围时再查询 GitHub Compare。安装前再次核对提交、下载大小和 SHA-256。
+- `v2/development.json` 记录已验证的源码提交、归档大小、SHA-256 和最近 100 条第一父提交。顶层大小和摘要保留给使用源码归档的旧客户端，新版从 `installer` 读取预编译包的下载地址、大小和 SHA-256。超出历史范围时再查询 GitHub Compare。安装前再次核对提交、下载大小和 SHA-256。
 - `v2/releases.json` 供 V2 正式版检查更新和全局设置列出可安装版本。正式版检查只考虑正式版和 Candy 稳定版。下载页提供镜像、原始地址和摘要。
 
 未启用 Pages 或访问失败时，开发版读取 `v2-development/development.json`，正式版和版本列表依次尝试 GitHub Releases API 和兼容清单。已发布的客户端仍能从原地址读取清单。`v2-latest/aurabot.tgz` 保留为固定安装入口，复用带版本号的安装包并核对大小和 SHA-256。请保留这两个兼容入口。
