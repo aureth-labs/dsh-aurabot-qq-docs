@@ -73,10 +73,32 @@ export function apply(ctx: Ctx) {
 | `ctx.command(signature, description).option(...).action(...)` | 参数按签名解析，选项在 argv.options 中。argv.args 是位置参数数组，AuraBot 的 argv.rawArgs 保留原始参数文本。 |
 | `ctx.inject(['服务名'], child => …)` | 服务就绪后激活子插件。服务移除时释放其注册项，再次提供服务时重新激活。 |
 | `ctx.component`、`ctx.match` | 分别用于渲染出站消息元素和匹配入站文本。 |
-| `ctx.http` | 加载 HTTP 服务后，`await ctx.http(url)` 返回含 status、headers 和 data 的响应，get、post 等返回解码后的内容。需要 Fetch Response 时用 `ctx.http.fetch(url, init)`。 |
+| `ctx.http.apifox(input, init?)` | 显式通过 Apifox 请求公开资源。参数形式同 fetch，接受 URL、字符串或 Request，返回 Response。支持 signal 取消。上游状态码可从 status 读取，网络异常或代理报告上游连接失败时会抛错。目标地址、请求头和请求体会交给第三方，切勿传入密钥、Cookie 或私有链接。 |
+| `ctx.updateGroupConfig(target, patch)` | 只修改当前插件在指定群聊或频道的配置。传入字段对象做顶层合并，传 null 清除本插件的覆盖。请在写入前校验操作者权限。 |
+| `ctx.llm.config.model.set(target, selfId, choice)` | 传入 `{ provider, model }` 指定该会话的模型，传 null 恢复继承。群聊选择可在「群聊角色」中编辑。变更从下一轮生效。 |
+| `ctx.http` | 加载 HTTP 服务后，`await ctx.http(url)` 返回含 status、headers 和 data 的响应，get、post 等返回解码后的内容。普通请求沿用 HTTP 服务的代理配置，公开 GitHub 文件可使用全局下载线路。需要 Fetch Response 时用 `ctx.http.fetch(url, init)`。 |
 | `ctx.model.extend(...)` | 可在数据库驱动启动前声明模型。数据库服务就绪或更换后，会收到仍在使用的声明。 |
 | `ctx.broadcast(['平台:频道'], content, forced?)` | 向列表中已分配给机器人的频道发送消息。默认跳过静默频道，返回平台消息 ID。 |
 | `ctx.broadcastTo(bot, channelIds, content)` | 使用指定机器人发送，返回每个目标的发送结果。 |
+
+**通过 Apifox 请求公开资源**
+
+目标站点的请求头写在 `headers`，查询参数写在 URL 里。框架将目标地址、方法和请求头分别封装为 `api-u`、`api-o0` 和 `api-h0`。无需手填代理参数。
+
+~~~ts
+const url = new URL('https://httpbin.org/anything')
+url.searchParams.set('page', '1')
+const response = await ctx.http.apifox(url, {
+  method: 'POST',
+  headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-Client': 'AuraBot' },
+  body: JSON.stringify({ demo: true }),
+  signal: ctx.signal,
+})
+if (!response.ok) throw new Error('请求失败，HTTP ' + response.status)
+const data = await response.json()
+~~~
+
+目标站点返回 429 时，`response.status` 为 429，`response.ok` 为 false。不要在 URL、正文或自定义请求头中放入敏感数据。框架会拒绝 `Authorization`、`Proxy-Authorization`、`Cookie`、`X-API-Key` 和 `api-*` 控制头。
 
 ~~~ts
 import type { Ctx } from 'aurabot'
@@ -182,6 +204,7 @@ AI 回复使用完整的 `<message>` 包裹正文和动作。例如，在 OneBot
 ## 控制台与适配器
 
 - 设置页可由 Schema 生成。有自定义面板时，在清单中用 `aurabot.panel` 指向打包好的前端。通过 `ctx.server.post` 等方法注册面板路由，使用 `ctx.server.body(request)` 读取请求体。[TSX 面板示例](../dev/panel)
+- 从 `2.0.0-beta.56` 起，`Schema.array(Schema.object({ prefix: Schema.string() })).role('table')` 支持在行尾上移、下移和删除。点击右上角「添加行」新增记录。表格右上角的「更多操作」可编辑整张表的 JSON、撤销更改或恢复默认值。
 - 独立工作台入口用 `ctx.page({ path, name, icon, order, url })` 注册。`ctx.theme(id, theme)` 注册颜色与侧栏、路径栏等外观。插件停止时，对应注册随实例释放。
 - 适配器在清单中声明 `aurabot.kind` 和 `aurabot.platforms`，通过 `ctx.adapter(spec, config)` 注册。连接后返回 Bot，收到消息时由 `runtime.emitMessage` 送入管线。
 
