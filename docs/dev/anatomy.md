@@ -61,6 +61,8 @@ export function apply(ctx: Ctx) {
 
 固定分区按原文注册。仅在存在目标会话时返回正文，按平台与适配器实例区分绑定。需要去除 YAML 文件头时请在注册前处理。
 
+从 2.0.0-beta.60 起，聊天委派的子任务也会读取 `aurabot.category` 为 `prompt` 的插件注册的 `ctx.prompt.section`。回调中的 `target` 指向发起任务的机器人和会话，`task` 为 `true`，`sessionId` 是独立的子会话 ID。需要限定范围时，应在回调中检查目标。聊天历史、`ctx.prompt.context` 和 `ctx.prompt.turn` 不随任务复制。
+
 示例只在插件启动时读一次文件。修改文件后重新加载插件。每次使用这份系统规则的请求仍会携带正文，占用上下文。不要在每条消息到达时重复注册，也不要把群友发言或网页原文写进系统规则。
 
 ## 选择标识
