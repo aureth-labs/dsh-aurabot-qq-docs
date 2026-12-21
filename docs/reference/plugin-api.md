@@ -77,7 +77,7 @@ export function apply(ctx: Ctx) {
 | `ctx.component`、`ctx.match` | 分别用于渲染出站消息元素和匹配入站文本。 |
 | `ctx.http.apifox(input, init?)` | 显式通过 Apifox 请求公开资源。参数形式同 fetch，接受 URL、字符串或 Request，返回 Response。支持 signal 取消。上游状态码可从 status 读取，网络异常或代理报告上游连接失败时会抛错。目标地址、请求头和请求体会交给第三方，切勿传入密钥、Cookie 或私有链接。 |
 | `ctx.updateGroupConfig(target, patch)` | 只修改当前插件在指定群聊或频道的配置。传入字段对象做顶层合并，传 null 清除本插件的覆盖。请在写入前校验操作者权限。 |
-| `ctx.llm.config.model.set(target, selfId, choice)` | 传入 `{ provider, model }` 指定该会话的模型，传 null 恢复继承。群聊选择可在「群聊角色」中编辑。变更从下一轮生效。 |
+| `ctx.llm.config.model.set(target, selfId, choice)` | 传入 `{ provider, model }` 指定该会话的模型，传 null 恢复继承。群聊选择可在「人格 → 人格分配」中编辑。变更从下一轮生效。 |
 | `ctx.http` | 加载 HTTP 服务后，`await ctx.http(url)` 返回含 status、headers 和 data 的响应，get、post 等返回解码后的内容。普通请求沿用 HTTP 服务的代理配置，公开 GitHub 文件可使用全局下载线路。需要 Fetch Response 时用 `ctx.http.fetch(url, init)`。 |
 | `ctx.model.extend(...)` | 可在数据库驱动启动前声明模型。数据库服务就绪或更换后，会收到仍在使用的声明。 |
 | `ctx.broadcast(['平台:频道'], content, forced?)` | 向列表中已分配给机器人的频道发送消息。默认跳过静默频道，返回平台消息 ID。 |

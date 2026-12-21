@@ -16,7 +16,7 @@ https://github.com/aureth-labs/dsh-aurabot/releases/download/v2-latest/aurabot.t
 
 这个链接随 V2 发版更新，可能指向测试版。要安装指定版本，请到 [GitHub Releases](https://github.com/aureth-labs/dsh-aurabot/releases) 复制对应版本的 `aurabot-版本号.tgz` 附件链接。请勿选择「Source code」或 `development.json`。
 
-如果通过 npm 包名安装，在「包名或地址」中填写 `dsh-aurabot-qq@beta` 获取 V2 测试版。要固定到本次发布的版本，填写 `dsh-aurabot-qq@2.0.0-beta.58`。省略标签会安装 `latest` 对应的 V1。
+如果通过 npm 包名安装，在「包名或地址」中填写 `dsh-aurabot-qq@beta` 获取 V2 测试版。要固定到本次发布的版本，填写 `dsh-aurabot-qq@2.0.0-beta.59`。省略标签会安装 `latest` 对应的 V1。
 
 ::: tip 安装失败怎么办
 如果下载超时，可以用浏览器[下载 V2 安装包](https://github.com/aureth-labs/dsh-aurabot/releases/download/v2-latest/aurabot.tgz)，在 Harness 中选择本地安装。依赖下载仍需联网，请检查 Harness 和下载进程的代理。如果旧版启动报错中出现 `esbuild-wasm` 或 `ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING`，请按下方步骤用预编译包重装。若仍提示随机数获取失败，还需检查宿主的 Node.js 环境。

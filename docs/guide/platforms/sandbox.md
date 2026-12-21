@@ -1,16 +1,12 @@
 # 聊天沙盒
 
-没有平台账号也能试聊。先[配置模型](../models)，再从工作台打开「聊天沙盒」。如果找不到入口，展开「更多」。
-
-<ConsoleFigure class="figure-medium" src="/console/guide/workbench-apps.webp" alt="在工作台的「更多」菜单中选择「聊天沙盒」。" />
+没有平台账号也能试聊。先[配置模型](../models)，打开「工作台 → 更多 → 实时消息」，在机器人下拉框中选择「聊天沙盒」。
 
 ## 第一次对话
 
-1. 选择 **Admin · 私聊**，等昵称下方显示「已连接」。
+1. 选择 **Admin · 私聊**，等页面显示「已连接」。
 2. 发一句「你好」。收到回复，就说明沙盒收发消息和调用模型都已跑通。
 3. 想测试群聊时切到群组，在消息里提及机器人。真实平台的主人身份和白名单要另外设置。
-
-<ConsoleFigure class="figure-medium" src="/console/guide/sandbox-private.webp" alt="选中 Admin 私聊，查看绿点和「已连接」状态。" />
 
 ## 沙盒没有连接
 
