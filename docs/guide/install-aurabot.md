@@ -16,6 +16,8 @@ https://github.com/aureth-labs/dsh-aurabot/releases/download/v2-latest/aurabot.t
 
 这个链接随 V2 发版更新，可能指向测试版。要安装指定版本，请到 [GitHub Releases](https://github.com/aureth-labs/dsh-aurabot/releases) 复制对应版本的 `aurabot-版本号.tgz` 附件链接。请勿选择「Source code」或 `development.json`。
 
+如果通过 npm 包名安装，在「包名或地址」中填写 `dsh-aurabot-qq@beta` 获取 V2 测试版。要固定到本次发布的版本，填写 `dsh-aurabot-qq@2.0.0-beta.58`。省略标签会安装 `latest` 对应的 V1。
+
 ::: tip 安装失败怎么办
 如果下载超时，可以用浏览器[下载 V2 安装包](https://github.com/aureth-labs/dsh-aurabot/releases/download/v2-latest/aurabot.tgz)，在 Harness 中选择本地安装。依赖下载仍需联网，请检查 Harness 和下载进程的代理。如果旧版启动报错中出现 `esbuild-wasm` 或 `ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING`，请按下方步骤用预编译包重装。若仍提示随机数获取失败，还需检查宿主的 Node.js 环境。
 :::
@@ -44,6 +46,12 @@ https://github.com/aureth-labs/dsh-aurabot/releases/download/v2-latest/aurabot.t
 1. 先备份数据。能打开工作台时，在「控制台 → 备份」生成完整备份。否则先退出 Harness，备份数据目录 `plugins-data/aurabot`。
 2. 在 DeepSeek Harness 的「插件」列表找到 AuraBot，点击「卸载」。普通卸载会保留插件数据，请勿手动清理数据目录。
 3. 点击「添加插件」，粘贴[本页开头的 V2 安装链接](#从-github-安装)或指定版本的发行包链接。安装、启用后按提示重启，并核对版本号。
+
+### 再次导入 V1 数据
+
+即使已经完成首次迁移，只要原来的 V1 数据目录还在，主人仍可在「全局设置」底部点击「导入 V1 数据」重新扫描。先停止 V1 实例，保存或撤销面板上未保存的改动，建议选择「备份后迁移」。
+
+核对预览中的人格卡、人物档案、群印象、聊天记录、未到期提醒等，勾选要补导的内容。一次选择一份记忆库和对应的 QQ 机器人。有多份记忆库时可分次导入。完成后检查导入数量、跳过项和损坏记录。备份可能含密钥，请妥善保管。
 
 ### 回退到 V1.3.4
 

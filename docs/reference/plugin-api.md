@@ -4,6 +4,8 @@
 
 在插件的 `package.json` 中声明 `"aurabot": { "api": 3 }`。从 `aurabot` 根入口导入。`Schema` 描述配置和工具参数，`h` 构造平台消息，`Bot` 是适配器的基类。`Ctx`、`Session`、`ToolSpec` 等通过 `import type` 导入。在 VS Code 对符号使用「转到定义」，即可进入对应领域的声明文件。
 
+插件的本地时间默认跟随宿主。保存全局时区后，同进程的 `Date` 本地时间和新建的默认 `Intl.DateTimeFormat` 会使用该时区。长期缓存的格式化器需要重新创建。`ctx.scheduler.cron` 会重算尚未到期的任务，`every` 和 `at` 不变。
+
 ## 插件的生命周期
 
 加载器读取包清单的 `main`，加载具名导出的 `apply(ctx, config)`。每个实例有自己的 `ctx.instanceId`、配置和作用域。网络请求使用 `ctx.http`，定时任务用 `ctx.setInterval(fn, ms)`，这样停用或重载时框架能取消任务。插件专属文件使用 `ctx.dataDir(...)`，可再生成的临时文件使用 `ctx.tempDir(...)`。
@@ -206,7 +208,24 @@ AI 回复使用完整的 `<message>` 包裹正文和动作。例如，在 OneBot
 - 设置页可由 Schema 生成。有自定义面板时，在清单中用 `aurabot.panel` 指向打包好的前端。通过 `ctx.server.post` 等方法注册面板路由，使用 `ctx.server.body(request)` 读取请求体。[TSX 面板示例](../dev/panel)
 - 从 `2.0.0-beta.56` 起，`Schema.array(Schema.object({ prefix: Schema.string() })).role('table')` 支持在行尾上移、下移和删除。点击右上角「添加行」新增记录。表格右上角的「更多操作」可编辑整张表的 JSON、撤销更改或恢复默认值。
 - 独立工作台入口用 `ctx.page({ path, name, icon, order, url })` 注册。`ctx.theme(id, theme)` 注册颜色与侧栏、路径栏等外观。插件停止时，对应注册随实例释放。
-- 适配器在清单中声明 `aurabot.kind` 和 `aurabot.platforms`，通过 `ctx.adapter(spec, config)` 注册。连接后返回 Bot，收到消息时由 `runtime.emitMessage` 送入管线。
+- 适配器在清单中声明 `aurabot.kind` 和 `aurabot.platforms`，通过 `ctx.adapter(spec, config)` 注册。连接后返回 Bot。收到新消息时通过 `runtime.emitSatori(event, context?)` 上报 [Satori 消息创建事件](https://satori.chat/zh-CN/protocol/events.html)。框架根据当前连接补齐登录信息和缺失的序号，校验账号后按原有接入范围和权限分发。旧适配器的 `runtime.emitMessage` 仍可使用，框架会将其转换成同一种事件。编辑、撤回等通知沿用 `runtime.emitEvent(name, payload)`。
+
+下面是一个频道消息示例。
+
+~~~ts
+runtime.emitSatori({
+  type: 'message-created',
+  channel: { id: 'channel-7', type: 0 },
+  guild: { id: 'guild-1' },
+  user: { id: 'user-8', name: '小明' },
+  member: { nick: '小明同学' },
+  message: { id: 'msg-9', content: '你好 <at id="123"/>' },
+}, { scope: 'channel' })
+~~~
+
+`channel.type` 为 1 时是私聊，频道 ID 和对方的用户 ID 可以不同。普通群聊用 0，按频道路由的平台再指定 `scope: 'channel'`。需要回复固定父消息时在第二个参数传入 `replyTo`，它与用户引用的 `session.quote` 独立。原始平台数据可放在 `raw`。
+
+`session.event.message.content` 使用 [Satori 消息编码](https://satori.chat/zh-CN/protocol/message.html)，传入纯文本时需要转义 `&`、`<` 和 `>`。插件读取纯文本用 `session.content`，读取解析后的消息段用 `session.elements`。成功发送后，`ctx.on('send', receipt => …)` 的 `receipt.event` 提供同一结构的消息资源，不会再次触发入站消息。
 
 本机托管前端时，把创建 HTTP 服务的函数交给 `ctx.page()`。框架在监听成功后公布入口，插件卸载时移除页面并关闭连接。
 
