@@ -16,7 +16,7 @@ https://github.com/aureth-labs/dsh-aurabot/releases/download/v2-latest/aurabot.t
 
 这个链接随 V2 发版更新，可能指向测试版。要安装指定版本，请到 [GitHub Releases](https://github.com/aureth-labs/dsh-aurabot/releases) 复制对应版本的 `aurabot-版本号.tgz` 附件链接。请勿选择「Source code」或 `development.json`。
 
-如果通过 npm 包名安装，在「包名或地址」中填写 `dsh-aurabot-qq@beta` 获取 V2 测试版。要固定到这次的版本，填写 `dsh-aurabot-qq@2.0.0-beta.64`。省略标签会安装 `latest` 对应的 V1。
+如果通过 npm 包名安装，在「包名或地址」中填写 `dsh-aurabot-qq@beta` 获取 V2 测试版。要固定到这次的版本，填写 `dsh-aurabot-qq@2.0.0-beta.65`。省略标签会安装 `latest` 对应的 V1。
 
 ::: tip 安装失败怎么办
 如果下载超时，可以用浏览器[下载 V2 安装包](https://github.com/aureth-labs/dsh-aurabot/releases/download/v2-latest/aurabot.tgz)，在 Harness 中选择本地安装。依赖下载仍需联网，请检查 Harness 和下载进程的代理。如果旧版启动报错中出现 `esbuild-wasm` 或 `ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING`，请按下方步骤用预编译包重装。若仍提示随机数获取失败，还需检查宿主的 Node.js 环境。
@@ -28,7 +28,13 @@ https://github.com/aureth-labs/dsh-aurabot/releases/download/v2-latest/aurabot.t
 
 <ConsoleFigure src="/console/guide/home-connect.webp" alt="进入概览后可以看到「添加机器人」。尚未接入平台时，没有机器人在线是正常的。" />
 
-如果一直显示「正在读取面板」，先确认插件已启用，再完整退出并重启 Harness。仍然失败时，记录面板显示的接口、错误信息和 Harness 启动日志，分享前请遮盖登录链接和密钥。
+AuraBot 面板沿用 DSH 的登录状态，无需单独登录。重装后如果面板打不开，请根据提示排查。
+
+- **HTTP 401**　从当前的 DSH 控制台重新进入 AuraBot。使用浏览器时，请打开这次启动 Harness 时生成的完整链接。
+- **HTTP 403**　确认当前使用的是 DSH 所有者会话。通过代理或局域网访问时，先从宿主本机打开对照，再检查 DSH 允许的访问地址和代理设置。
+- **一直显示「正在读取面板」**　确认插件已启用，再完整退出并重启 Harness。
+
+恢复后可点「重试」。如果仍然失败，请记录面板显示的接口、错误信息和 Harness 启动日志，分享前请遮盖登录链接和密钥。
 
 看到工作台后，继续[配置模型](./models)。使用桌面版的用户到这里就完成了安装。
 
