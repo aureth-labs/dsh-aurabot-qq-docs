@@ -14,7 +14,7 @@ const { isDark } = useData()
 <iframe
   class="market-frame"
   title="AuraBot 插件市场"
-  src="https://aureth-labs.github.io/dsh-aurabot-qq-market-dev/?embed=1"
+  src="https://aureth-labs.github.io/dsh-aurabot-qq-market-dev/?embed=1&amp;v=f3fafd3"
   :style="{ colorScheme: isDark ? 'dark' : 'light' }"
 ></iframe>
 
