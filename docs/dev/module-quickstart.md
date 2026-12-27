@@ -112,7 +112,7 @@ export function apply(ctx: Ctx) {
 
 在「依赖管理」核对插件加载状态。修改了模块清单或安装目录时，可以点「重新检查」，再回沙盒触发一次插件。
 
-<ConsoleFigure src="/console/dev/local-modules.webp" alt="打开供模型阅读的开发指南。让框架重新检查本地模块。图中使用示例目录。" />
+<ConsoleFigure src="/console/dev/local-modules.webp" alt="① 依赖管理　② 打开「开发指南 llms.txt」　③ 新增本地模块后点「重新检查」" />
 
 - 未加载时检查终端打印的路径、安全模式和插件开关。数据库驱动默认待选，请通过数据库管理切换。
 - 首次加载或切换到开发源码时，源码报错会显示启动失败，框架不会暗中启动市场版。修复并保存后再查看热重载日志。

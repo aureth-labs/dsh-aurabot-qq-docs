@@ -11,7 +11,8 @@ const guide = [
   {
     text: '平台连接',
     items: [
-      { text: '接入 QQ', link: '/guide/platforms/qq' },
+      { text: '接入 QQ（OneBot）', link: '/guide/platforms/qq' },
+      { text: '接入 QQ 官方协议', link: '/guide/platforms/qq-official' },
       { text: '接入哔哩哔哩', link: '/guide/platforms/bilibili' },
       { text: '接入 Telegram', link: '/guide/platforms/telegram' },
       { text: '接入蔷薇花园', link: '/guide/platforms/iirose' },

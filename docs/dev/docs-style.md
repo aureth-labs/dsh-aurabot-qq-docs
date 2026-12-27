@@ -8,12 +8,14 @@
 
 ## 界面说明
 
-使用当前 v2 控制台里的中文名称。说明应交代操作入口、前置条件和可以观察到的结果。截图放在 `docs/public/console/`，使用简短的替代文字。截取功能区域，避开令牌、真实会话和账号信息。
+使用当前 v2 控制台里的中文名称。说明应交代操作入口、前置条件和可以观察到的结果。截图放在 `docs/public/console/`，使用简短的替代文字。使用独立演示档案，避开令牌、真实会话和账号信息。从读者实际看到的入口开始点击。安装和启用插件时保留 DSH 侧边栏，进入 AuraBot 后只截完整 WebUI，保留 AuraBot 导航、当前分组和操作区。弹窗打开后若遮住入口，先截一张入口图，再截填写或选择后的状态。验证指令要展示实际回复，回退要选好旧版本，危险操作停在确认前。
 
-按用途将图片放进 `guide/`、`platforms/`、`features/`、`dev/` 或 `reference/`。用操作命名，例如 `platforms/qq-protocol.webp`。图注使用画面中实际可见的按钮名称。窄窗口可加 `figure-medium`，小块菜单用 `figure-small`。
+在 `docs/.vitepress/theme/callouts.ts` 中按图片文件名（不含扩展名）登记原图宽、高和红框。每个框依次填左、上、右、下的原图像素坐标，按操作顺序自动编号。默认编号在右上角，挡住文字时可在坐标后加 `'left'` 放到左上角，或加 `'bl'` 放到左下角。图注按顺序用 ①、②、③ 等圈号说明每个动作或结果，点击图片只展示带标注的完整截图。前一步已经打开弹窗时，从当前弹窗接着标，不重复标注进入路径。更换截图后同步更新坐标，检查缩略图和放大图。
+
+按用途将图片放进 `guide/`、`platforms/`、`features/`、`dev/` 或 `reference/`。用操作命名，例如 `platforms/qq-protocol.webp`。图注使用画面中实际可见的按钮名称。按桌面和手机宽度检查编号位置、文字和完整截图。
 
 ~~~md
-<ConsoleFigure class="figure-medium" src="/console/platforms/qq-protocol.webp" alt="在 QQ 接入向导里选择 OneBot v11。" />
+<ConsoleFigure src="/console/platforms/qq-protocol.webp" alt="① 搜索「OneBot」　② 选择「OneBot v11」" />
 ~~~
 
 ## 代码示例

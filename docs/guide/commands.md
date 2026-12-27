@@ -4,11 +4,17 @@
 
 ## 找到可用指令
 
-<ConsoleFigure src="/console/guide/commands.webp" alt="在「控制台 → 管理功能」选择「聊天命令」。右侧显示谁能使用这条指令。" />
+在「管理功能 → 聊天命令」点击 `inspect`，展开「允许触发的权限等级」。这条指令要求至少 4 级，测试时请用沙盒的 `admin`。
 
-指令没有响应时，先看「全局设置 → 指令」中的前缀，再核对发言人的权限。
+<ConsoleFigure src="/console/guide/inspect-list.webp" alt="① 管理功能　② 聊天命令　③ 点击 inspect 打开权限设置" />
 
-<ConsoleFigure src="/console/guide/command-prefix.webp" alt="按列表中的前缀调用指令。例如前缀为 / 时，指令名 ping 对应 /ping。" />
+点开指令后，核对插件声明的最低权限和实际勾选的角色。
+
+<ConsoleFigure src="/console/guide/inspect-permissions.webp" alt="① 核对 inspect 声明的最低权限　② 展开「允许触发的权限等级」　③ 确认勾选了管理员和主人" />
+
+如果没有收到[示例回复](./install-aurabot#检查安装结果)，到「全局设置 → 指令」核对前缀。
+
+<ConsoleFigure src="/console/guide/command-prefix.webp" alt="① 插件配置　② 全局设置　③ 在「指令」核对空前缀，允许直接发 inspect　④ 斜杠前缀允许发 /inspect" />
 
 ## 查看模型能用的工具
 

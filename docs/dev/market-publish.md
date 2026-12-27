@@ -47,9 +47,7 @@
 
 分类仅控制市场展示。插件的 `kind`、服务注册和权限声明保持独立。人格市场无需分类，标签仍可用来搜索。
 
-<ConsoleFigure src="/console/dev/market-services.webp" alt="在插件市场搜索 service:tts，查看提供语音合成服务的插件及其版本。" />
-
-<ConsoleFigure src="/console/dev/example-market.webp" alt="搜索「哔哩哔哩」时，插件名称和简述帮助用户区分点歌与动态订阅。" />
+<ConsoleFigure src="/console/dev/market-services.webp" alt="① 插件市场　② 选中「插件市场」标签　③ 输入 service:tts　④ 核对名称和作者　⑤ 确认版本和服务类别" />
 
 ## 在插件简述中使用 Markdown
 

@@ -1,8 +1,8 @@
 # QQ 空间
 
-在模块市场安装官方社区插件「QQ 空间」，从左侧插件设置进入，用于发布说说、处理评论和浏览好友动态。
+在插件市场安装官方社区插件「QQ 空间」，从左侧插件设置进入，用于发布说说、处理评论和浏览好友动态。
 
-<ConsoleFigure src="/console/features/qzone-search.webp" alt="搜索「QQ 空间」。确认插件说明和权限后安装，再进入账号设置。" />
+<ConsoleFigure src="/console/features/qzone-search.webp" alt="① 插件市场　② 选中「插件市场」标签　③ 搜索「QQ 空间」　④ 核对作者和权限　⑤ 确认后点「安装」" />
 
 ## 选择账号
 

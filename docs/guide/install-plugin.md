@@ -10,17 +10,15 @@
 
 插件列表每页最多显示 **30 个**。列表上方和下方都可以翻页，点击页码能直接跳转。搜索、筛选或修改排序后会回到第一页，搜索范围包括所有页。需要查找提供某项服务的插件时，可以输入 `service:tts` 或 `service:bilibili`。
 
-<ConsoleFigure src="/console/guide/market.webp" alt="输入名称或按分类筛选。核对卡片上的作者、版本和权限后，再点「安装」。" />
+<ConsoleFigure src="/console/features/music-search.webp" alt="① 插件市场　② 选中「插件市场」标签　③ 搜索「语音点歌」　④ 检查作者和权限　⑤ 确认后点「安装」" />
 
 安装后进入对应配置页，填写所需参数，保存并启用。插件依赖的服务需要先就绪。自定义配置面板位于设置区；注册了应用页面的插件还会出现在工作台。
 
 找不到配置入口时，打开「依赖管理」，核对插件是否启用。安全模式开启时，用户安装的模块不会加载。
 
-<ConsoleFigure src="/console/guide/safe-mode.webp" alt="在「依赖管理」核对模块的加载状态。图中为示例目录。" />
-
 若安装下载失败，核对下载地址及「插件配置 → Clash」中的「GitHub 镜像加速」开关。
 
-<ConsoleFigure src="/console/guide/add-github.webp" alt="Clash 的「插件配置」中可选择代理模式并检查 GitHub 镜像加速。" />
+<ConsoleFigure src="/console/guide/add-github.webp" alt="① 插件配置　② Clash　③ 确认代理模式　④ 核对 GitHub 镜像加速开关" />
 
 编写、构建及收录自己的插件见[模板结构](../dev/anatomy)和[发布到市场](../dev/market-publish)。
 

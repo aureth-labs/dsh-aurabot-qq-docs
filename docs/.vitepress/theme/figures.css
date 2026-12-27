@@ -1,7 +1,4 @@
 .console-figure { margin: 24px 0; min-width: 0; }
-.console-figure.figure-small { max-width: 320px; }
-.console-figure.figure-medium { max-width: 520px; }
-.console-figure:is(.figure-small, .figure-medium) { margin-inline: auto; }
 .figure-trigger {
   position: relative; display: block; width: 100%; overflow: hidden; padding: 6px;
   border-radius: 15px; border: 1px solid var(--vp-c-divider); background: var(--vp-c-bg-elv); cursor: zoom-in;
@@ -10,17 +7,12 @@
 .figure-viewport { display: block; overflow: hidden; border-radius: 9px; }
 .figure-viewport img { display: block; width: 100%; height: auto; }
 .console-figure figcaption {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
-  margin-top: 8px; color: var(--vp-c-text-2); font-size: 13px; line-height: 1.6;
+  margin-top: 8px; color: var(--vp-c-text-2); font-size: 14px; line-height: 1.8;
 }
-.figure-open { flex: none; color: var(--vp-c-brand-1); padding-block: 5px; margin-block: -5px; }
-.figure-open:hover { text-decoration: underline; }
-.figure-open:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.dark .figure-viewport img { filter: brightness(.96); }
-.figure-dialog { position: fixed; inset: 0; margin: auto; width: max-content; max-width: calc(100vw - 24px); max-height: 94dvh; padding: 0; overflow: hidden; border: 1px solid var(--vp-c-divider); border-radius: 14px; background: var(--vp-c-bg-elv); color: var(--vp-c-text-1); }
+.figure-dialog { position: fixed; inset: 0; margin: auto; width: max-content; max-width: calc(100vw - 24px); max-height: 96dvh; padding: 0; overflow: hidden; border: 1px solid var(--vp-c-divider); border-radius: 14px; background: var(--vp-c-bg-elv); color: var(--vp-c-text-1); }
 .figure-dialog::backdrop { background: rgb(12 18 16 / 78%); }
 html:has(.figure-dialog[open]) { overflow: hidden; }
-.figure-viewer header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 16px; font-size: 14px; }
-.figure-viewer header button { min-height: 44px; white-space: nowrap; color: var(--vp-c-brand-1); }
-.figure-original { max-height: 75dvh; overflow: auto; }
-.figure-original img { display: block; width: auto; max-width: none; }
+.figure-viewer { max-width: calc(100vw - 28px); }
+.figure-viewer button { display: block; margin-left: auto; padding: 0 16px; height: min(44px, 10dvh); }
+.figure-viewer button:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: -4px; }
+.figure-viewer img { display: block; width: 100%; height: auto; }

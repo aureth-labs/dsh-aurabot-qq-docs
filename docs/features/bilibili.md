@@ -54,8 +54,6 @@
 
 接入哔哩哔哩机器人时，在「全局设置 → 添加配置 → 添加机器人」中选择「哔哩哔哩」，使用手机端扫码授权。接收私信和评论的步骤见[平台接入](../guide/platforms/bilibili)。
 
-<ConsoleFigure src="/console/features/bilibili-login.webp" alt="接入向导会显示临时二维码，图中已隐藏。请在自己的控制台完成扫码。" />
-
 更新 Cookie 后，保存并执行「检查登录」。登录或 CSRF 错误造成的暂停可解除；风控、验证码和频率限制不会因此解除。
 
 ## 排查

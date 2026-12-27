@@ -1,12 +1,12 @@
 # 语音
 
-「语音」页面控制语音发送、试听和语音识别。具体合成引擎见[语音合成](tts.md)。
+在「语音」配置发送和试听，在「语音识别」开启转写。具体合成引擎见[语音合成](tts.md)。
 
 默认引擎为 VoxCPM。参考音频字段显示内置录音的绝对路径，可以更换，也可以恢复默认值。大肥鱼音色的参考录音取自 [B 站视频 BV1bByDzsERR](https://www.bilibili.com/video/BV1bByDzsERR)。
 
 ## 启用语音
 
-1. 打开「服务 → 语音」，选择合成引擎。
+1. 打开「插件配置 → 语音」，选择合成引擎。
 2. 开启语音并选择音色。
 3. 点击「播放试听」。播放器旁的耗时从发起请求算到浏览器可以播放，包含网络和解码时间。
 4. 保存配置。
@@ -17,7 +17,7 @@
 
 关闭语音时只发送文字。开启后是否使用语音由配置、心情和回复内容决定；用户明确要求语音时，也可触发合成。
 
-<ConsoleFigure src="/console/features/voice-timing.webp" alt="决定短回复改发语音的概率。设置短回复的长度上限。" />
+<ConsoleFigure src="/console/features/voice-timing.webp" alt="① 插件配置　② 语音　③ 调整短回复转语音概率，图中 0% 表示关闭随机转换　④ 设置字数上限" />
 
 ## 可用引擎
 
@@ -34,7 +34,7 @@
 
 启用「语音识别」插件和「听语音」后，收到的语音会先转写，再进入指令和模型管线。可以独立关闭合成插件。识别结果可从 `session.content` 或语音元素的 `translateVoice` 子节点读取。转写失败时，会话中会标明语音未能识别。
 
-<ConsoleFigure src="/console/features/asr-switches.webp" alt="在「插件配置 → 语音识别」打开「转写收到的语音消息」。下方的 /asr 指令可以单独启用。" />
+<ConsoleFigure src="/console/features/asr-switches.webp" alt="① 插件配置　② 语音识别　③ 开启「转写收到的语音消息」　④ 按需注册 /asr 指令" />
 
 已取得的音频按内容摘要保存在 `data/media/voice`。适配器可提供原始录音和平台转写，例如 OneBot 使用收信账号的 `get_record` 和 `fetch_ptt_text`。其他平台可以提供音频 URL、内联音频或媒体目录内的文件。PCM16 WAV 直接识别，其他编码可以使用 FFmpeg 转换。
 

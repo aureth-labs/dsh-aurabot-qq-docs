@@ -23,7 +23,7 @@
 
 ## Python 服务
 
-在「服务 → Python」查看宿主 Python 3 的版本与解释器路径、指定解释器或重新检测。服务停用时，`ctx.python` 为 `null`。插件可以这样读取宿主环境，或为自己的依赖创建独立虚拟环境：
+在「插件配置 → Python」查看宿主 Python 3 的版本与解释器路径、指定解释器或重新检测。服务停用时，`ctx.python` 为 `null`。插件可以这样读取宿主环境，或为自己的依赖创建独立虚拟环境：
 
 ~~~ts
 const python = ctx.python
@@ -40,7 +40,7 @@ const env = python.detect({ executable, modules: ['numpy'], force: true })
 
 在「控制台 → 管理功能」切到「AI 工具」，搜索注册后的名称并展开。可以直接核对参数名、类型和必填项，无需执行工具。
 
-<ConsoleFigure src="/console/reference/tool-parameters.webp" alt="展开工具后对照输入与输出参数。点击「查看完整结构」可检查详细定义。" />
+<ConsoleFigure src="/console/reference/tool-parameters.webp" alt="① 管理功能　② AI 工具　③ 搜索 chat_history　④ 展开匹配的工具　⑤ 点「查看完整结构」检查输入参数" />
 
 用户按指令格式发消息时，框架执行 `ctx.command` 的处理函数。模型根据工具描述决定是否调用工具。普通入站消息可由 `ctx.middleware` 处理；调用 `next()` 让消息继续流转。
 

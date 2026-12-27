@@ -6,7 +6,11 @@
 
 首次接入可保留默认的 `websocket`。由 AuraBot 主动连接云湖，保留默认订阅地址和 Web API 地址，点击「连接并继续」。这种方式不用设置回调路径和密钥。
 
-<ConsoleFigure class="figure-medium" src="/console/platforms/yunhu.webp" alt="先填 token，再选 type。只有使用 Webhook 时才需要填写中间的两项回调设置。" />
+<ConsoleFigure src="/console/guide/add-bot.webp" alt="① 展开「插件配置」　② 全局设置　③ 添加配置　④ 添加机器人" />
+
+<ConsoleFigure src="/console/platforms/yunhu-choice.webp" alt="① 搜索「云湖」　② 选择「云湖」" />
+
+<ConsoleFigure src="/console/platforms/yunhu.webp" alt="① 填入 token　② 选择 type，使用 Webhook 时再配回调　③ 连接并继续" />
 
 ## 使用 Webhook
 

@@ -8,7 +8,11 @@
 2. 在「初始登录房间」填入房间 ID。如果房间加密，在 `roomPassword` 中填写房间密码。
 3. 点击「连接并继续」，确认登录的账号和进入的房间。
 
-<ConsoleFigure class="figure-medium" src="/console/platforms/iirose.webp" alt="上方填写账号和密码，下方指定初始房间。房间密码与账号密码分开填写。" />
+<ConsoleFigure src="/console/guide/add-bot.webp" alt="① 展开「插件配置」　② 全局设置　③ 添加配置　④ 添加机器人" />
+
+<ConsoleFigure src="/console/platforms/iirose-choice.webp" alt="① 搜索「蔷薇」　② 选择「蔷薇花园」" />
+
+<ConsoleFigure src="/console/platforms/iirose.webp" alt="① 填写用户名、账号 UID 和账号密码　② 填初始房间，按需另填房间密码　③ 连接并继续" />
 
 ## 测试回复
 

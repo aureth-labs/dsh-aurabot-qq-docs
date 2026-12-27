@@ -6,7 +6,7 @@
 
 按 `Ctrl + K`，输入用户反馈中提到的功能名。例如，机器人发不出语音要看「语音」，听不懂收到的语音则先看「语音识别」。记下出现问题的页面和复现步骤，再修改对应模块。
 
-<ConsoleFigure class="figure-medium" src="/console/dev/find-page.webp" alt="搜索「语音」时会列出两个入口。选择与问题对应的页面，再核对开关和服务状态。" />
+<ConsoleFigure src="/console/dev/find-page.webp" alt="① 点击「查找页面或插件」　② 输入「语音」　③ 排查转写问题时选「语音识别」" />
 
 ## 提交前检查
 

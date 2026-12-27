@@ -14,7 +14,7 @@
   letter-spacing: -.045em;
 }
 .docs-home .docs-glyph { width: 1em; height: 1em; margin: 0; }
-.docs-home p { margin: 20px 0 26px; color: var(--vp-c-text-2); line-height: 1.8; text-wrap: balance; }
+.docs-home > p { margin: 20px 0 26px; color: var(--vp-c-text-2); line-height: 1.8; text-wrap: balance; }
 .docs-home a {
   display: inline-flex;
   align-items: center;
@@ -26,12 +26,12 @@
   background: var(--acc-fill);
 }
 .docs-home a:hover { background: var(--acc); }
-.docs-home img {
+.docs-home .console-figure {
+  text-align: left;
   display: block;
   width: min(100%, 910px);
-  height: auto;
   margin-top: clamp(34px, 6vh, 70px);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 18px;
+}
+.docs-home .figure-trigger {
   box-shadow: 0 20px 50px -26px rgb(25 35 60 / .26);
 }

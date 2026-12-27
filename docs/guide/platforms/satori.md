@@ -4,11 +4,17 @@
 
 ## 读取账号
 
-1. 打开「全局设置 → 添加配置 → 添加机器人」，选择「Satori 协议」并指定目标平台（例如 QQ）。
+1. 打开「全局设置 → 添加配置 → 添加机器人」，搜索并选择「Satori 协议」。按服务端实际平台选择 QQ 或 Satori，再点「下一步」。下图以 Satori 为例。
 2. 填写服务地址和访问令牌。默认示例 `http://127.0.0.1:5140/satori/v1` 适用于同机且使用该端口和路径的服务。
 3. 点击「读取账号」，核对服务端返回的平台与机器人 ID，选中目标账号，再点「连接并继续」。
 
-<ConsoleFigure class="figure-medium" src="/console/platforms/satori.webp" alt="填写连接参数后点击「读取账号」。从服务端返回的列表中选择需要的机器人。" />
+<ConsoleFigure src="/console/guide/add-bot.webp" alt="① 展开「插件配置」　② 全局设置　③ 添加配置　④ 添加机器人" />
+
+<ConsoleFigure src="/console/platforms/satori-choice.webp" alt="① 搜索「Satori 协议」　② 选择「Satori 协议」" />
+
+<ConsoleFigure src="/console/platforms/satori-platform.webp" alt="① 选中 Satori 平台（示例）　② 点击「下一步」" />
+
+<ConsoleFigure src="/console/platforms/satori.webp" alt="① 填写服务地址　② 按服务端配置填写令牌　③ 读取账号，核对返回的机器人" />
 
 ## 检查连接
 

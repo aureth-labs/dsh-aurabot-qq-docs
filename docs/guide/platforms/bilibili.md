@@ -2,7 +2,9 @@
 
 在「全局设置 → 添加配置 → 添加机器人」添加哔哩哔哩实例，使用手机哔哩哔哩扫码，确认向导显示的 UID。这个账号负责接收通知和发送回复。如只需订阅动态，请在插件市场搜索「哔哩哔哩动态订阅」。
 
-<ConsoleFigure class="figure-medium" src="/console/platforms/bilibili.webp" alt="在接入向导选择「哔哩哔哩」。下一步会显示登录二维码，请在自己的设备上扫码。" />
+<ConsoleFigure src="/console/guide/add-bot.webp" alt="① 展开「插件配置」　② 全局设置　③ 添加配置　④ 添加机器人" />
+
+<ConsoleFigure src="/console/platforms/bilibili.webp" alt="① 搜索「哔哩哔哩」　② 选择「哔哩哔哩」" />
 
 连接后，用自己的账号私信机器人发送向导中的验证码，[绑定主人](../configure#放行会话)。验证码只发在私信中。
 

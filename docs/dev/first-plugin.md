@@ -42,7 +42,7 @@ pnpm new weather
 
 先用私聊验证指令能否执行，再切到沙盒群聊检查不同身份的权限。在「概览」输入框旁的「对话设置」中将发言角色改为 user，即可测试普通群友。
 
-<ConsoleFigure class="figure-medium" src="/console/dev/sandbox-speaker.webp" alt="「发言角色」决定下一条消息的发送者。图中选中了 admin，测试普通成员请切换到 user。" />
+<ConsoleFigure src="/console/dev/sandbox-speaker.webp" alt="① 概览　② 打开「对话设置」　③ 把发言角色改为 user　④ 点「完成」后测试普通成员权限" />
 
 对于上面用 `pnpm clone` 创建的嵌套仓库，在主框架根目录运行 `pnpm dev`。如果主框架已经在开发模式运行，继续用当前实例即可。在目标分组点击「添加配置 → 添加插件」，搜索刚创建的插件并添加配置，填写和保存后手动启用。在聊天沙盒发送 `/weather`，默认回复「你好」。自定义过指令前缀时请使用自己的前缀。
 
