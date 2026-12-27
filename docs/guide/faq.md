@@ -17,6 +17,20 @@
 
 完成后回到[启用插件](./install-aurabot#启用插件)。
 
+### 插件导致控制台打不开 {#offline-maintenance}
+
+先完全退出 DSH，另存一份当前档案。使用自定义目录时，先核对 `DSH_HOME` 或 `AURABOT_DATA_DIR`。下面的命令在 V2 框架源码根目录运行。
+
+1. 运行 `pnpm run doctor`，核对输出的配置目录、分组路径和实例 UUID。这一步只读取磁盘配置，不能判断插件是否正在运行。
+2. 确认出错的实例后，运行 `pnpm run disable <实例UUID>`，把占位符换成上一步的 UUID。若配置文件已经损坏，需要修复 JSON 或恢复备份。
+3. 再次运行 `pnpm run doctor`，确认实例已停用，再启动 DSH。
+
+::: details 只想临时跳过插件，或使用安装包排查？
+- **临时跳过插件**　在源码目录运行 `pnpm dev --safe` 或 `pnpm demo save`。本次只加载内置插件，原有开关不变。下次运行 `pnpm dev` 即可恢复。
+- **离线维护**　运行 `pnpm run safe` 进入维护终端，用 `check` 检查、`disable <实例UUID>` 停用、`exit` 退出。此时不会启动 DSH 或插件。
+- **使用安装包**　在安装包根目录使用 Node.js 24 运行 `node scripts/maintenance.mjs doctor`。将最后的 `doctor` 换成 `disable <实例UUID>` 或 `safe` 即可执行相应操作。
+:::
+
 ## inspect 没有回复 {#inspect}
 
 1. 回到「概览」的聊天界面，打开输入框旁的[对话设置](./platforms/sandbox)，选择「私聊」和 `admin`。

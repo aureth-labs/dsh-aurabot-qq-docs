@@ -1,4 +1,4 @@
-# 发布到模块市场
+# 发布到插件市场
 
 市场读取作者提供的插件清单，用户安装时下载作者仓库发布记录指定的发行包。官方模板提供从源码构建 ZIP 的工作流，市场仓库负责收录和生成索引。
 
@@ -66,11 +66,11 @@ WebUI 插件市场读取 `package.json` 顶层的 `description`，按原文顺�
 1. 给插件设置独立的 `@scope/name` 和版本，声明 `main`、`aurabot.api`、支持平台及需要的能力。
 2. 按[构建与发布](./build-release)生成发行包。自定义面板随 ZIP 一起分发。
 3. 打开仓库根目录的 `.aurabot/versions.json`，按包名找到对应版本，核对 `artifact` 中的 URL、字节数和 SHA-256。该 URL 应指向当前版本的 ZIP。
-4. 按市场仓 `registry.jsonl` 中现有记录的格式提交清单地址。收录成功后，用完整包名在模块市场搜索，实际验证安装、启用和停用。
+4. 按市场仓 `registry.jsonl` 中现有记录的格式提交清单地址。收录成功后，用完整包名在插件市场搜索，实际验证安装、启用和停用。
 
 ## 提交收录链接
 
-向[市场仓库](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev)提交 Pull Request。每项作品在对应文件追加一行，使用公开 GitHub 文件链接。
+在下表中找到作品类型，向对应文件追加一行，再向[市场仓库](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev)的 `main` 分支提交 Pull Request。每行用英文双引号包住一个公开的 GitHub 文件链接，不加逗号、注释或空行。
 
 | 投稿类型 | 收录表 | 链接指向 |
 | --- | --- | --- |
@@ -79,6 +79,12 @@ WebUI 插件市场读取 `package.json` 顶层的 `description`，按原文顺�
 | 人格 | [personas.jsonl](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/blob/main/data/registry/personas.jsonl) | 人格 Markdown 文件，按现有格式用英文双引号包住链接 |
 
 插件的发行记录在同仓库、同分支的 `.aurabot/versions.json` 中。市场按包名和版本查找 ZIP，校验文件大小与 SHA-256。发布 Release 后仍需单独提交收录链接。
+
+### 投稿后如何审核
+
+使用个人账号提交非草稿 PR 时，如果只新增或只删除自己名下的链接，且三张表合计改动 1 至 10 行，符合格式的投稿可自动合并。链接必须指向投稿账号拥有的 GitHub 仓库。自动检查仅核对收录表和投稿人，安装前仍需自行确认代码来源。
+
+同时增删、替换链接、涉及他人仓库、改动其他文件或超出行数时，由维护者审核。更新插件时请递增版本号并发布 ZIP。脚本和人格按文件内容更新，使用分支链接可以跟随最新内容，使用某次提交的永久链接则会固定版本。
 
 ## 投稿人格预设与人设图
 
@@ -171,3 +177,13 @@ node lib/index.js build --registry ../dsh-aurabot-qq-market-dev-plugins/dist/reg
 ~~~
 
 `--strict` 会在有条目被跳过时返回非零退出码，具体原因仍写入报告。要核对正式收录表，运行 `pnpm run market`，查看 `dist/market.json` 和 `dist/report.md`。构建器测试使用 `pnpm test`。
+
+::: details 在自己的 Fork 中验证市场构建
+同步官方 `main` 分支，启用 GitHub Actions 后手动运行 **Market**，在运行页面下载构建产物。Fork 无需配置 Pages。定时重建、发布 Pages、更新 Release 和 `market` 分支由官方仓库执行。
+:::
+
+::: details 维护市场页面的控制台主题
+市场构建使用 `vendor/canvas/` 中的组件快照，来源提交记录在 `REVISION`。普通构建只需市场仓库。要更新快照，将主框架源码放在同级目录 `dsh-aurabot-qq-v2`，或用 `CANVAS_REPO` 指定其路径。在市场仓库运行 `pnpm run sync:canvas <提交哈希>`，检查组件接口和 `src/landing/canvas.d.ts` 后执行 `pnpm run check` 与 `pnpm test`。
+
+页面复用了 AffectUI、OpenAffectUI、React Bits 和 NumberFlow，详见[第三方声明与致谢](../reference/third-party)。
+:::
