@@ -1,20 +1,22 @@
 # 用 TSX 编写配置面板
 
-几个开关和输入框可以直接用 Schema 生成。需要规则列表、草稿预览或「测试匹配」这样的交互时，可参考 `auto-reply` 的自定义面板。宿主提供 React、UI 组件和插件范围内的 `call`。
+常规表单由 Schema 生成。规则列表、草稿预览和「测试匹配」等交互可参考 `auto-reply` 自定义面板。宿主提供 React、UI 组件及插件范围内的 `call`。
 
 ## 停用时也能打开的配置面板
 
-1. 在插件的 `src/index.ts` 从 `aurabot` 导入 `Schema`，导出静态的 `config`。也可以从同一插件下的 `./settings.ts` 具名重导出。不要靠 `apply()` 或联网请求生成首屏字段。发布包应在 `package.json` 的 `aurabot.settings` 中带上编译后的字段、类型和必填条件。
-2. 普通字段由宿主生成。必填项声明 `.required()`，密码加 `.role('secret')`，不要将启动必填项隐藏。缺值时应能打开表单、看到红色标记、编辑并保存，只有启用操作需要校验必填项。
-3. 自定义界面放在 `client/Panel.tsx`，用下面的 `client/client.ts` 导出。两个状态共用组件时，只导出默认组件即可。
+1. 在 `src/index.ts` 从 `aurabot` 导入 `Schema`，静态导出 `config`，或从同一插件的 `./settings.ts` 具名重导出。首屏字段不能依赖 `apply()` 或网络请求。发行清单的 `aurabot.settings` 应包含编译后的字段、类型和必填条件。
+2. 用 `.required()` 声明必填项，密码加 `.role('secret')`。启动必填项须可见。缺值时表单可编辑、保存并显示红色标记，启用时校验必填项。
+3. 在 `client/Panel.tsx` 定义组件，由 `client/client.ts` 导出。启停共用界面时仅需默认导出。
 
 ~~~ts
 export { default, Setup } from './Panel'
 ~~~
 
-4. 开发模式直接编译 `client/client.ts`。发布时将它打包为 `dist/panel.js`，在 `package.json` 设置 `aurabot.panel` 为 `"./dist/panel.js"`。复用宿主 React。使用 esbuild 的 IIFE 格式、全局名 `AuraPanel` 时，脚本末尾使用 `return AuraPanel.Setup ? AuraPanel : AuraPanel.default;`。只返回默认组件会丢失单独导出的 `Setup`。
-5. 停用时宿主以 `running=false` 和 `phase="setup"` 渲染 `Setup`，没有它就渲染默认组件。先显示 `draftSettings ?? settings`，用 `setSettings({ 字段名: 新值 })` 更新当前实例草稿，交给控制台统一保存。不要用 `if (!running) return null` 隐藏表单。停用时 `call` 返回 `plugin-disabled`，不要等待它才展示内容。只在 `running` 为真时发起查询、轮询、绑定和密钥操作，退出时清理副作用。
-6. 验收时分别用空配置和已有配置打开停用的插件，核对字段、必填标记、保存后重开和多实例隔离。确认尚未执行后端 `apply`，启用后才使用已保存的配置。只有后端能提供的内容应显示为明确的只读预览。
+4. 开发时直接编译 `client/client.ts`，发布时用 `build.mjs` 打包为 `dist/panel.js`。清单的 `aurabot.panel` 指向 `"./dist/panel.js"`。用 esbuild IIFE 和全局名 `AuraPanel` 时，在脚本末尾写 `return AuraPanel.Setup ? AuraPanel : AuraPanel.default;`，保留独立导出的 `Setup`。
+5. 停用时，宿主以 `running=false` 和 `phase="setup"` 渲染 `Setup`，缺省时使用默认组件。读取 `draftSettings ?? settings`，用 `setSettings({ 字段名: 新值 })` 更新实例草稿，由控制台统一保存。勿用 `if (!running) return null` 隐藏表单。
+
+   停用时 `call` 返回 `plugin-disabled`，首屏不能等待它。仅在 `running` 为真时查询、轮询、绑定或操作密钥，退出时清理副作用。
+6. 停用时用空配置和已有配置核对字段、必填标记、保存重开和实例隔离。依赖后端的内容仅作只读预览。启用后才执行 `apply`，读取已保存的配置。
 
 ## 用配置生成可搜索的单选框
 
@@ -22,16 +24,30 @@ export { default, Setup } from './Panel'
 
 <ConsoleFigure src="/console/dev/panel-select.webp" alt="① 插件配置　② 画图　③ 展开「默认构图」　④ 勾号表示当前选项　⑤ 选择目标比例" />
 
-像生图模型这样需要按草稿查询的字段，可以声明 `Schema.dynamic('imagegen.models', { refresh: '获取模型', dependencies: ['provider', 'baseUrl', 'apiKey', 'apiKeySet'], allowCustom: true })`。点击按钮时宿主把声明的同级字段交给提供方，用户选中模型或确认手填的 ID 后再保存。完整示例见 主框架 `packages/sdk` 目录中的 `API.md`。
+按草稿查询生图模型时，点击「获取模型」会将 `dependencies` 中的同级字段传给提供方。选择模型或确认手填的 ID 后再保存。完整示例见主框架 `packages/sdk/API.md`。
 
-在自定义面板里，需要把 `ui.Schema` 片段交给 `<ui.SchemaField />` 时，统一通过 `ui.schemaToField(schema, key)` 转换（不再使用旧版 `.toField()` 方法）。
+~~~ts
+Schema.dynamic('imagegen.models', {
+  refresh: '获取模型',
+  dependencies: ['provider', 'baseUrl', 'apiKey', 'apiKeySet'],
+  allowCustom: true,
+})
+~~~
+
+将 `ui.Schema` 片段传给 `<ui.SchemaField />` 前，用 `ui.schemaToField(schema, key)` 转换。旧版 `.toField()` 已停用。
 
 ## 复用控制台组件
 
-面板使用宿主传入的 `ui` 即可。下例将来自插件的真实用量放在同一个饼图中。每项使用唯一的 `key`，`value` 是正数，`open` 是可选的跳转函数。默认展示四行，其余可通过「更多」展开。小项仅在图中合并，右侧列表仍然保留每个来源。
+宿主注入的 `ui.PieBreakdown` 按来源展示用量。每项须有唯一的 `key`、显示名 `label` 和正数 `value`，`note` 可选。Dive.1 用 `open` 处理点击跳转，开发版改用 `details` 返回详情。小项仅在饼图中合并，列表默认显示四行，点击「更多」展开。
+
+模板的 `host.d.ts` 只声明了自动回复示例用到的组件。使用其他组件时，请按实际接口补充类型声明。
 
 ```tsx
-function Usage({ rows }) {
+import React from 'react'
+
+type Portion = { key: string; label: string; value: number; note?: string; open?: () => void; details?: () => React.ReactNode }
+
+function Usage({ rows }: { rows: Portion[] }) {
   const ref = ui.usePanelStyle('.summary { gap: 12px; display: grid }')
   return <section ref={ref}>
     <div className="summary">
@@ -52,9 +68,9 @@ function Usage({ rows }) {
 
 ## 面板使用本地组件
 
-控制台、开发版和 `pnpm demo` 使用随项目构建的组件。页面无需从第三方站点加载 React、脚本、图标或样式。常用控件优先用 `ui.Btn`、`ui.Switch`、`ui.Seg`、`ui.Deck` 和 `ui.Disclosure`，它们会继承控制台的动效偏好、布局和主题。需要更精细的排版时，可直接使用已经随首页加载的 `ui.Affect.Button`、`ui.Affect.Surface`、`ui.Affect.EmptyState` 等基础组件。
+控制台、开发版和 `pnpm demo` 均使用本地组件，无需从第三方站点加载 React、脚本、图标或样式。`ui.Btn`、`ui.Switch`、`ui.Seg`、`ui.Deck` 和 `ui.Disclosure` 继承控制台的动效、布局和主题。精细排版可用首页已加载的 `ui.Affect.Button`、`ui.Affect.Surface`、`ui.Affect.EmptyState`。
 
-需要其他 OpenAffectUI 组件时，在面板组件顶层调用 `ui.useAffect()`，并始终把返回的 `ref` 绑定到一个稳定的外层元素。控件的输入、权限和保存仍由插件负责。例如用下面的面板显示可移除的筛选项。
+其他 OpenAffectUI 组件须在面板组件顶层调用 `ui.useAffect()`，将返回的 `ref` 绑定到稳定的外层元素。输入、权限和保存由插件处理。下例为宿主执行的**打包后脚本**，顶层 `return` 不能直接写入 TSX。
 
 ```js
 return function Panel() {
@@ -81,9 +97,10 @@ return function Panel() {
 export { default } from './Panel'
 ~~~
 
-`client/Panel.tsx` 从当前草稿读取值，在用户操作时交给宿主保存流程。以下是一个最小的单字段示例。`panel.css` 由模板的构建脚本作为文本导入，选择器使用本面板的类名约束范围。
+`client/Panel.tsx` 读取草稿并将改动交给宿主保存。`panel.css` 由构建脚本作为文本导入，选择器限定在本面板内。
 
 ~~~tsx
+import React from 'react'
 import styles from './panel.css'
 
 interface Settings { greeting?: string }
@@ -112,8 +129,15 @@ export default function Panel({ settings, draftSettings, setSettings }: Props) {
 
 ## 接上构建和后端
 
-沿用模板的 `host.d.ts`、`styles.d.ts` 和 `tsconfig.client.json`，VS Code 就能检查 JSX、配置结构与 CSS 导入。`build.mjs` 以 `client/client.ts` 打包，清单的 `aurabot.panel` 指向 `./dist/panel.js`。
+`pnpm new` 生成的独立面板使用 `client/tsconfig.json` 和 `host-react.js`。导入 CSS 时，在 `client/styles.d.ts` 声明文本模块。类型检查配置可参考模板 `examples/auto-reply/` 中的 `client/host.d.ts` 和 `tsconfig.client.json`。
 
-模板的规则测试通过 `call('/test', { text, rules })` 将**当前草稿**交给后端。后端通过 `ctx.server.post` 注册路由，并用 `await ctx.server.body(request)` 读取请求。测试规则本身无需先保存配置。
+~~~ts
+declare module '*.css' {
+  const styles: string
+  export default styles
+}
+~~~
+
+启用后，用 `call('/test', { text, rules })` 测试**当前草稿**，无需先保存。后端用 `ctx.server.post` 注册路由，用 `await ctx.server.body(request)` 读取请求。
 
 [完整 TSX 示例](https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/blob/main/examples/auto-reply/client/Panel.tsx)

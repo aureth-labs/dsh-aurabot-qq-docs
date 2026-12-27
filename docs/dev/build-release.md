@@ -1,6 +1,6 @@
 # 构建与发布插件
 
-每个插件有独立的版本号、清单、测试和产物。插件用 `aurabot` 导入公共接口。本地开发与 CI 都直接使用主框架 `v2` 的源码。
+插件独立管理版本、清单和产物。本地与 CI 均从主框架 `v2` 源码获取 `aurabot` 接口。
 
 ## 准备主框架
 
@@ -12,12 +12,12 @@ cd dsh-aurabot
 pnpm install --frozen-lockfile
 ~~~
 
-- **框架内开发**。在主框架根目录运行 `pnpm clone alice/my-bots`，其中 `alice` 是 GitHub 用户名或组织名，`my-bots` 是仓库名。新建插件时接着运行 `pnpm new weather`。切换到 `plugins/alice/my-bots` 执行下节命令。
-- **独立构建**。将插件仓库放在 `dsh-aurabot` 旁边。如果两者不在同一父目录，先将 `AURABOT_FRAMEWORK_DIR` 设为主框架的绝对路径。进入插件仓库根目录。
+- **框架内开发**　用[插件模板](./first-plugin)创建 GitHub 仓库。在主框架根目录运行 `pnpm clone alice/my-bots`，将 `alice` 和 `my-bots` 替换为仓库所有者和仓库名。运行 `pnpm new weather` 创建插件，进入 `plugins/alice/my-bots`。
+- **独立构建**　将插件仓库与 `dsh-aurabot` 并列，或将 `AURABOT_FRAMEWORK_DIR` 设为主框架绝对路径。进入插件仓库根目录。
 
 ## 安装和验收
 
-首次克隆已有仓库时执行下面的命令。刚用 `pnpm new` 添加插件或更改了依赖时，第一条改用 `pnpm install`，将更新的 `pnpm-lock.yaml` 一并提交。
+首次克隆已有仓库时，在插件仓库根目录运行以下命令。若刚用 `pnpm new` 新建插件或改过依赖，首条改用 `pnpm install`，并提交更新后的 `pnpm-lock.yaml`。
 
 ~~~sh
 pnpm install --frozen-lockfile
@@ -28,7 +28,7 @@ pnpm run dry-run
 
 安装时，根目录的 `postinstall` 把 `node_modules/aurabot` 链接到主框架的 `packages/sdk`。类型入口是 `aurabot.d.ts`，单测和打包脚本通过 `index.mjs` 加载 `index.ts`。更换主框架目录或跳过安装脚本后，执行 `pnpm run link:framework`，核对终端打印的目标路径。
 
-模板的自动回复示例有自己的依赖和锁文件。完成根目录安装后，如果想单独运行示例测试，可在插件仓库根目录执行以下命令。
+模板的自动回复示例有独立依赖和锁文件。根目录安装完成后，可单独验证示例。
 
 ~~~sh
 pnpm run check:example
@@ -47,9 +47,9 @@ pnpm run check:example
 
 ## 发布范围 {#release-scope}
 
-模板仓库向 `main` 推送插件、工作流、构建脚本或相关依赖配置变更时，GitHub Actions 会检查 `modules/` 下所有带 `package.json` 的非隐藏插件目录。只改一个插件，也会检查其余插件。
+向模板仓库 `main` 推送插件、测试、工作流、构建脚本或依赖配置变更时，GitHub Actions 会检查 `modules/` 下所有含 `package.json` 的非隐藏插件目录，即使只修改一个插件。
 
-- **示例**位于 `examples/auto-reply/`，单独安装依赖、检查类型、构建并测试，不参与插件加载或发行。新模板的 `modules/` 里只有用于保留空目录的 `.gitkeep`，没有插件时发布脚本会跳过上传。
+- **示例**　`examples/auto-reply/` 独立安装依赖、检查类型、构建并测试，不参与加载或发行。新模板的 `modules/` 仅含 `.gitkeep`，无插件时不生成 ZIP。
 - **准备发布的插件**使用与 GitHub 仓库所有者一致的包名前缀，例如 `alice/my-bots` 中使用 `@alice/weather`。清单中的 `private: true` 不能阻止 GitHub Release。
 - **版本号未变**也会重新构建和替换当前版本的 Release。其他版本的 Release 和已有 Git 标签保持不变。查看 Release 说明里的 Source 提交号可以定位实际构建源码。
 
@@ -61,11 +61,13 @@ pnpm run check:example
 
 工作流检出插件仓库和主框架 `v2`，将后者放在 `.aurabot/framework`，把绝对路径写入 `AURABOT_FRAMEWORK_DIR`。工作流依次安装主框架和插件仓库的锁定依赖，检查类型、执行测试并构建所有插件。需要复现时，可在安装主框架的步骤中找到实际使用的提交号。
 
-本地运行 `pnpm run preflight` 一次完成类型检查、测试和试打包。在模板仓库中，它还会运行 `pnpm run check:example`，单独验证示例插件。只需生成 ZIP 时可运行 `pnpm run dry-run`。两条命令都不会发布。
+本地 `pnpm run preflight` 校验市场清单、检查类型、执行测试并试打包。未找到本地市场仓库时会临时克隆。模板另执行 `pnpm run check:example`。仅生成 ZIP 可运行 `pnpm run dry-run`。两条命令均不发布。
 
 发行包里的 `aurabot` 由宿主提供，无需打包主框架源码。后端入口通常为 `lib/index.js`，有自定义面板的插件还需要 `dist/panel.js`。
 
-发行前核对 ZIP 的 `package.json`、入口、README 和 LICENSE。模板的发布脚本根据插件版本生成 Release 产物，并把下载地址、大小和 SHA-256 写入仓库根目录的 `.aurabot/versions.json`。上传的草稿附件通过大小和摘要校验后，工作流删除同版本的旧 Release 并发布新包。请为需要提醒用户升级的改动递增版本号，同版本重建不会改变客户端的版本比较结果。详见[市场收录](./market-publish)。
+试打包会先清空各插件的 `lib/` 和 `dist/` 再构建。请在仓库根目录的 `dist/` 中检查 ZIP 内的 `package.json`、入口、README 和 LICENSE。`dist/.aurabot/versions.json` 中的 `preview.invalid` 是预览占位地址，不能用来安装。
+
+正式发布时，工作流将下载地址、大小和 SHA-256 同步到仓库根目录的 `.aurabot/versions.json`。上传的草稿附件通过大小和摘要校验后，工作流删除同版本的旧 Release 并发布新包。请为需要提醒用户升级的改动递增版本号，同版本重建不会改变客户端的版本比较结果。详见[市场收录](./market-publish)。
 
 ## 核对市场里的版本
 

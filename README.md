@@ -2,7 +2,7 @@
 
 **[阅读在线文档](https://aureth-labs.github.io/dsh-aurabot-qq-docs/)**
 
-初次使用请看「安装准备」，在沙盒里试聊后再接入 QQ 等平台。开发者可以直接阅读「写第一个插件」。
+首次使用请从[安装准备](https://aureth-labs.github.io/dsh-aurabot-qq-docs/guide/prepare)开始，在沙盒试聊后再接入 QQ 等平台。插件开发见[写第一个插件](https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/first-plugin)。
 
 ## 参与编写
 

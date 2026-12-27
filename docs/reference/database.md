@@ -1,18 +1,28 @@
 # 数据库、身份与迁移
 
-内置 SQLite 和社区 JSONL 都能提供 `ctx.database`。业务插件声明依赖，注册自己的表，并通过同一套 API 查询和写入。需要数据库的插件会随服务生命周期启停。
+内置 SQLite 和社区 JSONL 驱动均通过 `ctx.database` 提供读写接口。声明数据库依赖的插件随服务启停。
 
 ## 浏览和编辑
 
-左侧选表，右侧按表或按列筛选。双击可编辑的单元格修改值。主键、由聊天或记忆服务维护的字段和授权字段有各自的写入约束。「跨平台身份关联」在单独的标签页中；关联账号用于找到同一个人，各账号仍保留自己的权限。
+在「数据库 → 数据表」左侧选表，右侧按全表或单列筛选。单击可编辑单元格，输入后按 Enter 完成或 Esc 取消。点击「保存设置」提交。
 
-也可以在私聊中请机器人关联另一个平台的本人账号。确认目标平台有机器人在线后，向它私聊发送第一个平台收到的验证码。验证码五分钟内有效，只能使用一次。关联后可在私聊中查询本人在指定平台的关联账号，绑定主人和管理权限不会随之转移。
+主键、身份表的 `seen`、用户的 `channelId` 和 `channelNicknames` 只读。授权字段用下拉框选择，不能直接把普通用户改为主人。
 
-这两个操作共用按需加载的 `resolve_linked_account` 工具。传入目标平台 `platform`，生成验证码时将 `actions` 设为 `generate_code`，查询时设为 `query`。
+## 跨平台身份关联
+
+在「数据库 → 跨平台身份关联」关联同一人的不同平台账号。各账号保留原权限，主人和管理员身份不转移。
+
+也可私聊关联本人账号。以 QQ 和 Telegram 为例，两个平台均须有机器人在线。
+
+1. 在 QQ 私聊中请机器人关联本人的 Telegram 账号。
+2. 用自己的 Telegram 账号私聊机器人，在 5 分钟内单独发送收到的验证码。验证码只能用一次，请勿转发。
+3. 关联后，可在私聊中请机器人查询本人在另一平台的关联账号。
+
+聊天沙盒不支持这项操作。机器人按需加载 `resolve_linked_account` 工具，用 `platform` 指定目标平台。生成验证码时传 `actions: 'generate_code'`，查询时传 `actions: 'query'`。
 
 ## 用户的群名片
 
-`channel.name` 保存群名，`user.nickname` 保存自定义称呼。同一个用户在不同群可以有不同名片。原有的 `user.channelId` 仍是 ID 数组，新增的 `user.channelNicknames` 按会话记录成员名片。这两个字段由框架维护。
+`channel.name` 保存群名，`user.nickname` 保存自定义称呼。框架维护 `user.channelId`（群和频道 ID 数组）和 `user.channelNicknames`（按会话区分的成员名片）。
 
 ~~~ts
 const [user] = await ctx.database!.get('user', {
@@ -23,13 +33,13 @@ const nickname = user?.channelNicknames.find(
 )?.nickname
 ~~~
 
-SQLite 和 JSONL 旧库都会保留已有的群列表。成员发言后，框架会记录或更新该群的名片。名片缺失时，可以向支持成员查询的平台核对，避免套用其他群的名片。
+升级 SQLite 或 JSONL 旧库时保留群列表。成员发言后，框架更新对应群名片。缺失时可向支持成员查询的平台核对，避免套用其他群的名片。
 
 <a id="插件添加一张表"></a>
 
 ## 查询与写入
 
-以下例子共用一张 `reminder` 表。开发依赖声明 `minato@4.0.1`，让 TypeScript 可以解析表声明和查询表达式。插件导出 `inject`，宿主会在数据库服务就绪后加载插件。
+以下示例共用 `reminder` 表。添加开发依赖 `minato@4.0.1` 供 TypeScript 解析表声明和查询表达式。导出 `inject` 后，宿主在数据库就绪时调用 `apply`。
 
 ~~~ts
 import { $ } from 'minato'
@@ -54,7 +64,7 @@ export function apply(ctx: Ctx) {
 
 ### 按条件查询和投影
 
-以下片段可放进同一个异步处理函数，依次运行。`$gt` 表示大于，`$in` 限定候选值，`$regex` 匹配文本。传给 `get` 的第三个参数指定返回哪些列。
+将后续查询、联表和事务片段放入 `apply` 内的同一异步处理函数，依次运行。`$gt` 表示大于，`$in` 限定候选值，`$regex` 匹配文本。`get` 的第三个参数指定返回列。
 
 ~~~ts
 const first = await db.create('reminder', { text: '喝水', done: false })
@@ -66,7 +76,7 @@ const visible = await db.get('reminder', {
 
 ### 排序、分页与聚合
 
-按编号倒序取五条未完成提醒。下一页可将偏移量改为 5。聚合直接返回计数。
+按编号倒序取 5 条未完成提醒，下一页偏移量为 5。`total` 统计全表，含已完成记录。
 
 ~~~ts
 const page = await db.select('reminder').where({ done: false })
@@ -85,7 +95,7 @@ const pairs = await db.join({ child: 'reminder', parent: 'reminder' },
 
 ### 在事务中写入
 
-`set` 更新匹配的记录；`upsert` 按主键更新或插入。事务回调内的每次写入都要通过参数 `tx` 执行，抛出异常会一起回滚。示例最后用 `remove` 单独删除已经完成的记录。
+`set` 更新匹配记录，`upsert` 按主键更新或插入。事务内的写入均须通过 `tx` 执行，抛出异常时一起回滚。末行 `remove` 在事务外删除指定的已完成记录。
 
 ~~~ts
 await db.withTransaction(async tx => {
@@ -97,7 +107,7 @@ await db.remove('reminder', { id: first.id, done: true })
 
 ### 扩展用户与频道
 
-在插件的类型声明里扩展主框架的身份记录，再给对应的表分别注册字段。用户和频道以 `platform`、`botId`、`kind`、`id` 组合定位。查询、修改某个账号时请带齐这四项；权限继续由框架校验。
+先扩展身份记录类型，再分别为用户表和频道表注册字段。查询和修改须带齐 `platform`、`botId`、`kind` 和 `id`，权限由框架校验。
 
 ~~~ts
 declare module 'aurabot' {
@@ -111,8 +121,12 @@ export function extendIdentity(ctx: Ctx) {
 }
 ~~~
 
+聊天流水用 `ctx.chatLog` 按目标会话读写。`await ctx.chatLog.append(...)` 在写入提交后才返回成功。诊断信息用 `ctx.logger` 记录。
+
 ## 切换驱动
 
-在控制台启用第二个存储驱动时确认迁移。保留当前驱动和数据，等待复制、校验与切换完成。再打开数据表和聊天沙盒，确认原账号、权限与会话记录可读。迁移失败时查看数据库模块日志。
+**迁移会覆盖目标库的表和数据，请先备份目标库。**
 
-`ctx.chatLog` 用于按目标会话读写聊天流水；`ctx.logger` 用于诊断插件运行状态。调用 `append` 需要 `await`，写入提交后才返回成功。
+1. 保持原驱动运行，在控制台启用目标驱动，核对名称后点「迁移并切换」。
+2. 等待框架暂停原库写入、复制并校验数据。校验一致后，框架才会停用原驱动。
+3. 打开数据表和聊天沙盒，核对账号、权限、关联分组和聊天记录。迁移失败时查看数据库插件日志。

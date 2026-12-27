@@ -28,7 +28,7 @@ const projects = [
   },
   {
     name: '插件市场',
-    description: '查询市场收录清单、版本和下载索引。',
+    description: '查询已收录插件、版本和下载地址。',
     href: 'https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/tree/market',
     icon: 'M3 10l2-6h14l2 6 M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0 M5 13v7h14v-7 M10 20v-4h4v4',
   },

@@ -1,76 +1,84 @@
 ﻿# AuraBot 插件开发指南 · 公共 API 3
 
-> 面向第一次开发 AuraBot 插件的人和代码模型。依次完成「选入口 → 跑通最小插件 → 选择扩展点 → 测试与发行」。后半部分是可离线查阅的主框架接口说明。框架版本、包版本和清单中的 api 是三个独立的值；这里的 3 是接口代际。
+> 从最小插件到测试与发布，附离线接口参考。清单 `api: 3` 表示接口代际，框架和插件包分别管理版本。
 
 ## 停用时也能打开的配置面板
 
-1. 在插件的 `src/index.ts` 从 `aurabot` 导入 `Schema`，导出静态的 `config`。也可以从同一插件下的 `./settings.ts` 具名重导出。不要靠 `apply()` 或联网请求生成首屏字段。发布包应在 `package.json` 的 `aurabot.settings` 中带上编译后的字段、类型和必填条件。
-2. 普通字段由宿主生成。必填项声明 `.required()`，密码加 `.role('secret')`，不要将启动必填项隐藏。缺值时应能打开表单、看到红色标记、编辑并保存，只有启用操作需要校验必填项。
-3. 自定义界面放在 `client/Panel.tsx`，用下面的 `client/client.ts` 导出。两个状态共用组件时，只导出默认组件即可。
+1. 在 `src/index.ts` 从 `aurabot` 导入 `Schema`，导出静态 `config`，也可从 `./settings.ts` 具名重导出。首屏字段不能依赖 `apply()` 或联网。发布时将字段、类型和必填条件写入清单 `aurabot.settings`。
+2. 普通表单由宿主生成。必填项加 `.required()`，密钥加 `.role('secret')`。启动必填项须可见。缺值时标红，允许编辑和保存，启用时校验。
+3. 自定义面板放在 `client/Panel.tsx`，由 `client/client.ts` 导出。启停共用组件时只需默认导出。
 
 ~~~ts
 export { default, Setup } from './Panel'
 ~~~
 
-4. 开发模式直接编译 `client/client.ts`。发布时将它打包为 `dist/panel.js`，在 `package.json` 设置 `aurabot.panel` 为 `"./dist/panel.js"`。复用宿主 React。使用 esbuild 的 IIFE 格式、全局名 `AuraPanel` 时，脚本末尾使用 `return AuraPanel.Setup ? AuraPanel : AuraPanel.default;`。只返回默认组件会丢失单独导出的 `Setup`。
-5. 停用时宿主以 `running=false` 和 `phase="setup"` 渲染 `Setup`，没有它就渲染默认组件。先显示 `draftSettings ?? settings`，用 `setSettings({ 字段名: 新值 })` 更新当前实例草稿，交给控制台统一保存。不要用 `if (!running) return null` 隐藏表单。停用时 `call` 返回 `plugin-disabled`，不要等待它才展示内容。只在 `running` 为真时发起查询、轮询、绑定和密钥操作，退出时清理副作用。
-6. 验收时分别用空配置和已有配置打开停用的插件，核对字段、必填标记、保存后重开和多实例隔离。确认尚未执行后端 `apply`，启用后才使用已保存的配置。只有后端能提供的内容应显示为明确的只读预览。
+4. 开发时直接编译 `client/client.ts`。发布时打包为 `dist/panel.js`，在 `package.json` 设 `aurabot.panel` 为 `"./dist/panel.js"`，复用宿主 React。用 esbuild IIFE 和全局名 `AuraPanel` 时，脚本末尾写 `return AuraPanel.Setup ? AuraPanel : AuraPanel.default;`，保留独立的 `Setup`。
+5. 停用时宿主传入 `running=false`、`phase="setup"`，优先渲染 `Setup`，缺省时渲染默认组件。读取 `draftSettings ?? settings`，用 `setSettings({ 字段名: 新值 })` 更新实例草稿，交由控制台保存。勿用 `if (!running) return null` 隐藏表单。停用时 `call` 返回 `plugin-disabled`。仅在运行时查询、轮询、测试、绑定或操作密钥，退出时清理。
+6. 停用时分别用空配置和已有配置检查必填标记、保存重开和实例隔离。此时不执行后端 `apply`，依赖后端的内容只作只读预览。启用后 `apply(ctx, config)` 应收到已保存的配置。
 
 ## 给编程助手的工作说明
 
-先确定用户要做的是单文件脚本、独立插件还是适配器。确认目标平台、触发方式、权限、数据保存位置和预期回复。优先阅读本地已有示例和目标版本主框架的类型声明，不要猜测方法签名。
+确定开发形式（单文件脚本、独立插件或适配器）、平台、触发方式、权限、存储位置和回复。按目标版本的本地示例和类型声明核对签名。
 
-普通用户在 DeepSeek Harness 的「插件 → 添加插件」中粘贴 https://github.com/aureth-labs/dsh-aurabot/releases/download/v2-latest/aurabot.tgz 安装并启用。V1 是上一代，填写包名 dsh-aurabot-qq 即可由 DSH 从 npm 安装。验证 V2 时在概览沙盒发送 inspect，核对平台、频道和用户。更新与回退见故障排查，旧版从「备份 → V2 框架版本 → 选择版本」安装。插件开发请使用主框架源码。主框架仓库和插件仓库各自保留 Git 历史。主框架提供接口，在插件仓库内实现功能，除非任务明确要求修改框架。
+在 DeepSeek Harness「插件 → 添加插件」中粘贴以下地址，安装并启用 V2。
 
-- 典型布局为 dsh-aurabot/packages/sdk/ 和 dsh-aurabot/plugins/<owner>/<repo>/modules/<plugin>/。社区仓库下的插件位于 data/modules/。
-- TypeScript 源码统一写 import { Schema, type Ctx } from 'aurabot'。运行时值使用普通导入，纯类型用 type。不要从主框架 src 目录跨仓库导入，不要复制声明或手动安装同名包。
-- 独立构建和 CI 也要检出匹配的主框架 v2 源码，先在主框架根目录安装依赖，再到插件仓库安装依赖。非标准布局先设 AURABOT_FRAMEWORK_DIR 指向主框架根目录。找不到 aurabot 时先核实该路径、postinstall 和链接目标。
-- 新增聊天工具前先决定是否需要常驻。订阅查询、增删订阅等低频操作建议提供一句 `toolSummary`，避免每轮发送完整工具定义。按「聊天工具按需加载」一节验证普通聊天、展开后调用和无权限三个场景。
-- 根据目标仓库 package.json 中实际存在的脚本执行类型检查、测试和构建。在沙盒验证正常调用、权限不足、修改配置和停用后的表现。交付时列出改动、执行过的命令和结果，标出未验证项。
+https://github.com/aureth-labs/dsh-aurabot/releases/download/v2-latest/aurabot.tgz
+
+在「概览」聊天沙盒发送 `inspect`，核对平台、频道和用户。回退 V2 见「备份 → V2 框架版本 → 选择版本」。V1 的 npm 包名为 `dsh-aurabot-qq`。在 DSH 0.4.0-rc.1 上，V1.3.1 和 V1.3.4 因缺少 `timer` 服务，面板返回 404。请先备份再安装 V2。
+
+主框架和插件各自保留 Git 历史。除非用户明确要求修改框架，功能代码只写在插件仓库。
+
+- 接口位于 `dsh-aurabot/packages/sdk/`。插件位于 `dsh-aurabot/plugins/<owner>/<repo>/modules/<plugin>/`，社区仓库使用 `data/modules/`。
+- 使用 `import { Schema, type Ctx } from 'aurabot'`，区分运行时值与类型。不跨仓库导入框架 `src`，不复制声明。
+- 独立构建和 CI 先检出匹配的主框架 `v2`，依次安装主框架和插件仓库依赖。找不到 `aurabot` 时核对 `AURABOT_FRAMEWORK_DIR`、`postinstall` 和链接目标。
+- 低频工具如订阅管理可声明 `toolSummary`。按「聊天工具按需加载」测试普通聊天、展开调用和无权限场景。
+- 按目标仓库 `package.json` 的脚本执行类型检查、测试和构建。交付时列出改动、命令、结果和未验证项。
+
+安装社区插件后，在「插件配置」填写设置并启用。市场每页最多 24 项，搜索和一键更新覆盖所有页。自 2.0.0-beta.55 起，更新后因缺少配置而启动失败时保留新版。点「去配置」补齐并保存即可。
 
 ## 1. 找到实际运行的接口
 
-- 项目中从 aurabot 导入 Schema、h、工具定义函数和类型。类型以主框架 v2 的 packages/sdk/aurabot.d.ts 和 API.md 为准。独立测试和打包时通过 packages/sdk/index.mjs 加载 index.ts。aurabot 由宿主提供，不要从 npm 安装同名包。插件清单不要添加 aurabot 依赖，打包时将它保留为外部导入，由宿主提供。
-- 模板仓 dsh-aurabot-qq-plugins-template 的 examples/auto-reply 包含服务端、面板、构建和测试。示例独立安装依赖，默认不加载、不构建、不发布。不要把示例整体复制进 modules/。用 pnpm new 创建自己的插件，再按需参考示例。ping、remind、bv-parse 是脚本市场中的例子。
-- 社区实现位于 dsh-aurabot-qq-market-dev-plugins/data/modules/。需要数据库驱动看 database-jsonl，需要后台投递的来源记录看 bilibili-browse，需要独立网页看 webqq。这些插件的专属平台假设只适用于各自声明的业务。
-- 目标宿主需要支持所用的 API。开发时用实际最低支持版本检验，再填写 minPluginVersion。切换主框架版本或重新链接后重新进行类型检查和真实宿主加载测试。
+- `Schema`、`h`、工具定义函数和类型均从 `aurabot` 导入。查阅 `packages/sdk/aurabot.d.ts` 和 `API.md`。独立测试和打包通过 `index.mjs` 加载 `index.ts`。运行时由宿主提供 `aurabot`，保留外部导入，不添加同名 npm 依赖。
+- 模板仓库 `dsh-aurabot-qq-plugins-template` 的 `examples/auto-reply` 包含后端、面板、构建和测试。示例独立安装依赖，默认不加载、不构建、不发布。用 `pnpm new` 创建插件，勿将示例整体复制进 `modules/`。脚本市场示例有 `ping`、`remind`、`bv-parse`。
+- `dsh-aurabot-qq-market-dev-plugins/data/modules/` 中，数据库驱动见 `database-jsonl`，推送来源记录见 `bilibili-browse`，独立网页见 `webqq`。平台限制以各插件声明为准。
+- 在实际支持的最低宿主版本上验证后填写 `minPluginVersion`。切换框架版本或重新链接后，再做类型检查和宿主加载测试。
 
 ## 2. 从空目录到第一次回复
 
-开发一个本地小功能，创建控制台显示的数据目录中的 modules/hello-demo.js。它是单文件 ESM，没有编译步骤。保存以下完整代码，在模块管理中启用，再从聊天沙盒或接入的账号发送 /hello-demo。若已自定义指令前缀，改用当前前缀。将插件页的「问候语」改为「晚上好」，保存后再次执行以验证配置热更新。
+在「依赖管理」打开插件目录，新建 `hello-demo.js`（单文件 ESM，无需编译）。保存下列代码，在「插件配置」添加并启用「问候示例」。从聊天沙盒或已接入账号发送 `/hello-demo`，按需替换指令前缀。将「问候语」改为「晚上好」，保存并重发，验证配置热更新。
 
 ~~~js
 import { Schema } from 'aurabot'
 
 export const name = '问候示例'
 export const version = '1.0.0'
-export const usage = '发送 /hello-demo 读取当前机器人的问候语。'
+export const usage = '发送 /hello-demo 读取当前实例的问候语。'
 export const config = Schema.object({
   greeting: Schema.string().default('你好').title('问候语'),
 })
 
 export function apply(ctx) {
   ctx.command('hello-demo').description('显示问候语').action(async ({ session }) => {
-    const settings = ctx.configForBot(session)
+    const settings = ctx.config
     await session.send(String(settings.greeting ?? '你好'))
   })
 }
 ~~~
 
-单文件脚本 ID 使用小写字母开头，遵循 ^[a-z][a-z0-9-]{1,39}$，最大 256 KB。框架的 AI 自主开发脚本采用这种形式。人工维护的独立发行包、依赖其他包的插件和带自定义面板的插件采用下面的模板方式。
+市场脚本 ID 须匹配 `^[a-z][a-z0-9-]{1,39}$`，文件上限 256 KiB。AI 自主开发也使用单文件脚本。独立发行、依赖其他包或含自定义面板时用插件模板。
 
-1. 用 Node.js 22.18+ 和 pnpm 12.x（推荐）。检出主框架 v2 后在其根目录运行 pnpm install --frozen-lockfile。使用 https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template 创建仓库，在主框架运行 pnpm clone your-org/my-bots、pnpm new hello-demo。模板默认只有 modules/.gitkeep 占位。生成的插件位于 modules/hello-demo，只有 modules/ 下的插件参与开发加载和发布。不要移动或删除 examples/ 下的参考代码。进入 plugins/your-org/my-bots 运行 pnpm install，提交目录变更和更新的 pnpm-lock.yaml。回到主框架运行 pnpm dev。同一数据目录只启动一个实例。
-2. 已有插件仓库也可与 dsh-aurabot 平级放置，其他布局在安装前设置 AURABOT_FRAMEWORK_DIR 为主框架绝对路径。在插件仓库根目录运行 pnpm install --frozen-lockfile。postinstall 通过 scripts/link-framework.mjs 将 node_modules/aurabot 链接到主框架 packages/sdk。切换路径后运行 pnpm run link:framework。若模块下有旧接口副本先移走副本。可从插件仓库运行 pnpm dev。
-3. 插件在 data/modules/ 或 modules/ 下。package.json 使用 @your-org/hello-demo 和 type=module，保留构建脚本。aurabot 声明 api=3、displayName、category、capabilities、minPluginVersion、platforms。有独立前端才声明 panel="./dist/panel.js"。
-4. 开发环境直接加载 src/index.ts，保存后自动重载，打开面板时编译 client/client.ts。先用聊天沙盒验证。安全模式、手动停用和已安装的同 ID 插件优先。
-5. 验证发行包时才单独构建，核对 main 指向 lib/index.js 并检查面板产物。完整流程见 https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/module-quickstart 。
+1. 准备 Node.js ≥ 22.22.0 和 pnpm（推荐 12.x）。检出主框架 `v2`，在根目录执行 `pnpm install --frozen-lockfile`。用 https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template 创建仓库。回主框架运行 `pnpm clone your-org/my-bots`、`pnpm new hello-demo`。模板的 `modules/` 初始仅含 `.gitkeep`，只有该目录下的插件参与开发加载和发布。保留 `examples/`。进入 `plugins/your-org/my-bots` 运行 `pnpm install`，提交 `modules/hello-demo` 和更新的 `pnpm-lock.yaml`。
+2. 已有插件仓库也可与 `dsh-aurabot` 平级。其他布局先将 `AURABOT_FRAMEWORK_DIR` 设为主框架绝对路径。在已有插件仓库运行 `pnpm install --frozen-lockfile`。`postinstall` 通过 `scripts/link-framework.mjs` 将 `node_modules/aurabot` 链接到主框架 `packages/sdk`。移走旧接口副本，更换路径后运行 `pnpm run link:framework`。
+3. 在 `modules/` 或 `data/modules/` 下的插件清单中设置包名（如 `@your-org/hello-demo`）和 `type: "module"`，保留构建脚本。`aurabot` 声明 `api: 3`、`displayName`、`category`、`capabilities`、`minPluginVersion` 和 `platforms`。有独立面板时声明 `panel: "./dist/panel.js"`。
+4. 在主框架或插件仓库运行 `pnpm dev`，同一数据目录只启动一个实例。开发模式优先加载同 ID 的开发源码 `src/index.ts`，保存后自动重载，打开面板时编译 `client/client.ts`。安全模式不加载用户插件，已停用实例须手动开启。先在聊天沙盒验证。
+5. 验证发行包时单独构建，核对 `main` 指向 `lib/index.js` 并检查面板产物。详见 https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/module-quickstart
 
 ## 3. 按用户动作选择一个入口
 
 | 用户需求 | 注册位置 | 处理边界 |
 | --- | --- | --- |
 | 输入固定指令查状态 | ctx.command(...).action(...) | 从 argv.session 获得发言者、权限和目标；直接回复 |
-| 识别消息中的业务内容 | ctx.middleware((session, next) => ..., options) | 未命中 return next()；已经独占处理则结束；想让后续插件也看到就继续 next() |
+| 识别消息中的业务内容 | ctx.middleware((session, next) => ..., options) | 未命中或允许后续处理时 `return next()`，独占处理时直接返回 |
 | 等同一用户补发一张图 | session.prompt 或 promptMessage | 使用框架等待机制，指定超时和元素过滤，处理 null |
 | 让角色按需调用功能 | ctx.tool 工厂或 ctx.tools.define | 校验参数与权限；从宿主拿 target、自身登录号和会话，给模型返回实际结果 |
 | 补充系统规则 | ctx.prompt.section(id, entry) | 在插件启动时注册可信的 Markdown 表达规则 |
@@ -78,18 +86,17 @@ export function apply(ctx) {
 | 业务产生了一条主动消息 | ctx.proactive 或带主动标记的发送入口 | 保存原始 target；记录排队与实际送达的不同状态 |
 | 新平台连接或公共服务 | ctx.adapter 或 ctx.provide | 连接、异常、停用、恢复以及资源释放都归提供方管理 |
 
-群聊的普通交谈由主框架负责聚合现场、判断续接与决定是否开口。中间件未消费消息就把它交回管线；经过 llm 段不等于每条入站都请求模型。插件需要等待一个明确输入才使用 prompt，群里其他人的插话仍有自己的归属。插件若处理“以后你这样说”的长期设置，授权以本轮真实发言者及其权限为准。内置补充人格的现场教学面向主人或权限至少 4 的发言者；普通业务插件通过宿主角色与会话服务协作。
+主框架聚合群聊消息，判断是否续接或回复。进入 llm 阶段不一定调用模型。需要明确输入时用 `prompt`，其他成员的消息仍独立处理。修改长期设置时核实本轮实际发言人及权限。内置补充人格的现场教学限主人或 4 级及以上用户。业务插件可使用宿主角色与会话服务。
 
 ## 4. 配置、草稿、实例与面板
 
-- 一个值用一个 Schema 字段描述；用 title 给用户可读的名称、description 写单位和生效时机、default 给出初值。枚举、布尔、列表、文件、密钥和多行输入使用对应控件。条件字段和分组详见下文「配置与工具」。只在复杂的选择、联动、预览或业务表格需要时写 TSX。
-- 需要音频路径可写 Schema.path({ filters: ['.wav', '.mp3'], allowCreate: true })。设置保存完整路径；界面可缩略显示。宿主桌面选择器可以返回绝对路径，实例内上传可以产生 data/files/ 相对路径。消费时用实例基目录解析相对路径，并处理文件被移动、权限不足或格式错误。
-- 普通插件中，当前请求的配置用 ctx.configForBot(session)；后台工作用实际 target。共享配置的服务、主题或自己管理多账号配置的插件可显式 botScoped=false。保存跨重启数据用 ctx.dataDir(...)，临时下载用 ctx.tempDir(...)；细分账号的缓存和目录用 ctx.botScope(...)。配置改动后刷新派生状态。不要让首次 apply 捕获的旧值永久生效。
-- TSX 模板 client/client.ts 默认导出 Panel，构建脚本把其输出为 dist/panel.js 并复用宿主 React。保留 host.d.ts、styles.d.ts、host-react.js 与相应的构建配置。界面从 draftSettings ?? settings 读取，按模板的 setSettings 或 save(patch) 接口提交改动；在题为“测试”的按钮中传当前草稿。保存、重置和启停由宿主面板处理。
-
-插件停用时也要能配置。发布脚本会把 Schema 转成 aurabot.settings，并把 usage、configSections 写入安装包的 package.json。自定义面板编辑的字段也要在 config 中声明。只由面板呈现的字段用 .hidden() 避免重复显示，密钥用 .role('secret')。未声明的字段不会回传给前端。请提供独立的 dist/panel.js，直接用宿主传入的草稿和保存接口，不要等插件接口返回后才渲染表单。running 为 false 时跳过初始化请求，禁用依赖后端的测试、登录等按钮。用户先保存再启用时，apply(ctx, config) 会收到已保存的配置。
-- 使用 ui.Card、ui.Row、ui.Switch、ui.SchemaField 等宿主组件。用 ui.schemaToField(schema, key) 转换 Schema。面板样式可通过 ui.usePanelStyle(css) 挂载到组件根节点。在窄屏测真实长路径、无空格长值、按钮、空选项和出错反馈。触屏上的操作入口须能直接点到。
-- 自定义面板的 call('/test', body) 走所属实例的后端；服务端在 apply 中 ctx.server.post('/test', async req => { ... }) 并用 await ctx.server.body(req) 读取输入。验证服务端参数；预览返回 { ok, ... }，失败给出可读原因。call('/status') 对应 ctx.server.get。独立页面用 ctx.page，远程网络与登录配置按页面自己的实际用途设计。
+- 每个值对应一个 Schema 字段。`title` 写名称，`description` 写单位和生效时机，`default` 给初值。枚举、布尔、列表、文件、密钥和多行输入用对应控件。复杂联动、预览或业务表格再用 TSX。
+- `.visibleWhen('开关键')` 仅在同级布尔开关开启时显示字段。文件路径、条件分支和分组见「配置与工具」。
+- 事件处理时读取 `ctx.config`。持久数据用 `ctx.dataDir(...)`，临时下载用 `ctx.tempDir(...)`。
+- 面板构建与停用行为见「停用时也能打开的配置面板」。保留 `host.d.ts`、`styles.d.ts`、`host-react.js` 和构建配置。按模板用 `setSettings` 或 `save(patch)`，测试按钮传当前草稿。保存、重置和启停由宿主处理。
+- 发布脚本将 `usage`、`configSections` 和 `aurabot.settings` 写入安装包清单。面板字段也须在 `config` 声明，否则不会回传前端。只由面板显示的字段加 `.hidden()`。
+- 使用 `ui.Card`、`ui.Row`、`ui.Switch`、`ui.SchemaField` 和 `ui.schemaToField(schema, key)`。面板局部样式见「浏览器服务」下的 `ui.usePanelStyle`。窄屏测试长路径、无空格长值、按钮、空选项和错误提示，触屏操作须可直接点击。
+- `call('/test', body)` 请求当前实例。在 `apply` 中用 `ctx.server.post('/test', async req => { ... })` 注册路由，`await ctx.server.body(req)` 读取并校验输入。预览返回 `{ ok, ... }` 或失败原因。`call('/status')` 对应 `ctx.server.get`。独立页面使用 `ctx.page`，按需配置远程访问与登录。
 
 ### 可直接运行的草稿预览
 
@@ -103,33 +110,33 @@ ctx.server.post('/preview', async req => {
 })
 ~~~
 
-在模板的 Panel 组件内，编辑时调用 setSettings({ greeting: value })，点击预览时 await call('/preview', { greeting: draftSettings.greeting ?? '' })。把成功返回的 text 作为 React 文本显示，失败显示 message。宿主给 call 自动加上插件接口前缀。在本地点击预览、取消，然后重新打开页面，已保存的问候语应保持原值。
+在模板 `Panel` 中用 `setSettings({ greeting: value })` 编辑草稿。点击预览时执行 `await call('/preview', { greeting: draftSettings?.greeting ?? settings.greeting ?? '' })`。宿主自动添加实例接口前缀。成功时按 React 文本显示 `text`，失败时显示 `message`。预览后取消并重开，已保存的值应不变。
 
 ### 何时需要重新注册
 
-如果设置改变了指令名、中间件模式或是否注册某个工具，读取新值无法撤销已经注册的处理函数。可在包清单的 aurabot 下声明 reloadOnConfig: true；单文件脚本导出 export const reloadOnConfig = true。验收时在保持插件启用的情况下保存新名称，验证旧名称消失且新名称只注册一次。单纯改变回复文字可以在处理时读 ctx.configForBot(session)。
+指令名、中间件模式或工具注册条件变化时，须撤销旧处理函数。在清单 `aurabot` 下设 `reloadOnConfig: true`，单文件脚本导出 `export const reloadOnConfig = true`。启用时保存新名称，验证旧名称消失、新名称只注册一次。回复文字等动态值直接读 `ctx.config`。
 
 ## 5. 跨平台、多机器人、停用与重试
 
-1. 实例路由用 target.platform 和 target.botId；selfId 表示当前登录的平台账号。房间目标同时保存 type 和 id，平台标识符保持字符串。私聊用户 ID 与频道 ID 的含义按所调用方法区分。保存引用关系还要记录实际发送的消息 ID。延迟执行前重新取得对应 Bot，检查在线及登录号。
-2. 普通消息优先用 session.send 和 h 元素。编辑等操作查 bot.supportsApi，图片等元素查 bot.supports(capability, type)。网关专有动作用 bot.internal，声明平台条件并核实具体网关能力。nativeActions 未提供只表示能力未知。一个 QQ 官方账号、一个 Satori 上的 QQ 账号和一个 OneBot QQ 账号可能具有不同能力。
-3. 同平台多账号至少测试两份实例；相同用户、相同群号也要隔离。处理有副作用的工具时，参数中的 userId、昵称、引用文本都不能充当授权。使用可信会话上下文，校验目标、确认真实发起人并在执行时复核。缺少会话的后台工具需要自己明确授权来源。
-4. ctx.setTimeout(fn, ms)、ctx.setInterval(fn, ms)、ctx.effect 和 ctx.on('dispose', ...) 绑定实例生命周期。重载或停用会取消绑定资源。业务需要重启后恢复的计划，将执行时间、目标、意图、状态写入持久存储；执行前复核意图是否仍成立。外部请求有失败、超时和部分成功，重试按目标与业务 ID 去重。
-5. 可选依赖不可用时只关闭相关入口并给出原因；硬依赖用 inject。日志写 ctx.logger，面板返回可操作的错误，成功状态以实际回执为准。网络、浏览器、Python 和媒体处理优先使用宿主服务，以继承实例配置和卸载清理。
+1. 按 `target.platform`、`target.botId` 路由。`selfId` 标识登录账号，`type` 和 `id` 标识会话。平台 ID 保留字符串，区分私聊用户 ID 与频道 ID。引用须保存实发消息 ID。延迟执行前重新获取 Bot，核对在线状态和登录号。
+2. 普通消息用 `session.send` 和 `h` 元素。编辑等接口查 `bot.supportsApi`，图片等元素查 `bot.supports(capability, type)`。网关扩展用 `bot.internal`，须限定平台，检查协议与 `nativeActions`。QQ 官方、Satori 和 OneBot 账号的能力可能不同。
+3. 同平台至少测试两个实例，隔离相同用户和群号。操作前从可信会话复核发起人、目标与权限，不得凭工具参数中的 `userId`、昵称或引用文本授权。后台工具须另有可信授权来源。
+4. 定时器、`ctx.effect`、`ctx.on('dispose', ...)` 随实例释放。跨重启计划须持久化执行时间、目标、意图和状态，执行前复核意图。请求失败、超时或部分成功时按目标和业务 ID 去重重试。
+5. 必需依赖用 `inject`。可选服务缺失时仅关闭相关功能并提示原因。网络、浏览器和媒体处理优先用宿主服务，复用实例配置与清理机制。日志用 `ctx.logger`，面板提示处理办法，按回执确认成功。
 
 ## 6. 提交前在隔离宿主做一次验收
 
 - 冷启动启用、改配置、重载、停用、再启用各一次。重复指令只触发一次；停用后计时器和事件订阅释放。模拟掉线、外部服务超时、空消息、缺少权限及第二个同平台账号。
 - 检查普通消息继续走后续管线，明确指令有响应；确认不相关群友不会被当作上一条请求的发起人。主动发送测试使用沙盒，验证回执与状态记录。
 - 在桌面和手机宽度从导航打开配置页，测试未保存草稿、取消、保存、重开。自定义面板和独立页面分别测试。服务依赖缺失时应能看见可解释的状态。
-- 模板根目录运行 pnpm run check、pnpm test、pnpm run dry-run。Release 工作流检出主仓 v2 到 .aurabot/framework，设置 AURABOT_FRAMEWORK_DIR 并先后在主框架和插件仓库执行 pnpm install --frozen-lockfile。测试后用 pnpm run release --check-unchanged 构建全部插件，仅发布版本变化的插件。dry-run 检查 ZIP；检查其中有正确 package.json、main、声明过的面板以及运行必需的静态文件和依赖。
-- 正式发行由模板工作流按包名与版本生成 Release，并更新 .aurabot/versions.json，包含下载地址、字节数与 SHA-256。市场以清单和产物校验为准。市场和宿主接受 kind=plugin、adapter、service；服务插件声明 kind=service，并独立填写业务 category（如 manage）。
-- 故障定位顺序：发现不了插件先看安装路径和 main；启动失败看实例日志和 inject；面板空白查 panel 指向的文件、导出与浏览器错误；面板能开但操作无效查 call 路由、草稿及响应；仅某个账号失效查生效配置、目标、登录号、网关能力与权限。
+- 在模板根目录运行 `pnpm run check`、`pnpm test` 和 `pnpm run dry-run`。试打包会清空各插件的 `lib/` 和 `dist/` 再构建。核对 ZIP 中的 `package.json`、`main`、面板、静态文件和运行依赖。
+- Release 工作流检出主框架 `v2` 到 `.aurabot/framework`，设置 `AURABOT_FRAMEWORK_DIR`，依次在主框架和插件仓库执行 `pnpm install --frozen-lockfile`。检查、测试后构建全部插件。正式发布按包名与版本生成 Release，校验产物并将下载地址、字节数和 SHA-256 写入 `.aurabot/versions.json`。同版本会替换旧 Release，不触发版本升级提示。
+- 市场校验清单和产物。`kind` 可选 `plugin`、`adapter`、`service`。服务插件声明 `kind: "service"`，另填业务 `category`（如 `tool`）。
+- 未发现插件查安装路径和 `main`。启动失败查实例日志和 `inject`。面板空白查 `panel`、组件导出和浏览器错误。操作无效查 `call` 路由、草稿及响应。单账号失败查生效配置、目标、登录号、网关能力和权限。
 
 ## 主框架插件接口详查
 
-下列接口按插件开发任务分组。完整的独立入口示例见上文「第一次回复」。参考片段中 lookup、listModels、ExampleBot 等业务名称需要按插件实现。工具、数据库、适配器示例各自属于独立插件。
-
+完整入口见「从空目录到第一次回复」。工具、数据库、适配器示例相互独立，`lookup`、`listModels`、`ExampleBot` 等由插件实现。
 
 ## 导出
 
@@ -138,22 +145,22 @@ ctx.server.post('/preview', async req => {
 | `name` / `version` / `description` | 插件名称、版本与列表简介。WebUI 插件市场按原文顺序渲染顶层 `description` 的行内 Markdown，包括加粗、斜体、代码、链接和图片。整段最多 80 个字符、3 行，链接和图片也可能被省略。示例 `订阅 **好友动态**，可查看[消息示例](https://example.org/preview.png)。` 图片使用公开 HTTPS 地址，原始 HTML 按文本显示。 |
 | `usage` | 可选字符串。以 Markdown 编写使用说明，显示在插件配置页顶部。省略时隐藏说明 |
 | `config`（或 `Config`） | `Schema.object({...})`；面板表单和默认值都从它派生 |
-| `inject` | 依赖的服务名数组，服务就绪后才调用 `apply` |
+| `inject` | 必需服务名数组，服务就绪后才调用 `apply`。对象形式可声明 `optional` 可选服务 |
 | `kind = 'adapter'` | 适配器插件 |
 | `kind = 'service'` | 服务插件。在包清单的 `aurabot.kind` 中同步声明分类。可在 `apply` 的返回值中提供 `checkService(): boolean`，仅同步检查本机配置或依赖，禁止访问网络、执行生成或启动推理。首次启用和配置变化时执行，已有相同配置的可用性记录时直接读取。用户手动测试或将停用的实例重新开启时调用 `testService()` 实测服务。注册服务处理业务请求时按实际结果更新实例状态。 |
 | `reusable = true` | 允许多份配置（适配器默认开） |
-| `reloadOnConfig = true` | 改配置后整个插件重载；默认只更新 `ctx.config` |
+| `reloadOnConfig = true` | 修改配置后重载对应实例，默认只更新 `ctx.config` |
 
-`Schema` 字段用 `title()` 设标签、`description()` 设提示、`role('secret')` 遮盖凭据。字符串使用 `Schema.string().role('textarea', { rows: [2, 4] })` 后按内容从两行增至四行。对象数组使用 `Schema.array(Schema.object({ prefix: Schema.string() })).role('table')` 后可在表格里编辑、增删整行。
+`Schema.string().role('textarea', { rows: [2, 4] })` 随内容从两行增至四行。`Schema.array(Schema.object({ prefix: Schema.string() })).role('table')` 支持表格编辑和整行增删。
 
 ## 配置与工具
 
-指令按签名解析位置参数，并将它们传给 `.action((argv, ...args) => ...)`。处理函数也可以读取 `argv.args`、原始参数文本 `argv.rawArgs` 和选项 `argv.options`。
+指令按签名解析位置参数，传给 `.action((argv, ...args) => ...)`。`argv.args` 为位置参数，`argv.rawArgs` 为原始参数文本，`argv.options` 为选项。命中指令后默认结束处理，可在全局设置中允许后续中间件继续运行。
 
 | | 指令 `ctx.command` | 工具 `ctx.tool` |
 | --- | --- | --- |
 | 触发者 | 用户发「前缀 + 指令名」 | 模型在回复过程中自己决定调用 |
-| 经过 AI | 不经过 | 经过；结果回给模型继续说话 |
+| 经过 AI | 否 | 是，结果交给模型继续生成回复 |
 | 权限 | `.authority(1..5)` 设最低等级 | 在工具工厂检查 `where.session?.authority`，敏感操作在执行时复核 |
 | 适合 | 确定性操作：查状态、改设置 | 需要理解语义的能力：查天气、画图 |
 
@@ -163,10 +170,9 @@ ctx.command('weather <city:text>')
   .alias('天气')
   .authority(1)
   .action(async ({ session }, city) => session.send(await lookup(city)))
-
 ```
 
-配置文件使用 `Schema.path({ filters: ['.wav', '.mp3'], allowCreate: true })`。选择宿主文件时，原生对话框返回绝对路径。也可在字段右侧的「编辑 JSON」中输入绝对路径。宿主没有桌面选择器时，可浏览插件或实例的 `data/files/`，已有的相对路径仍按 `ctx.baseDir` 解析。将 `directory` 加入 filters 可以选择目录。启用 `allowCreate` 后，也可以上传文件或创建目录。
+`Schema.path({ filters: ['.wav', '.mp3'], allowCreate: true })` 可选择音频。桌面选择器返回绝对路径，也可在「编辑 JSON」输入。无桌面选择器时可浏览插件或实例的 `data/files/`，相对路径按 `ctx.baseDir` 解析。界面可缩略显示，须保存完整值。`filters` 加入 `directory` 可选目录，`allowCreate` 允许上传文件或创建目录。读取时处理文件移动、权限不足和格式错误。
 
 基础类型支持 string、number、boolean、date、bitset、object、array、tuple 和 dict。String、Number、Boolean 是相应必填字段的简写。required、default、title、description、hidden、disabled 和 role 可用于嵌套字段。声明式配置使用控制台主题，自定义面板中的原生输入框也继承基础样式，可在面板 CSS 中覆盖。
 
@@ -174,20 +180,21 @@ ctx.command('weather <city:text>')
 
 `Schema` 基于 `@deepseek-ai/schemastery` 实现。需要从 Schema 派生默认值、面板字段、JSON Schema 或执行校验时，统一使用 `aurabot` 导出的辅助函数：`schemaDefaults(schema)`、`schemaToSettings(schema)`、`schemaToField(schema, key)`、`schemaToJSONSchema(schema)`、`validateSchema(schema, value)`、`resolveComputed(value, session)`。自定义面板里的 `ui` 宿主对象同样提供 `ui.Schema`、`ui.schemaToField`、`ui.schemaToSettings`、`ui.schemaDefaults` 与 `ui.SchemaField`。
 
-### 按机器人配置覆盖与运行作用域隔离
+### 多机器人配置
 
-普通非适配器插件支持「全局默认配置 + 按机器人覆盖（`botOverrides`）」与基于 Cordis 的机器人级运行作用域隔离。覆盖项绑定适配器实例生命周期：停用或临时掉线会保留配置，只有显式删除适配器实例时才会清理对应覆盖并释放运行作用域。
+同一实例共用 `ctx.config` 和数据目录。插件支持多份配置时，在对应分组分别添加实例并设置过滤器。按平台、机器人实例、登录账号和频道隔离业务数据。
 
-插件模块可通过具名导出 `export const botScoped = false` 显式声明不支持按适配器单独配置（省略或导出 `true` 时默认支持，由框架自动代理按适配器切换配置）。
+**旧版兼容（2.0.0-beta.66）**　Dive.1 公共 SDK 已移除以下按机器人覆盖接口。
 
-- `ctx.configForBot(bot)`：合并插件默认配置与目标机器人的覆盖项，返回生效配置；`bot` 可传 `{ platform, botId }`、`Session`、`Target` 或 `chatId`。
-- `ctx.botScope(bot)`：获取或创建目标机器人的隔离作用域 `BotScope`，提供实时 `scope.config`、串行队列 `scope.enqueue(task, { queue })`、按 bot 缓存 `scope.state(name, init, dispose)`、隔离目录 `scope.dataDir(...)` / `scope.tempDir(...)` 及生命周期清理 `scope.onDispose(fn)` / `scope.dispose()`。
-- `ctx.forBot(bot, factory, { key?, dispose? })`：`ctx.botScope(bot).state(...)` 的便捷封装，按机器人懒初始化并复用隔离状态或服务实例。
-- `ctx.botScopes()` / `ctx.disposeBotScope(bot)`：列举或手动释放当前插件已激活的机器人运行作用域。
+旧版普通非适配器插件默认支持 `botOverrides`，可导出 `export const botScoped = false` 关闭。停用或掉线保留覆盖，显式删除适配器实例才清除覆盖并释放对应作用域。
+
+- `ctx.configForBot(bot)` 返回合并后的配置，接受 `{ platform, botId }`、`Session`、`Target` 或 `chatId`。
+- `ctx.botScope(bot)` 返回隔离作用域，提供实时 `scope.config`、`scope.enqueue(task, { queue })`、`scope.state(name, init, dispose)`、`scope.dataDir(...)`、`scope.tempDir(...)`、`scope.onDispose(fn)` 和 `scope.dispose()`。
+- `ctx.forBot(bot, factory, { key?, dispose? })` 按机器人延迟初始化并复用状态或服务。`ctx.botScopes()` 列出已激活的作用域，`ctx.disposeBotScope(bot)` 手动释放。
 
 ### 动态单选候选项
 
-提供方可以发布一个具名的单选列表。其他插件在配置里引用同一个名字即可。列表更新后再次展开下拉框即可看到新选项。普通和动态下拉框都能按显示名称或实际值搜索，方向键选择，回车确认。单选项统一使用下拉框。枚举数组与位集多选也在下拉框内勾选。
+提供方发布具名列表，消费方按名称引用。列表更新后重新展开即可刷新。普通和动态下拉框均可按名称或值搜索，用方向键选择、回车确认。单选、枚举数组和位集多选均使用下拉框。
 
 ```ts
 // 提供字体的插件，在字体列表变化时再次调用
@@ -213,7 +220,7 @@ ctx.schema.set('example.models', async ({ baseUrl }) =>
 )
 ```
 
-下面是可独立加载的固定工具插件。参数由 Schema 推导，管理面板显示输入与输出结构，卸载时会撤销工具。模型只有在本轮选择工具后才执行 run。
+以下固定工具插件可独立加载。Schema 推导参数，管理页显示输入和输出结构。模型选中后执行 `run`，卸载时撤销工具。
 
 ~~~ts
 import { defineTool, Schema, type Context } from 'aurabot'
@@ -232,36 +239,33 @@ export function apply(ctx: Context) {
 }
 ~~~
 
-如果工具按账号、权限或群类型变化，用 ctx.tool(where => ...) 返回当轮可见的 ToolSpec 数组。where.target 或 where.session 可以为空，缺少必要上下文时返回 []。先用 ctx.bots.get(target.botId, target.platform) 确认账号在线，再根据会话类型、发言人权限、服务配置、bot.supports 和已知的群内身份筛选。部分动作不可用时缩小参数枚举，所有动作都不可用时隐藏整个工具。构造工具时避免联网或产生副作用。
+工具随账号、权限或会话类型变化时，用 `ctx.tool(where => ...)` 返回本轮可用的 `ToolSpec` 数组。`where.target` 或 `where.session` 缺失且业务需要时返回 `[]`。用 `ctx.bots.get(target.botId, target.platform)` 查找在线账号，结合会话类型、发言人权限、服务配置、`bot.supports` 和群内身份过滤。仅部分动作可用时缩小枚举，全部不可用时隐藏工具。
 
-可以通过 ctx.tool(builder, ['example_lookup', 'example_send']) 声明这个构造函数可能返回的全部工具名，用于检测重名和统计已注册工具数。仅声明名称不会向模型开放工具。未声明的动态工具可能要到首次生成定义后才计入总数。
+`ctx.tool(builder, ['example_lookup', 'example_send'])` 声明该工厂可能返回的工具名，用于查重和统计。入口可导出 `toolNames` 字符串数组声明整个插件的工具，无工具时传空数组。声明不授予访问权。未声明的动态工具可能在首次生成定义后才计入总数。
 
 ### 聊天工具按需加载
 
-**为什么要按需加载？** 主模型每次收到完整的工具定义，都要读取工具名称、用途、参数结构和必填项。群友只是闲聊时，反复发送查询、添加和取消订阅的完整定义会占用输入 Token，挤占留给对话和人格的上下文。对这类低频操作，插件用一句话保留能力提示，主模型需要时再展开。这个机制只管理 AuraBot 注册的聊天工具，不改变模型服务自带的工具。
+低频工具可只提供短名和用途，减少普通聊天的输入 Token。此机制仅影响 AuraBot 注册的聊天工具，模型服务自带工具不变，也无需额外模型。
 
-**主模型如何从概览走到调用？** 假设 B 站和洛克王国插件都已启用，当前群和发言人有相应权限，且两个插件均未展开。
+1. `aura-tool-load_tools` 按插件 ID 列出本轮可用的折叠工具，省略完整参数。
+2. 群管理员问「本群订阅了哪些 UP 主？」时，可向该入口传 `{"tools":["bili_dynamic"]}`，也支持带 `aura-tool-` 前缀的全名。传 `{"plugins":["shangxueink/bilibili-dynamic"]}` 加载整组，多实例保留目录中的 `@实例名`。
+3. 加载只返回简短回执。同轮下一次模型请求带上所选工具的完整定义，其余仍折叠。实际查询调用 `aura-tool-bili_dynamic`，传 `{"actions":"list","messageId":"本轮请求消息 ID"}`。
 
-1. **普通聊天。** 共享入口 `aura-tool-load_tools` 按插件 ID 列出每个折叠工具的短名和用途，省略完整参数。模型可以据此判断什么时候需要查工具。
-2. **按需查用法。** 群管理员问「本群订阅了哪些 UP 主？」时，如果模型不清楚查询参数，调用 `aura-tool-load_tools` 并传入 `{"tools":["bili_dynamic"]}`。也支持带 `aura-tool-` 前缀的全名。要查看整组工具，可传 `{"plugins":["shangxueink/bilibili-dynamic"]}`，多实例保留目录中的 `@实例名`。
-3. **执行。** 加载只返回简短回执。同一轮的下一次模型请求会带上所选工具的完整定义。模型再调用 `aura-tool-bili_dynamic` 并传入 `{"actions":"list","messageId":"本轮请求消息 ID"}`。其余工具仍保持折叠。
+同一会话、同一发言人跨轮最多保留最近 3 个插件。连续 3 轮未使用或闲置满 5 分钟，下一轮重新折叠。发言人、账号、权限变化或插件重载后重新判断。
 
-展开状态只在当前会话和发言人范围内短期保留。连续超过 3 轮未使用或闲置 5 分钟后重新折叠。无需另一个模型选工具，也不要把参数表重复写入概览、提示词或聊天记录。
+已知完整名称和参数时可直接调用 `aura-tool-steam_friends`，例如 `{"actions":"subscription","action":"list","messageId":"本轮请求消息 ID"}`。直调不展开其他工具。框架逐次复核会话、发言人权限和插件状态，插件须校验业务参数和来源消息。
 
-如果模型已经知道完整工具名和参数，可以直接调用 `aura-tool-steam_friends`，例如查询订阅时传入 `{"actions":"subscription","action":"list","messageId":"本轮请求消息 ID"}`。直调不会展开同一插件的其他工具。框架每次都会复核当前会话、发言者权限和插件状态。插件仍需校验业务参数及来源消息。
+在「概览 → 最近一次聊天请求」对比「常驻工具」「按需工具」「按需已加载」和「概览 Token」。单次节省估算已扣除入口和概览开销。首次加载多一步，后续请求仍携带已展开的定义，整段对话的实际费用需另算。
 
-**如何判断是否省了 Token？** 在「概览 → 最近一次聊天请求」对比「常驻工具」「按需工具」「按需已加载」和「概览 Token」。节省量按本次请求与全量发送相比估算，已扣除加载入口和概览的开销。首次展开需要额外一步，后续请求也会带上已展开的定义，因此单次估算不能当作整段对话的实际账单。
+#### 声明工具概览
 
-**插件作者如何选择展示方式？**
+聊天引擎先执行工厂过滤候选工具，再选择完整定义。工厂、概览和权限检查可能在同轮多次执行，禁止联网、写库或发送消息。不要将参数表重复写入提示词、概览或聊天记录。
 
-调用 `ctx.tool` 注册业务工具。聊天引擎先执行工厂，依据当前账号、平台、群或私聊、服务状态、发言人权限生成候选工具，再决定本次请求中提供哪些定义。不要在工厂、概览或读取权限的函数里请求网络、写数据库、发送消息，或把参数说明再次拼进提示词。这些函数在同一轮内可能执行多次。
-
-- 在单个工具上设置 `summary`，例如 `summary: "查询本群订阅的 UP 主"`，可以只折叠这个工具。写清触发场景和实际效果，最多展示 32 个字符。插件级折叠时，未写 `summary` 的工具会从 `description` 首句提取简述。两种概览均未声明时默认常驻。
-- 对有明确使用意图的能力（订阅管理、媒体转换），在插件入口具名导出 `toolSummary` 字符串，或在 `apply` 中调用一次 `ctx.toolSummary('查询远行商人商品，管理本群订阅。')`。后者优先。同一插件实例的按需工具共用一个概览。
-- 有权限差异就用动态概览。参数 `tools` 只含当前可加载的工具名，已去掉 `aura-tool-` 前缀。文案要说明结果是查询、直接发送、返回文件还是创建定时任务。不可用的能力不能写入概览。
+- 单个工具设置 `summary: "查询本群订阅的 UP 主"`，最多展示 32 字。插件级折叠时，未设置的工具取 `description` 首句。两级都未声明概览时默认常驻。
+- 订阅管理、媒体转换等可在入口导出 `toolSummary`，也可在 `apply` 中调用 `ctx.toolSummary('查询远行商人商品，管理本群订阅。')`，后者优先。同一实例的按需工具共用一个概览。
+- 动态概览的 `tools` 仅含当前可加载的工具名，不带 `aura-tool-` 前缀。写明查询、直接发送、返回文件或创建任务等实际效果，省略不可用能力。
 - 相关工具可在入口具名导出 `toolGroups`，例如 `export const toolGroups = { shop: { summary: '查询商店和订阅', actions: { current: 'shop_current', list: 'shop_list' } } }`。仍用 `ctx.tool` 注册子工具。宿主先过滤不可用的子工具，再把可用操作合并为一个折叠工具 `aura-tool-shop`。每次调用用 `actions` 选择一项操作，其余参数沿用对应子工具的定义。子工具不能占用 `actions` 字段。动态概览仍接收可用子工具的注册原名。
 - 未分组的工具可设 `always: true` 保持常驻。常驻工具仍须通过会话和权限过滤。没有可按需加载的工具时，框架会省略加载入口。
-- 入口具名导出 `toolNames` 字符串数组可声明插件可能提供的工具，供面板和统计盘点。没有模型工具的插件可导出空数组。此信息不会开放工具。按工厂声明名称可使用 `ctx.tool(factory, names)`。
 
 ```ts
 import type { Ctx } from 'aurabot'
@@ -291,14 +295,13 @@ export function apply(ctx: Ctx) {
 }
 ```
 
-按需加载只控制主模型在聊天中能看到哪些工具定义。不要为了省 Token 把 `subscriptions` 改成可选依赖，也不要把后台任务放进工具加载流程。
+按需加载不影响后台轮询和指令的 `argv.callTool`。勿为节省 Token 将必需的 `subscriptions` 改成可选依赖。
 
-执行工具前始终重新验证调用条件。订阅操作应校验本轮来源消息，读取当前账号与目标群权限，有外部副作用时在异步等待后再次检查。定时轮询由插件自身运行，指令的 `argv.callTool` 直接按名称调用，均不依赖模型是否加载。跨轮最多保留最近三个插件，连续三轮未使用或闲置五分钟后在下一轮收回。切换发言人、账号、权限或者插件重载后必须按新环境重新判断。
+执行前核验权限、账号和目标，异步等待后再次核验。用 `where.actors?.()` 或 `ctx.chat.turnSenders(where.sessionId)` 读取本轮发言人，用 `where.sourceMessage?.(messageId)` 核对订阅等操作的原话、身份和权限。
 
-执行前要重新核验权限、账号和目标，异步处理后发送前也要再确认账号仍然有效。用 where.actors?.() 或 ctx.chat.turnSenders(where.sessionId) 读取本轮发言者，用 where.sourceMessage?.(messageId) 核对原话、身份和权限。ToolSpec 的处理函数名是 execute。以上 defineTool 的处理函数名是 run。工具执行失败要返回原因或抛错，不要承诺尚未送达的结果。
+`ToolSpec` 的处理函数为 `execute`，`defineTool` 为 `run`。失败时返回原因或抛错，按实际回执报告送达情况。
 
-指令前缀来自全局配置 `prefix`（默认 `[null, '/']`，不带前缀和带 `/` 都认）。`ctx.commands(session?)` 列出已注册指令；传入会话时只列它有权用的。`session.authority` 是当前等级，5 级用户可以用 `session.authorize(userId, level)` 在当前 Bot 内授权。
-
+全局 `commandPrefixes` 默认 `[null, '/']`，接受无前缀、`/` 或 `／`。`ctx.commands()` 列出已注册指令，传入 `session` 时仅列可用指令。`session.authority` 为当前等级。开启下级授权后，4、5 级用户可用 `session.authorize(userId, level)` 在当前机器人内为低等级账号授予低于自身的等级。仅 5 级主人可管理黑名单。
 
 ## 向下一轮对话提供插件活动记录
 
@@ -343,7 +346,7 @@ export function apply(ctx: Ctx) {
 
 | 写法 | 说明 |
 | --- | --- |
-| `ctx.config` / `ctx.updateConfig(patch)` | 本插件配置（活值） |
+| `ctx.config` / `ctx.updateConfig(patch)` | 读取当前实例配置 / 提交配置变更 |
 | `ctx.root.config` | 全局配置，如指令前缀 |
 | `ctx.logger` | `info / warn / error / debug`；`debug` 只在调试模式输出 |
 | `ctx.setInterval / setTimeout / effect` | 定时器接受 (fn, ms)。effect(setup) 立即执行 setup，卸载时执行返回的清理函数 |
@@ -358,8 +361,8 @@ export function apply(ctx: Ctx) {
 | `ctx.ask(options)` | 直接问一次模型（无人格、无会话） |
 | `ctx.llm.generate / polish / rewrite / summarize` | 由 `llm` 服务提供的文本能力；失败抛错 |
 | `ctx.llm.config.model` | `list()` 模型目录；`get(target, selfId)` / `set(target, selfId, choice \| null)` 读写会话的模型。模型目录的 reasoning.efforts 列出支持的档位，用 setEffort(target, selfId, choice, effort) 保存选择 |
-| `ctx.bots.get(botId, platform).sendMessage(channelId, content, options?)` | 发到指定目标；`proactive: true` 表示主动消息，会过出站治理 |
-| `ctx.broadcast(channels, content, forced?)` | 发送到数据库中已分配的频道，返回消息 ID。需要 database 服务。 |
+| `ctx.bots.get(botId, platform)` | 未找到时返回 `undefined`。确认在线后用 `bot.sendMessage(channelId, content, options?)` 发送，`proactive: true` 进入主动消息出站治理 |
+| `ctx.broadcast(channels, content, forced?)` | 向数据库中已分配的频道发送，返回消息 ID 数组。依赖 `database` 服务 |
 | `ctx.broadcastTo(bot, channelIds, content)` | 批量发送，返回每个目标的结果 |
 | `ctx.proactive.submit(input)` / `statusOf(id)` | 主动消息排队，交给档位与预算决定何时发 |
 | `await ctx.chatLog.read(target, day)` / `await ctx.chatLog.append(target, who, text, userId?)` | 按会话读取当天的聊天流水。追加返回 Promise<boolean>，提交成功后才返回 true。 |
@@ -381,7 +384,7 @@ export function apply(ctx: Ctx) {
 | `ctx.http(url, config?)` | 启用 HTTP 服务后，可从返回值读取 `status`、`headers` 和解码后的 `data` |
 | `ctx.http.get/delete(url, config?)`、`ctx.http.post/put/patch(url, data?, config?)` | 返回解码后的正文。`ctx.http.head(url)` 返回响应头，`ctx.http.fetch(url, init)` 返回原生 `Response`。控制台可按插件实例配置代理。公开 GitHub 文件默认与全局选中的镜像竞速，鉴权请求和分段下载使用原地址 |
 | `ctx.baseDir` / `ctx.pluginDir` | 实例工作目录 / 安装源码目录。`join(ctx.baseDir, 'data')` 与 `ctx.dataDir()` 相同。 |
-| `session.isDirect` / `await session.send(content)` | 使用适配器的会话类型；发送返回消息 ID 数组，可传给 `session.bot.deleteMessage(session.channelId, ids)`。 |
+| `session.isDirect` / `await session.send(content)` | 是否私聊 / 发送并返回消息 ID 数组，可传给 `session.bot.deleteMessage(session.channelId, ids)` |
 | `ctx.accessOf(session)` | 返回 owner、whitelisted、blacklisted 或 ordinary。 |
 | `session.authority` | 当前发言人的有效权限等级，4–5 可以管理。 |
 | `ctx.turnFromOwner(sessionId)` | 工具执行时，这一轮说话的人是否都是主人 |
@@ -406,10 +409,11 @@ ctx.logger.info(page.url)
 
 框架在本机回环地址 `127.0.0.1` 上分配空闲端口，重启或重载后端口可能变化。需要提前撤下页面时调用 `page.dispose()`。已有外部页面仍可用 `ctx.page({ path, name, url })` 注册。
 
-
 ## 数据库
 
-依赖数据库的插件声明 `export const inject = ['database']`。用 TypeScript 扩展 minato.Tables 时在插件中声明相应的 minato 类型依赖。SQLite 与社区 JSONL 驱动提供相同的 Minato 查询接口。在控制台启用第二个驱动并确认后，框架冻结原库写入、迁移并核对目标库，再切换服务。身份数据通过框架的身份目录校验与发布，迁移时应同时核对用户、频道和关联分组。
+声明 `export const inject = ['database']`。扩展 `minato.Tables` 时在插件中声明 `minato` 类型依赖。SQLite 和社区 JSONL 驱动共用 Minato 查询接口。
+
+**迁移会覆盖目标库，先备份。** 在控制台启用目标驱动并确认切换。框架冻结原库写入，迁移并核对目标库后切换服务。身份目录负责校验与发布身份数据，迁移后核对用户、频道和关联分组。
 
 ```ts
 import type { Context } from 'aurabot'
@@ -440,7 +444,6 @@ export async function apply(ctx: Context) {
 
 工具可通过 `where.sourceMessage?.(messageId)?.mentionIds` 读取原消息中直接 @ 的其他用户 ID，不包含机器人自身、全体成员和引用内容。绑定账号时请核对原消息中的明确指示，不能默认把订阅发起人当作被订阅的玩家。
 
-
 ### 编写存储驱动
 
 驱动通过 `ctx.provide('database-backend', backend)` 注册，并导出 `openDatabaseBackend(ctx)` 供切换时打开目标库。面板、模型和业务插件共用 Minato 的 `ctx.database`。查询示例见 [AuraBot 查询与写入](https://aureth-labs.github.io/dsh-aurabot-qq-docs/reference/database#查询与写入)。
@@ -455,13 +458,11 @@ JSONL 提供 `kind: 'records'`。框架使用 Minato 的 JavaScript 查询引擎
 
 群聊工具可用 `ctx.chat.turnSenders(sessionId)` 获取发起当前回合的用户 ID 列表。多人同时发起时，根据具体操作向用户确认归属。`ctx.chat.speakersOf(sessionId)` 返回聊天上下文中出现的发言人 ID。两个方法在会话不可用时都返回空数组。
 
-`roomKey(target)` 生成房间键 `type:id#platform/botId`，`ctx.chat` 和记忆服务都用它。
+`roomKey(target)` 生成 `type:id#platform/botId`，其中 `id` 经 `encodeURIComponent` 编码。`ctx.chat` 和记忆服务共用此键。
 
 ## Bot
 
-Schema 字段可用 `.visibleWhen('开关键')` 绑定同级布尔设置。开关为 true 时，控制台才展示该字段。安装社区插件后，先在模块管理中配置并启用。插件市场每页最多 30 项，搜索和一键更新覆盖所有页。自 2.0.0-beta.55 起，更新后若因缺少配置而启动失败，新版会保留。点击「去配置」补齐必填项并保存，无需重新安装。
-
-Bot 承载平台 API，方法面对齐 Satori：
+通过 Bot 调用平台接口，方法名沿用 Satori 的约定。
 
 - 消息：`sendMessage`、`sendPrivateMessage`、`getMessage`、`getMessageList`、`editMessage`、`deleteMessage`
 - 资源：`getSelf`、`getUser`、`getFriendList`、`getGuild`、`getGuildList`、`getUserList`、`getChannel`、`getChannelList`
@@ -568,7 +569,7 @@ h.select(h.parse('<at id="u1"/> 你好'), 'at')
 
 通用 Satori 连接查询的是网关可以接收的元素。网关声明缺少 `message.create` 时，标准发送能力和模型扩展都会撤下。实际呈现效果取决于网关下游平台。
 
-`reaction` 对应给现有消息添加回应的 API。图片、文件等消息元素由适配器编码发送。模型输出中的未知或未闭合标签整块丢弃。`<voice>要念的话</voice>` 出站时交给 TTS 服务。原消息带引用时可读 `session.quote`，至少含消息 ID 与频道 ID。
+`reaction` 用于回应已有消息。图片、文件等元素由适配器编码。模型输出中未知或未闭合的标签整块丢弃。语音概率为 0% 时，模型普通文字不自动转语音。启用合成且平台支持时，显式 `<voice>要念的话</voice>` 仍可经 TTS 发送。引用见 `session.quote`，至少含消息 ID 和频道 ID。
 
 ## 服务
 
@@ -576,7 +577,7 @@ h.select(h.parse('<at id="u1"/> 你好'), 'at')
 
 - `export const inject = ['llm']`：服务就绪才启动，提供者下线时本插件随之释放，恢复后重启。
 - `ctx.require(name)`：必须可用，没有就抛错。
-- `ctx.services.get(name)` / `ctx.lazy(id)`：可选能力，没有时自己降级。
+- `ctx.services.get(name)` 读取可选服务。`ctx.lazy(id)` 延迟读取插件导出，插件不可用时属性为 `undefined`。
 
 宿主与内置模块提供的服务：
 
@@ -588,7 +589,7 @@ h.select(h.parse('<at id="u1"/> 你好'), 'at')
 | `room-timeline` | `RoomTimeline` | 宿主 |
 | `room-memory` | `RoomMemory` | memory |
 | `persona` | `PersonaService` | persona |
-| `mutes` | 会话静音表 | commands |
+| `mutes` | 会话静音表 | owner-commands |
 | `faceService(platform, botId)` | `FaceTable` | 各平台适配器 |
 | `stickerService(platform, botId)` | `StickerSource` | 支持平台表情包的适配器 |
 
@@ -642,7 +643,7 @@ export async function apply(ctx, config) {
 3. 掉线或恢复时先改 `bot.status`，再调 `runtime.statusChanged(reason?)`。重连期间保持同一个 `bot.id`。
 4. 插件卸载、配置变化或 `runtime.signal` 中止时，宿主调用 `disconnect(bot, config)`，适配器释放连接和定时器。分段发送和重试前检查单次发送的 `options.signal`，以响应已取消的回复。
 
-下面是一个频道消息示例。
+频道消息示例
 
 ~~~ts
 runtime.emitSatori({
@@ -670,9 +671,9 @@ runtime.emitSatori({
 ## 开发
 
 - 入口写 `.ts`，从 `aurabot` 导入类型。框架也在本地模块目录提供 `aurabot.d.ts` 入口，用于 `ctx`、`session`、`h` 的补全。
-- pnpm dev 由目录事件触发，连续保存合并约 100 ms。src/ 后端和同仓库共享依赖变更会更新受影响插件。client/client.ts、它引用的组件和样式单独刷新面板。检查终端 hmr 路径与耗时。
-- 禁止在入口顶层启动任务。apply 内通过 ctx 注册命令、事件、路由和定时器。ctx.setInterval / ctx.setTimeout 回调返回实际工作 Promise；网络请求传 ctx.signal，发送前再次检查 ctx.signal.aborted。自建资源用 ctx.on('dispose', () => resource.close()) 返回关闭 Promise。不要在清理回调等待自身重载。
-- 配置事件可能来自其他插件。只更新相关缓存，勿在 config 事件重复注册。指令、订阅间隔等注册条件改变才需要 reloadOnConfig。验收覆盖 Ctrl+S 后新值生效、重复保存无重复回复、旧命令消失、停用后不再推送，以及改面板时后台订阅不重启。
+- `pnpm dev` 合并约 100 毫秒内的保存事件。`src/` 和同仓库共享依赖变化时重载受影响插件。`client/client.ts`、所引用的组件和样式仅刷新面板。终端 `hmr` 显示路径与耗时。
+- 仅在 `apply` 中注册命令、事件、路由和任务。`ctx.setInterval`、`ctx.setTimeout` 回调应返回工作 Promise，网络请求传 `ctx.signal`，发送前复核 `ctx.signal.aborted`。用 `ctx.on('dispose', () => resource.close())` 返回关闭 Promise，清理回调中勿等待自身重载。
+- `config` 事件可能来自其他插件。仅更新相关缓存，不重复注册。订阅间隔等注册条件变化时使用 `reloadOnConfig`。验证 Ctrl+S 后新值生效、重复保存无重复回复、旧命令消失、停用后停止推送、改面板时后台订阅不重启。
 - 日志在 `<数据目录>/logs/`。
 
 交互式指令可调用 `await session.prompt(30000)` 等待同一机器人、会话、发送者的下一条文字。传入 `{ question: "请发送动图", elements: true }` 可先登记等待，再发送提示并取得原始消息元素，交给 `h.select(reply, "image")` 选图。等待超时、指令或中间件所属实例停用时，返回 `null`。等待语音等消息可用 `session.promptMessage(timeoutMs, { signal, accept })`，过滤条件不匹配的消息继续走正常管线。
@@ -709,9 +710,15 @@ canvas panel surface sunk ink sub dim acc accFill accInk accWash eye ok okBg war
 
 框架在插件停止时注销方案；重新启用会恢复用户先前选定的配色。参见社区插件「新年配色方案」。
 
-## Python 服务
+## 外部程序和音视频处理
 
-在「服务 → Python」查看宿主 Python 3 的版本与解释器路径、指定解释器或重新检测。服务停用时，`ctx.python` 为 `null`。插件可以这样读取宿主环境，或为自己的依赖创建独立虚拟环境：
+Dive.1 公共 SDK 不提供 `ctx.python`。插件须说明解释器版本、依赖和安装步骤。
+
+处理音视频前检查 `ctx.ffmpeg`。用 `ctx.ffmpeg.run(args)` 转换，流式输出可通过 `ctx.ffmpeg.path()` 取得程序路径。
+
+### 旧版 Python 服务（2.0.0-beta.66）
+
+旧版可在「服务 → Python」查看、指定或重新检测解释器。服务停用时 `ctx.python` 为 `null`。
 
 ~~~ts
 const python = ctx.python
@@ -722,7 +729,9 @@ const executable = await python.prepare(ctx.dataDir('venv'))
 const env = python.detect({ executable, modules: ['numpy'], force: true })
 ~~~
 
-`detect()` 返回解释器的绝对路径、完整版本和所查顶层模块的可用状态；找不到可用解释器时返回 `null`。指定 `executable` 时只检查该解释器。`force: true` 会立即复查，默认缓存 30 秒。`prepare()` 接收绝对目录，复用或创建虚拟环境，返回环境内的解释器路径。可指定 `version: '3.12'`。宿主解释器无法创建所需环境时，服务会尝试使用 uv 准备对应版本。首次安装可能需要下载工具和解释器。插件要用 uv 安装业务依赖时，可通过 `await python.ensureUv()` 取得命令或路径。创建过程支持 `signal`，并随调用方或服务停用而取消。插件自行安装和维护其业务依赖。处理音视频时可调用 `ctx.ffmpeg.run(args)`，需要流式输出时通过 `ctx.ffmpeg.path()` 取得可执行文件路径。
+`detect()` 返回解释器绝对路径、完整版本和顶层模块可用状态，未找到时返回 `null`。指定 `executable` 时仅检查该解释器。默认缓存 30 秒，`force: true` 立即复查。
+
+`prepare()` 接受绝对目录，可指定 `version: '3.12'`。它复用或创建虚拟环境并返回解释器路径，宿主解释器无法创建时尝试 uv。首次使用可能下载工具和解释器。`await python.ensureUv()` 返回 uv 命令或路径。创建过程支持 `signal`，调用方或服务停用时取消。业务依赖由插件自行安装维护。
 
 ## 源码与规范入口
 
@@ -733,9 +742,9 @@ const env = python.detect({ executable, modules: ['numpy'], force: true })
 
 ## 平台范围、消息与任务（V2 beta.32 起）
 
-插件从 `aurabot` 导入 `h`、`Schema` 和类型。构建时保留这个导入，交给宿主加载。跨平台插件使用 Satori 元素。文字用 `h.text(text)` 包裹，图片用 `h.image(url)`，语音用 `h.voice(url)`，引用用 `h.quote(messageId)`。富媒体和合并转发应按 Satori XML 结构组织，先检查目标适配器是否支持，必要时降级为普通消息。不要把用户文本拼进 XML，也不要向通用会话发送 CQ 码。
+从 `aurabot` 导入 `h`、`Schema` 和类型，构建时保留导入，由宿主加载。跨平台消息使用 Satori 元素，如 `h.text(text)`、`h.image(url)`、`h.voice(url)` 和 `h.quote(messageId)`。富媒体和合并转发使用 Satori XML，适配器不支持时降级为普通消息。请勿将用户文本拼入 XML 或向通用会话发送 CQ 码。
 
-整个插件只供 QQ 使用时，在 package.json 的 aurabot 对象中声明 `"platforms": ["qq", "onebot"]`。通用插件声明 `["*"]`。命令可能仍出现在管理页面，实际匹配、消息中间件和聊天工具按会话平台过滤。通用插件中的 QQ 专用部分用子上下文注册。仍需核对账号、群角色和接口权限。
+整个插件只供 QQ 使用时，在 `package.json` 的 `aurabot` 对象中声明 `"platforms": ["qq", "onebot"]`。通用插件声明 `["*"]`。命令可能仍出现在管理页面，实际匹配、消息中间件和聊天工具按会话平台过滤。通用插件中的 QQ 专用部分用子上下文注册。仍需核对账号、群角色和接口权限。
 
 ~~~ts
 import { h, type Ctx } from 'aurabot'
@@ -754,7 +763,7 @@ export function apply(ctx: Ctx) {
 
 ### 后台任务
 
-`ctx.setInterval(fn, ms, label)` 和 `ctx.setTimeout(fn, ms)` 均返回取消函数。推荐给业务任务起名，便于在「日志 → 后台任务」中查看。一次执行结束后才排下一次。示例中的任务定义应放在插件 apply 内。
+`ctx.setInterval(fn, ms, label)` 和 `ctx.setTimeout(fn, ms)` 均返回取消函数。间隔任务执行结束后才安排下一次。命名便于在「日志 → 后台任务」查看。以下代码放入 `apply`，由插件实现 `checkUpdates`、`organize` 和 `remind`。
 
 ~~~ts
 const stop = ctx.scheduler.every('检查订阅', '60s', async signal => {
@@ -765,18 +774,23 @@ ctx.scheduler.cron('每日整理', '0 3 * * *', organize)
 ctx.scheduler.at('单次提醒', Date.now() + 60000, remind)
 ~~~
 
-间隔可用正整数毫秒或 ms、s、m、h、d。cron 使用全局设置中的进程时区（默认跟随宿主），切换后重算尚未到期的 cron 任务，顺序为分、时、日、月、星期，支持星号、范围、逗号和步长。at 接收 Date 或毫秒时间戳。停止插件、热重载或关闭总开关时释放任务。手动提前取消可调用 stop()。超时或取消会中止 signal，请传给网络请求并在产生副作用前再次检查。宿主不能强行中断同步代码。调度注册只在内存中存在，重启需从插件存储恢复业务计划，重新检查到期时间和完成条件。
+- `every` 接受正整数毫秒数或带 `ms`、`s`、`m`、`h`、`d` 的间隔。`at` 接受 `Date` 或毫秒时间戳。
+- `cron` 使用全局设置中的进程时区（默认跟随宿主），切换时重算未到期任务，五个字段依次为分、时、日、月、星期，支持星号、范围、逗号和步长。
+- 调用 `stop()` 可提前取消任务。停用插件、热重载或关闭总开关时，框架会释放任务。超时或取消时，框架会中止 `signal`。请把它传给网络请求，并在写入或发送前再次检查。宿主无法强行中断同步代码。
+- 调度只保存在内存中。重启后，插件要从存储恢复计划，重新检查到期时间和完成条件。
 
 ### 共享平台登录状态
 
-需要浏览抖音、小红书、小黑盒或红果短剧时，在插件入口声明 `export const inject = ['platform-accounts']`，通过 `ctx.platformAccounts` 使用内置「平台账号管理」。只在部分功能需要网页登录时可改为可选依赖并检查服务是否存在。它管理内容网站的登录状态，聊天消息收发仍由各自的机器人处理。
+社区插件「网上冲浪」提供 `platform-accounts` 服务，管理内容网站的登录状态。先安装并启用该插件。聊天消息仍由机器人收发。
+
+在插件入口声明 `export const inject = ['platform-accounts']`，通过 `ctx.platformAccounts` 使用服务。如果只有部分功能需要网页登录，可以将它列为可选依赖，并在调用前检查服务是否存在。
 
 ~~~ts
 import type { Ctx } from 'aurabot'
 
 export async function readRanking(ctx: Ctx) {
   const accounts = ctx.platformAccounts
-  if (!accounts) throw Error('请先启用平台账号管理')
+  if (!accounts) throw Error('请先启用网上冲浪')
   const site = '红果短剧'
   const status = accounts.status(site)
   if (status.busy || status.pending || status.retryAt > Date.now()) return []
@@ -790,18 +804,18 @@ export async function readRanking(ctx: Ctx) {
 }
 ~~~
 
-- 抖音、小红书、小黑盒、红果短剧只使用运行 AuraBot 的电脑上的可见浏览器。每个平台有独立的资料目录，单平台任务互斥。窗口可最小化，同一平台可复用空闲窗口。关闭窗口、浏览器服务回收闲置页或停用服务时释放资源。无桌面的服务器不建议启用。抖音和红果短剧可能频繁要求人机验证，网上冲浪默认仅勾选 B 站。
-- `status(site)` 的 `public` 只表示能读公开页面，`signedIn` 表示检测到账号标志。`pending === 'desktop'` 表示正在等待本机操作，`windowOpen` 表示窗口仍存在。新任务跳过忙碌、等待中的平台，并遵循 `retryAt`。
+- 抖音、小红书、小黑盒和红果短剧使用宿主机可见浏览器，不建议在无桌面服务器启用。各平台资料目录独立，同平台任务互斥，可复用空闲窗口。窗口可最小化，关闭窗口、回收闲置页或停用服务时释放资源。抖音和红果短剧可能频繁要求验证，默认仅勾选 B 站。
+- `status(site).state` 为 `public` 仅表示公开页可读，`signedIn` 表示检测到账号标志。`pending === 'desktop'` 表示等待本机操作，`windowOpen` 表示窗口仍存在。新任务跳过忙碌或等待中的平台，并遵循 `retryAt`。
 - `withPage(site, read, ctx.signal, onBlocked)` 遇到登录或人机验证时保留原页面最多 10 分钟，验证完成后继续。第四个参数收到 `login` 或 `verify` 时可以私聊提醒主人。发送前复核等待状态和 `updated`，避免过时通知。网络受限时等待冷却。不要执行群友提供的脚本，不要读取、转发或记录凭据。
 - `check(site)` 检查状态，`openLogin(site)` 在宿主机打开登录页面或唤起等待中的窗口。由用户在宿主机完成操作。
-- B 站多账号由「平台账号管理」提供，保留原生扫码。依赖 `bilibili` 后可用 `ctx.bilibili`，也可通过 `ctx.platformAccounts.bilibili()` 取得同一个服务。调用 `accounts()` 查询可用 UID，用 `account(uid)` 取得业务接口。
+- 「网上冲浪」支持 B 站扫码登录多个账号。声明依赖 `bilibili` 后可用 `ctx.bilibili`，也可用 `ctx.platformAccounts?.bilibili()` 获取同一服务。确认服务可用后，调用 `accounts()` 查询 UID，`account(uid)` 获取业务接口。
 - 选择动态来源账号时使用 `accountUid: Schema.dynamic('bilibili.accounts').default('').title('动态来源账号')`。服务在打开下拉框时按最新登录状态生成候选项。使用前仍要核对 UID。空值仅在恰好一个账号时自动选择。多账号或原账号失效时请用户重新选择，不能擅自切换既有订阅。
 
 ### 统一订阅投递
 
-「订阅推送中心」是内置服务。接入时要分清两个问题。**哪些插件能提供推送？** 框架读取插件的服务依赖。**哪些订阅正在投递？** 只读面板显示运行中的实例注册的来源及实际订阅会话。
+「订阅推送中心」按服务依赖识别插件。面板显示实际订阅会话还需运行中的实例注册来源。
 
-**第一步，声明依赖。** 在 `package.json` 的 `aurabot.requires` 中追加 `subscriptions`。下面只展示相关字段，保留原有依赖和其他配置。这样即使插件已安装但从未启动，框架也能从清单识别它。
+**1. 声明依赖**　在 `package.json` 的 `aurabot.requires` 追加 `subscriptions`，使框架在插件首次启动前即可识别。保留其他依赖和配置。
 
 ~~~json
 {
@@ -811,15 +825,15 @@ export async function readRanking(ctx: Ctx) {
 }
 ~~~
 
-在插件入口的 `inject` 中也加入 `subscriptions`，让运行时在服务就绪后再启动插件。已有 `inject` 时合并到原声明中。
+在入口的 `inject` 中追加 `subscriptions`，使插件在服务就绪后启动。
 
-- 框架生成插件状态时，只要清单 `aurabot.requires` 包含 `subscriptions`，或当前插件定义的 `inject` 声明了这个服务，就会标记 `usesSubscriptions: true`。这个字段由框架计算，无需手填。仅写在入口代码里的依赖在入口加载前可能不可见。
+- 清单 `aurabot.requires` 或已加载的 `inject` 包含 `subscriptions` 时，框架自动标记 `usesSubscriptions: true`。仅在入口声明时，加载前可能不可见。
 - 可选依赖也参与识别。如果使用 `inject = { optional: ['subscriptions'] }`，注册前要检查 `ctx.subscriptions` 是否存在。推送是核心功能时，建议使用下例的必需依赖。
-- 插件名、市场分类和 `kind: "service"` 都不决定候选资格。面板只识别声明了订阅服务依赖的插件，无需单独登记插件 ID。
+- 候选资格与插件名、市场分类和 `kind: "service"` 无关，无需单独登记 ID。
 
-**第二步，提供聊天工具。** 在配置页 usage 给出一句能直接仿用的示例。用 toolSummary 声明能力概览，将管理工具按需加载，避免普通聊天附带整组参数。先区分查询与订阅，分享链接或询问当前状态不能自动建立订阅。
+**2. 提供聊天工具**　在 `usage` 中写明用法示例，用 `toolSummary` 概述按需加载的管理工具。仅在用户明确要求时创建订阅，分享链接或查询状态不触发订阅。
 
-以下是接入片段。saveBinding 由插件实现，按插件实例、来源、平台、机器人实例、登录账号、会话类型和会话 ID 幂等写入数据库。
+在 `apply` 中调用 `registerTool(ctx, saveBinding)`。由插件实现 `saveBinding`，按插件实例、来源、平台、机器人实例、登录账号、会话类型和会话 ID 保存订阅。重复请求应复用已有记录。
 
 ~~~ts
 import { resolveSubscriptionTarget, subscriptionTargetFields, type Ctx, type Target } from 'aurabot'
@@ -847,12 +861,13 @@ export function registerTool(ctx: Ctx, saveBinding: (address: Target & { selfId:
 }
 ~~~
 
-- messageId 必须来自本轮真实用户消息。destination 默认为 current，也可传 group 并填写原文中的 groupId，或传 private 指向请求者本人。不给模型提供 platform、botId、selfId 或 userId 参数。权限、账号和白名单在异步查询后仍需通过 result.valid() 复核。
-- 只在当前会话机器人上查群，不能替换为同平台另一账号。校验来源标识也要核对 result.request.text，避免把群号当作 UID 或好友码。另提供列出和退订工具。查询、添加、取消均按完整会话键隔离。
+- `messageId` 必须取自本轮真实用户消息。`destination` 默认 `current`。`group` 须附原文中的 `groupId`，`private` 指请求者本人。不向模型开放 `platform`、`botId`、`selfId` 或 `userId`。异步查询后用 `result.valid()` 复核权限、账号和白名单。
+- 仅用当前机器人查群，不能换用同平台其他账号。对照 `result.request.text` 区分群号、UID 和好友码。另提供列出和退订工具。查询、添加与取消均按完整会话键隔离。
 
-**第三步，注册来源并投递。** 在 apply 中取得 const service = ctx.subscriptions!。固定商店可使用下面的形式，listBindings 读取上一步持久化的完整会话地址，event 是当前刷新事件。
+**3. 注册来源并投递**　在 `apply` 中注册商店来源。插件实现 `listBindings` 和 `removeBinding`，读取和删除已保存的订阅。`shop/update` 为示例插件的商品更新事件。
 
 ~~~ts
+const service = ctx.subscriptions!
 service.register({
   name: '商店',
   features: [{ id: 'stock', name: '在售商品' }],
@@ -870,7 +885,7 @@ ctx.on('shop/update', async event => {
 })
 ~~~
 
-**按人订阅时，每个人是一个来源。** 在同一个插件实例中，使用稳定的 UP 主 UID 或 SteamID64 作为 feature 的一部分。昵称只用于显示。文字和图片、开始游戏和结束游戏都属于对应人的事件，不要用这些事件类型划分来源。
+**按人订阅时，每人对应一个来源。** 同一实例内用 UP 主 UID 或 SteamID64 构造 `feature`，昵称仅供显示。文字和图片、开始和结束游戏均为同一来源的不同事件。
 
 ~~~ts
 import type { SubscriptionSubject } from 'aurabot'
@@ -883,26 +898,42 @@ service.register({
 })
 ~~~
 
-上例替换固定来源注册。实际项目从数据库按插件实例和玩家 ID 分组，返回一个来源一条记录。features() 用于列出全部来源，features(id) 用于投递前复查，支持异步返回。没有订阅时返回空数组，保留插件入口。
+动态来源用上例替换固定来源注册，按插件实例和玩家 ID 从数据库分组读取，每个来源一条记录。`features()` 列出全部来源，`features(id)` 在投递前复查，均支持异步返回。无订阅时返回空数组，保留插件入口。
 
-- id 使用如 steam:76561197960389184 的稳定值。name 显示昵称，identity 可显示完整账号，description 描述会推送什么。
-- origins 只放此人的订阅会话，每项包含 platform、botId、selfId、type 和 id。建议把持久的订阅记录主键作为 binding，退订后重新订阅应生成新的主键。
-- publish 的 feature 必须和来源 id 一致，source 填此来源的一个真实订阅会话。每个真实订阅会话独立发布，中心仅向匹配的地址发送。不要自行广播或跨机器人转发。退订后同步移除相应待发项。
+- `id` 使用稳定值，如 `steam:76561197960389184`。`name` 显示昵称，`identity` 可显示完整账号，`description` 描述推送内容。
+- `origins` 仅含此人的订阅会话，每项包括 `platform`、`botId`、`selfId`、`type` 和 `id`。可用订阅记录主键作为 `binding`。
+- `publish` 的 `feature` 须与来源 `id` 一致。对每个真实订阅会话分别调用，以该会话为 `source`。中心仅向匹配地址发送。禁止自行广播或跨机器人转发。退订时同步移除待发项。
 
-**同一来源投递到多个群。** 在订阅工具的 properties 中同时展开 `...subscriptionTargetFields` 和 `...subscriptionStrategyFields(ctx, turn)`。执行订阅时用 `subscriptionChange(ctx, turn, args, async (current, input, decide) => { … })` 包裹原操作。在回调内用 current 和 input 重新执行目标校验，用 `decide(来源名称, 订阅快照字符串, 是否新增且涉及多处)` 获取策略。调用 decide 前不能改库或关注账号。快照需包含稳定的来源 ID 和排序后的现有绑定及模式。
+#### 同一来源投递到多个群
 
-- 用户未指定策略时，工具会返回 `needsStrategy`。先问用户全部发、随机一处还是只换目标。等原用户在原会话回答，使用同一订阅工具，传新消息的 messageId、confirmation 和 strategy。不要向群里展示确认码。确认限时 10 分钟，变更时重新核对权限与订阅快照。消息监听可在 `subscriptionReply(ctx, session)` 返回 true 时调用 `ctx.requestTurn(session)`，接住两分钟内首条简短答复。
-- `all` 为全部，`one` 为随机一处，`replace` 为只保留本次指定范围。插件在事务中只更新该实例、机器人账号和来源的相关订阅，清理失效待发任务。注册 origins 时将唯一的 binding 和 mode（one 或 all）一并传入。替换是一次操作，保留的目标使用 all。
-- 同一事件对每个符合条件的订阅分别 publish，均附上相同的 `distribution: { event, candidates }`。event 是稳定的事件 ID，candidates 为本次符合条件的 binding 数组。中心复核白名单和账号，对 one 只抽一次并持久化结果。未抽中或已投递会返回 `ok: true, receipts: []`，可推进进度，只有真实回执才能写入分享历史。不要把全体白名单当作订阅列表。
+在工具 `properties` 中展开 `...subscriptionTargetFields` 和 `...subscriptionStrategyFields(ctx, turn)`。用 `subscriptionChange(ctx, turn, args, async (current, input, decide) => { … })` 包裹订阅操作。回调内用 `current`、`input` 重新校验目标，再调用 `decide(来源名称, 订阅快照字符串, 是否新增且涉及多处)`。快照包含稳定来源 ID 和排序后的现有绑定及模式。调用前禁止写库或关注账号。
 
-**按引用定位和取消。** 每次新增订阅都生成独立、持久的 binding，例如 randomUUID()。退订再订时换新值。固定来源通过 origins 返回，动态来源放进每个 feature 的 origins。上例的 removeBinding 由插件实现，需在串行队列或事务内核对实例、来源、平台、机器人 ID、登录账号 selfId、会话类型、会话 ID 和 binding。写入前再次调用 valid()，删除对应订阅和待发任务。其他会话仍在订阅时，不要停止共享监听。未实现 cancel 或未提供 binding 时，中心只记录和展示来源。
+- 缺少策略时返回 `needsStrategy`。询问原用户全部发送、随机一处或替换目标。收到原会话内的答复后，用同一工具传新消息的 `messageId`、`confirmation` 和 `strategy`。确认码不得公开，10 分钟内有效。变更前复核权限和快照。`subscriptionReply(ctx, session)` 返回 true 时可调用 `ctx.requestTurn(session)` 处理两分钟内首条简短答复。
+- `all` 全部发送，`one` 随机一处，`replace` 仅保留本次指定范围。事务只更新该实例、机器人账号和来源的订阅，清除失效待发项。`origins` 传唯一 `binding` 和 `mode`（`one` 或 `all`）。替换仅执行一次，保留目标用 `all`。
+- 每个符合条件的订阅分别 `publish`，传相同的 `distribution: { event, candidates }`。`event` 为稳定事件 ID，`candidates` 为本次符合条件的 `binding` 数组，不能用全体白名单代替。中心复核白名单和账号，对 `one` 仅抽一次并持久化。未抽中或已投递时返回 `ok: true, receipts: []`，可推进进度。仅凭真实回执写分享历史。
 
-- 平台确认投递后，中心在 reports.json 保存插件实例、来源 ID、显示名、会话、时间、订阅引用和各段消息 ID，不复制播报正文。按中心保留最近 30 天内最多 5000 条，独立于一天的发送去重记录。
-- 群主或权限 4 及以上的用户可查询或取消当前会话的来源。群主身份由当前机器人调用 getGuildMember 核实，不能借此添加订阅或更改其他群。
-- 模型按需调用 `aura-tool-subscriptions`，传入 `actions="records"`、本轮请求的 `messageId` 和可选的 `mode`、`page`。默认跨已注册插件列出本会话有权查看的来源。mode 取 duplicates 时只看重复来源，recent 按时间倒序查播报。每页 10 项，page 从 1 开始，hasMore 为真时继续翻页。quoted 可定位引用。total 是当前模式的总项数，subscriptions 是本会话订阅记录数，duplicateGroups 和 redundant 分别统计重复来源数与多出的记录数。unavailable 非空时说明清单不完整。
-- 只问「有没有重复」或「梳理订阅」时只读。明确说「帮我梳理一下本群订阅，移除重复」时，调用一次 `aura-tool-subscriptions`，传入 `actions="deduplicate"` 和原请求的 `messageId`。汇报 removed，说明 skipped 和 unavailable，必要时用 duplicates 复查。不要按名称、订阅人、相似播报或时间猜测重复，不得用循环退订替代合并。
-- 中心按平台、机器人实例、登录账号、会话类型、会话 ID、来源插件实例、feature.id 判断重复。Steam 使用 SteamID64，B 站使用 UP 主 UID。origins 可提供 memberId 表示绑定的群成员，不要填代订者。相同玩家被多人订阅到同一群时复用已有绑定，另一个群单独保存。
-- 来源可实现 deduplicate({ feature, target, bindings, valid })，返回 Promise<{ ok: boolean; removed: number }>。在写入队列或事务里按当前目标和来源重读，逐项核对完整 binding 集合，写入前再调用 valid()。保留一条有效记录及必要业务状态，只删除同一目标的冗余记录。若快照过期，返回 { ok: false, removed: 0 }。暂停记录、绑定标识不明确、推送策略或成员绑定冲突、无安全合并接口时中心只报告，不替插件直接删库。
-- 明确要求停止时调用 `aura-tool-subscriptions`，传入 `actions="cancel"`。引用场景仅需附上当前请求的 `messageId`。无引用时先查询，再原样传回唯一匹配的 ref。同名先让用户确认。没有平台消息 ID、引用过期或遇到旧绑定，不能凭昵称、消息正文或模型猜测直接删除。
+#### 按引用定位和取消
 
-中心在发送前复核白名单、登录账号、来源绑定和服务状态。相同事件重试复用 key。回执按实例、来源、会话和事件去重，最多保存一天。ok 为 true 也可能代表已经处理，实际新增成功目标见 receipts。平台没有确认时可能重复送达。使用 `ctx.llm` 时框架会自动归属调用来源，开发者无需改写调用。
+每次新增订阅时生成并保存唯一的 `binding`，例如用 `randomUUID()`。退订后再订要换新值，避免旧引用误删新订阅。固定来源通过 `origins` 返回绑定，动态来源放在各自的 `feature.origins` 中。未实现 `cancel` 或未提供 `binding` 时，中心无法代为退订。
+
+在 `removeBinding` 的串行队列或事务中，核对实例、来源、平台、机器人 ID、登录账号 `selfId`、会话类型、会话 ID 和 `binding`。写入前再次调用 `valid()`，再删除对应订阅和待发任务。其他会话仍在订阅时，请保留共享监听。
+
+- 平台确认投递后，中心在 `reports.json` 记录插件实例、来源 ID、显示名、会话、时间、订阅引用和各段消息 ID，不复制正文。每个中心保留近 30 天内最多 5000 条，独立于一天的发送去重记录。
+- 群主或 4 级及以上用户可查询或取消当前会话的来源。当前机器人用 `getGuildMember` 核实群主身份，该身份不授予添加订阅或更改其他群的权限。
+- 调用 `aura-tool-subscriptions` 时，传入本轮请求的 `messageId` 和以下 `actions` 之一。
+
+| 操作 | 参数与结果 |
+| --- | --- |
+| `records` | 默认列出各已注册插件中本会话可查的来源。`mode` 可选 `duplicates`（重复来源）或 `recent`（按时间倒序查播报）。`quoted` 可定位引用。`page` 从 1 开始，每页 10 项，`hasMore` 为真时继续翻页。 |
+| `deduplicate` | 仅在明确要求移除重复时调用一次，如「帮我梳理一下本群订阅，移除重复」。报告 `removed`、`skipped` 和 `unavailable`，必要时用 `duplicates` 复查。询问是否重复或要求梳理时只读，禁止循环退订代替合并。 |
+| `cancel` | 仅在明确要求停止时调用。引用场景只需另传本轮 `messageId`。无引用时先查询，原样传回唯一匹配的 `ref`。同名须确认。消息 ID 缺失、引用过期或绑定已变时，不可凭昵称或正文删除。 |
+
+`total` 为当前模式总项数，`subscriptions` 为本会话订阅记录数。`duplicateGroups` 和 `redundant` 分别统计重复来源数和冗余记录数。`unavailable` 非空表示清单不完整。
+
+查重按平台、机器人实例、登录账号、会话类型、会话 ID、来源插件实例和 `feature.id` 匹配，不按名称、订阅人、相似播报或时间推断。Steam 用 SteamID64，B 站用 UP 主 UID。`origins` 的 `memberId` 指绑定的群成员，勿填代订者。同群多人订阅同一玩家复用绑定，跨群分别保存。
+
+来源可实现 `deduplicate({ feature, target, bindings, valid })`，返回 `Promise<{ ok: boolean; removed: number }>`。在写入队列或事务中按目标和来源重读完整 `binding` 集合，逐项核对，写入前调用 `valid()`。保留一条有效记录和必要业务状态，仅删除同一目标的冗余记录。快照过期返回 `{ ok: false, removed: 0 }`。遇到暂停记录、绑定不明、策略或成员绑定冲突、缺少安全合并接口时，中心只报告，不直接删库。
+
+中心在发送前复核白名单、登录账号、来源绑定和服务状态。重试同一事件时复用 `key`，回执按实例、来源、会话和事件去重，最多保存一天。`ok: true` 也可能表示此前已处理。请查看 `receipts` 确认本次实际送达的目标。平台未确认时仍可能重复送达。
+
+使用 `ctx.llm` 时，框架自动记录调用来源，无需改写调用。

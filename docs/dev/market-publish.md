@@ -1,10 +1,10 @@
 # 发布到插件市场
 
-市场读取作者提供的插件清单，用户安装时下载作者仓库发布记录指定的发行包。官方模板提供从源码构建 ZIP 的工作流，市场仓库负责收录和生成索引。
+用[官方模板](./build-release)构建并发布插件 ZIP，再提交清单链接。市场按清单和发布记录生成索引，安装包由作者仓库提供。脚本或人格可直接[提交收录链接](#提交收录链接)。
 
 ## 社区服务插件命名
 
-社区插件提供服务时，默认按所提供的服务命名。完整包名采用 `@scope/name`，`scope` 表示发布方，斜杠后的 `name` 用小写。同类服务有多种实现时，用共同的类别前缀，再写提供方、后端或协议名。
+服务插件采用 `@scope/name`，`scope` 为发布方，`name` 用小写服务名。同类服务有多个实现时，在类别前缀后加提供方、后端或协议名。
 
 | 提供的服务 | 包名中的 `name` | 示例 |
 | --- | --- | --- |
@@ -18,7 +18,7 @@
 
 ## 声明需要先安装的插件
 
-仅依赖服务时，在 `package.json` 的 `aurabot.requires` 中列出服务名。市场会列出能提供该服务的插件。确实需要某个插件时，再用 `aurabot.requiredPlugins` 指明它的清单。例如「哔哩哔哩动态订阅」使用「网上冲浪」。
+在 `package.json` 的 `aurabot.requires` 列出服务名，市场会列出对应提供方。依赖特定插件时，用 `aurabot.requiredPlugins` 指定清单。例如「哔哩哔哩动态订阅」依赖「网上冲浪」。
 
 ```json
 {
@@ -31,9 +31,9 @@
 }
 ```
 
-一个仓库只收录了一个插件时，可以填写 GitHub 仓库的 HTTPS 地址。多插件仓库请使用具体的 `package.json` 文件页或对应的原始文件地址。请勿附带令牌、查询参数和片段。
+仓库仅收录一个插件时可填 GitHub 仓库 HTTPS 地址。多插件仓库须填具体 `package.json` 文件页或原始文件地址。链接不得含令牌、查询参数或片段。
 
-控制台使用市场索引解析名称。点击依赖名称会在市场里搜索对应插件，由用户决定是否安装。链接本身不会被用作下载源。安装后仍需添加配置并启用服务提供者，运行时依赖照常通过 `inject` 声明。
+控制台从市场索引解析名称。点击依赖名称仅搜索插件，链接不作下载源。用户安装后仍须添加配置、启用服务提供方。运行时依赖用 `inject` 声明。
 
 ## 选择市场分类
 
@@ -64,21 +64,21 @@ WebUI 插件市场读取 `package.json` 顶层的 `description`，按原文顺�
 ## 发布步骤
 
 1. 给插件设置独立的 `@scope/name` 和版本，声明 `main`、`aurabot.api`、支持平台及需要的能力。
-2. 按[构建与发布](./build-release)生成发行包。自定义面板随 ZIP 一起分发。
-3. 打开仓库根目录的 `.aurabot/versions.json`，按包名找到对应版本，核对 `artifact` 中的 URL、字节数和 SHA-256。该 URL 应指向当前版本的 ZIP。
+2. 按[构建与发布](./build-release)用 GitHub Actions 发布 ZIP（上限 25 MiB），自定义面板随包分发。
+3. 在远程发布分支的 `.aurabot/versions.json` 按包名和版本核对 `artifact` 的 URL、字节数及 SHA-256。URL 须指向该版本的 ZIP。
 4. 按市场仓 `registry.jsonl` 中现有记录的格式提交清单地址。收录成功后，用完整包名在插件市场搜索，实际验证安装、启用和停用。
 
 ## 提交收录链接
 
-在下表中找到作品类型，向对应文件追加一行，再向[市场仓库](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev)的 `main` 分支提交 Pull Request。每行用英文双引号包住一个公开的 GitHub 文件链接，不加逗号、注释或空行。
+按作品类型向下表对应文件追加一行，向[市场仓库](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev)的 `main` 分支提交 Pull Request。通常每行用英文双引号包住一个公开的 GitHub 文件链接，不加逗号、注释或空行。人格重名时可[指定 ID](#投稿人格预设与人设图)。
 
 | 投稿类型 | 收录表 | 链接指向 |
 | --- | --- | --- |
 | 插件 | [registry.jsonl](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/blob/main/data/registry/registry.jsonl) | 单个插件的 `package.json`，例如 `modules/weather/package.json` |
 | 脚本 | [scripts.jsonl](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/blob/main/data/registry/scripts.jsonl) | 单文件 ESM 脚本，例如 `data/scripts/ping.js` |
-| 人格 | [personas.jsonl](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/blob/main/data/registry/personas.jsonl) | 人格 Markdown 文件，按现有格式用英文双引号包住链接 |
+| 人格 | [personas.jsonl](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/blob/main/data/registry/personas.jsonl) | 人格 Markdown 文件 |
 
-插件的发行记录在同仓库、同分支的 `.aurabot/versions.json` 中。市场按包名和版本查找 ZIP，校验文件大小与 SHA-256。发布 Release 后仍需单独提交收录链接。
+市场从清单同仓库、同分支的 `.aurabot/versions.json` 查找对应 ZIP，校验大小和 SHA-256。发布 Release 不会自动收录。
 
 ### 投稿后如何审核
 
@@ -92,10 +92,9 @@ WebUI 插件市场读取 `package.json` 顶层的 `description`，按原文顺�
 
 ## 投稿人格预设与人设图
 
-除了插件，你也可以向人格市场贡献公开的角色预设文件（UTF-8 Markdown，最大 256 KiB）：
+人格文件使用 UTF-8 编码的 Markdown，最大 256 KiB。建议在公开 GitHub 仓库中为每个人格建一个目录，例如 `personas/<id>/<id>.md`，把人设图放在同一目录。
 
-1. 在自己的公开 GitHub 仓库中，建议为每个人格建立独立目录（如 `personas/<id>/<id>.md`），并将对应的人设图放在同一目录下。
-2. 在 Markdown 顶部用 `---` 填写元数据，完整字段示例如下：
+在文件开头用两行 `---` 包住元数据。
 
 ```markdown
 ---
@@ -110,19 +109,21 @@ referenceImages: ["https://github.com/aureth-labs/dsh-aurabot/blob/v2/data/perso
 ---
 ```
 
-3. **`referenceImages` 人设图说明**：使用英文双引号的 URL 数组（最多 8 张，支持 PNG/JPG/GIF/WebP，单张 ≤5MB）。**参考图并非必选项**：像哆啦A梦等大众熟知的知名角色可省略 `referenceImages`；但如果你编写的是原创、自定义或相对冷门的角色，建议务必附上参考图，且**最好提供「三视图」等完整角色设定图**（正面/侧面/背面及标志性配饰清晰可见），以便群聊中有人发图询问「这是不是你」时由系统自动附带参考图辅助模型准确辨认。用户从人格市场安装或导入 Markdown 时，AuraBot 会自动下载其中的图片并注册为该人格的人设参考图（GitHub 链接会自动走镜像加速）。寻找角色人设图推荐前往 [aigengtu.com/characters](https://aigengtu.com/characters)。
-4. **正文规范**：人格正文只写角色设定与自然对话示例，不要写死内部工具名或 `<message>`、`<voice>` 等协议标签（发消息协议由 AuraBot 系统提示词统一提供）。
-5. 向市场仓库提交 PR，在 `data/registry/personas.jsonl` 中追加该 Markdown 文件的 GitHub 链接即可参与每 3 小时一次的自动索引构建。
+`referenceImages` 可省略。图片 URL 用英文双引号包裹，最多 8 张，支持 PNG、JPG、GIF 和 WebP，每张不超过 5 MiB。原创角色建议提供正面、侧面、背面及标志性配饰清晰的三视图。可参考 [AI 梗图角色库](https://aigengtu.com/characters)。
+
+从市场安装或导入人格时，AuraBot 会尝试下载参考图，GitHub 链接沿用框架的镜像设置。模型需要核对外貌时，才会按需调用 `aura-tool-persona_view_reference_images` 查看图片。
+
+在第二个 `---` 之后写角色设定和自然对话示例。不要写死内部工具名或 `<message>`、`<voice>` 等协议标签，发送协议由框架提供。完成后向 `data/registry/personas.jsonl` 提交文件链接。
 
 [收录表与文件格式](#提交收录链接) · [参考实现](https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template)
 
-人格文件可链接分支或固定提交。分支名含斜杠时请使用 GitHub 的永久链接。中文文件名会生成稳定的本地 ID；重名时可写成 `{"id":"seabreeze","url":"文件链接"}`，ID 由 1 至 40 个小写字母、数字、下划线或连字符组成。
+人格可链接分支或固定提交。分支名含斜杠时请用永久链接。中文文件名会生成稳定的本地 ID。重名时可写成 `{"id":"seabreeze","url":"文件链接"}`，ID 由 1～40 个小写字母、数字、下划线或连字符组成。
 
 正文可使用 `${date}`、`${weekday}`、`${time}` 和 `${timezone}`。AuraBot 会将这四个变量显示为本轮时间字段的引用，启用时间提示时随当轮消息提供宿主本地时间。人格正文保持稳定，其他表达式保留原文。
 
 ### 在文件里保留署名和来源
 
-把需要随文件保留的信息写在 Markdown 开头的两行 `---` 之间。可以自定字段名，例如下面这些字段。
+署名和来源可用自定义字段写入文件头，例如以下字段。
 
 ```yaml
 authority: 你的署名
@@ -134,9 +135,9 @@ releasePlatform: 哔哩哔哩
 certification: 认证说明
 ```
 
-只填写有依据的信息。这里的 `authority` 只是署名，不会改变任何人的权限。市场只提取 `name`、`description`、`tags` 和 `referenceImages`。框架另会使用 `wakeWords`、`interests`、`minRecentMessages` 和 `activeWindowSec`。自定义字段应避开这些名称。导入、安装和编辑保存时会保留其他字段，模型不会收到这些内容。想保留原样的多行说明时，将后续行缩进。
+`authority` 仅表示署名，不改变权限。市场只提取 `name`、`description`、`tags` 和 `referenceImages`。框架还会使用 `wakeWords`、`interests`、`minRecentMessages` 和 `activeWindowSec`。自定义字段请避开这些名称。导入、安装和编辑保存时保留其他字段，不传给模型。多行说明的后续行须缩进。
 
-单文件 JavaScript 脚本可以像下面这样，用普通注释记录署名、上游地址和许可。
+单文件 JavaScript 脚本用普通注释记录署名、上游地址和许可。
 
 ```js
 // 署名：你的用户名
@@ -148,34 +149,48 @@ certification: 认证说明
 
 ### 人格创作参考
 
-有了初稿，可以在支持 Skill 的 AI 助手里按 [persona-loop 的说明](https://github.com/Eas00000n/persona-loop) 配置这个外部工具，和模型一起打磨人格。它会让角色试着回答不同场景下的消息，再通过盲评找出反复出现的口头禅、语气不合适的地方。你可以这样开场：
+按 [persona-loop 说明](https://github.com/Eas00000n/persona-loop)在支持 Skill 的助手中配置工具。用不同场景测试初稿，通过盲评检查口头禅和语气。
 
 > 帮我用 persona-loop 的轻量模式试一下这份人格。她平时很温柔，熟人游戏翻车时偶尔会接梗。请分别试试群友说「我又开局就送了」和「今天真的玩得很难受」。先让我看她会怎么回，再一起改。只改人格正文，保留文件顶部的配置。
 
-轻量模式也会多次调用模型，可以先跑一轮。挑出你觉得最像这个角色的回复，写进对话示例，再到 [AuraBot 聊天沙盒](../guide/platforms/sandbox) 换个场景试聊。
+轻量模式也会多次调用模型。可先测试一轮，将符合角色的回复写入示例，再到 [AuraBot 聊天沙盒](../guide/platforms/sandbox)换场景验证。
 
-AuraBot 的部分人格设定参考了 [AI 梗图公开人格库](https://aigengtu.com/persona)。创作时可以参考角色的语气、关系和对话范例，再结合自己的使用场景改写。引用他人设定时请保留作者署名，并核对原作的使用条件。
+部分人格设定参考了 [AI 梗图公开人格库](https://aigengtu.com/persona)。可结合使用场景改写语气、关系与对话示例。引用他人设定时请保留署名并核对原作使用条件。
 
 ## 市场索引与构建报告
 
 市场每三小时重建一次，市场仓库的收录表或构建代码更新到 `main` 时也会触发构建。个别条目校验失败时，其他合格条目仍可发布。查看[构建报告](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/blob/market/report.md)的跳过原因，修正后等待下次构建。
 
-在[插件市场](/market)可以切换插件、脚本和人格，输入关键词搜索，或点击头像查看同一发布者的作品。控制台读取的 `market.json` 有三个入口，分别是 [GitHub Pages](https://aureth-labs.github.io/dsh-aurabot-qq-market-dev/market.json)、[固定 Release](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/releases/download/market-latest/market.json) 和 [market 分支](https://raw.githubusercontent.com/aureth-labs/dsh-aurabot-qq-market-dev/market/market.json)。
+在[插件市场](/market)可以切换插件、脚本和人格，输入关键词搜索，或点击头像查看同一发布者的作品。市场同时发布三份 `market.json`，分别位于 [GitHub Pages](https://aureth-labs.github.io/dsh-aurabot-qq-market-dev/market.json)、[固定 Release](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/releases/download/market-latest/market.json) 和 [market 分支](https://raw.githubusercontent.com/aureth-labs/dsh-aurabot-qq-market-dev/market/market.json)。控制台默认使用 `market` 分支和 GitHub Pages。
 
 ### 在本地验证发行包
 
-日常开发直接[加载插件源码](./module-quickstart)。需要验证市场安装时，先在插件仓库执行 `pnpm run dry-run`，再在市场仓库执行以下命令。
+日常开发可直接[加载插件源码](./module-quickstart)。验证完整本机市场时，在 `data/registry/registry.jsonl` 列出的每个插件仓库根目录运行 `pnpm run dry-run`。仅验证自己的包时，生成预览包后按[单仓库预览](#单仓库预览)操作。
+
+在市场仓库根目录运行以下命令。若使用独立测试目录，请先设置 `AURABOT_DATA_DIR`，并在启动框架时使用同一路径。
 
 ~~~sh
 pnpm install --frozen-lockfile
 pnpm run market:local
 ~~~
 
-默认在市场仓库的上级目录查找收录表中列出的插件仓库。其他布局可用 `pnpm run market:local -- <包含各仓库的目录>`。构建完成后在「模块市场 → 模块市场地址」选择「本机开发市场」并保存。框架和构建命令应使用相同的 `AURABOT_DATA_DIR`，本机索引位于该目录旁的 `<目录名>.market-local`。
+构建器默认在市场仓库的上级目录查找插件仓库。其他布局可用 `pnpm run market:local <包含各仓库的目录>`。成功后，索引位于数据目录旁的 `<目录名>.market-local/market.json`。
 
-只检查某个作者仓库的预览包时，可以直接指定它生成的收录表。下面假设社区插件仓库与市场仓库平级，在市场仓库执行。
+在主框架根目录新开 PowerShell 终端，启动测试实例。已保存的 `ext.market.registryUrl` 优先于环境变量，以下示例使用未保存市场地址的测试配置。
+
+~~~powershell
+$env:AURABOT_REGISTRY_URL = 'aurabot:local-market'
+pnpm dev
+~~~
+
+打开「插件市场」检查版本。要验证 ZIP 安装，请选用没有加载同 ID 开发源码的环境。测试完成后按 Ctrl+C 退出并关闭这个终端，避免下次仍使用本机市场。
+
+#### 单仓库预览
+
+若社区插件仓库与市场仓库平级，在市场仓库运行以下命令，使用社区插件仓库生成的收录表。
 
 ~~~sh
+pnpm install --frozen-lockfile
 pnpm run build
 node lib/index.js build --registry ../dsh-aurabot-qq-market-dev-plugins/dist/registry.jsonl --artifact-dir ../dsh-aurabot-qq-market-dev-plugins/dist --out dist/preview/market.json --report dist/preview/report.md --strict
 ~~~
