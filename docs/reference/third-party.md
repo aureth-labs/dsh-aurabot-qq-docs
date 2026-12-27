@@ -81,6 +81,82 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Canvas 控制台组件与动效
+
+| 项目 | 在 Canvas 中的用途 | 许可 |
+| --- | --- | --- |
+| [AffectUI](https://github.com/flohoeller/affectui) | 适配[免费组件](https://github.com/flohoeller/affectui/tree/1bded5c55fdf6b3328ecb166d84659f5240ca257)，用于人格卡包（Cover Flow）、按钮、弹窗、分段选择和加载状态 | MIT |
+| [React Bits](https://github.com/DavidHDev/react-bits) | 适配页面入场、鼠标光晕、开关回弹、分段选择滑动、聊天发送和插件市场加载动效 | MIT + Commons Clause License Condition v1.0 |
+| [Number Flow](https://github.com/barvian/number-flow) | 通过 `@number-flow/react` 0.6.2 实现数字滚动，用于概览 Token 统计、聊天用量明细、版本号和下载进度 | MIT |
+
+Canvas 还使用了 [OpenAffectUI](https://github.com/DragonCuds/openaffectui)（MIT）的组件，供控制台和插件面板复用。该项目中部分组件改编自 AffectUI，详见[随附的第三方声明](https://github.com/aureth-labs/dsh-aurabot/blob/v2/client/openaffectui/THIRD_PARTY_NOTICES.md)。
+
+::: details AffectUI、OpenAffectUI 与 Number Flow 的 MIT 许可原文
+
+```text
+MIT License
+
+Copyright (c) 2026 Florian Höller (adfects)
+Copyright (c) 2026 DragonCuds
+Copyright (c) 2024 Maxwell Barvian
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+:::
+
+::: details React Bits 许可原文（含 Commons Clause 附加条款）
+
+```text
+MIT + Commons Clause License Condition v1.0
+
+Copyright (c) 2026 David Haz
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, and distribute the Software **as part of an application, website, or product**, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+## Commons Clause Restriction
+
+You may use this Software, including for any commercial purpose, **so long as you do not sell, sublicense, or redistribute the components themselves-whether alone, in a bundle, or as a ported version.**
+
+The same restriction covers the React Bits tools (Background Studio, Texture Lab, Shape Magic, Center Stage, Sound Lab and any tools added later) and the sounds in the sound library. **You may not sell, sublicense, or redistribute the tools or the sounds themselves, or offer the tools or a substantially similar copy of them as a hosted service-whether alone, in a bundle, or as a ported version.**
+
+What you make with the tools is yours to use. You can use exported code, images, videos, and audio files in any personal or commercial application, website, or product, including paid ones. **You may not sell or redistribute the exports on their own, either individually or as the product itself, such as a sound, texture, background, or template pack.**
+
+## No Warranty
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+:::
+
 ## 设计参考
 
 以下项目用于研究 DSH 插件机制和功能设计，没有复制其代码：

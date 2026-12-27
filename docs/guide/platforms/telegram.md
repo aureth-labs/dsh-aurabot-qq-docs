@@ -1,6 +1,6 @@
 # 接入 Telegram
 
-打开「平台 → 机器人 → 添加机器人」，选择 Telegram，再选择 `adapter-telegram`。将 BotFather 提供的 Bot Token 填入第一个输入框。初次连接时，轮询时间、重试次数和 Bot API 地址可以先沿用默认值。
+打开「全局设置 → ＋」，选择 Telegram 适配器。将 BotFather 提供的 Bot Token 填入第一个输入框。初次连接时，轮询时间、重试次数和 Bot API 地址可以先沿用默认值。
 
 <ConsoleFigure class="figure-medium" src="/console/platforms/telegram.webp" alt="在首个空框填入 Bot Token，再点「连接并继续」。无需将令牌发送到聊天窗口。" />
 

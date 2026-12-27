@@ -1,6 +1,6 @@
 # 接入 QQ
 
-在「平台 → 机器人」添加 QQ 账号。使用本机 QQ 或已有 OneBot 网关时，选择 **OneBot v11**。使用 QQ 开放平台应用时，选择 [QQ 官方开放平台](#qq-官方机器人)。已有 Satori 服务的用户可以[读取服务端账号](./satori)。
+在「全局设置 → ＋」添加 QQ 账号。使用本机 QQ 或已有 OneBot 网关时，选择 **OneBot v11**。使用 QQ 开放平台应用时，选择 [QQ 官方开放平台](#qq-官方机器人)。已有 Satori 服务的用户可以[读取服务端账号](./satori)。
 
 <ConsoleFigure class="figure-medium" src="/console/platforms/qq-protocol.webp" alt="先按账号的接入方式选协议。普通 QQ 账号和开放平台应用使用不同的配置。" />
 
@@ -27,11 +27,15 @@
 
 ## QQ 官方机器人
 
-选择「QQ 官方开放平台」后，用手机 QQ 扫码授权，或切换到手动填写，输入同一应用的 `AppID` 和 `AppSecret`。点击「连接并继续」，上线后按向导用私聊绑定主人。
+在「实时消息」点击「添加机器人」，在预填的「适配器」后输入「QQ」，选择「QQ 官方开放平台」。用手机 QQ 扫码授权后点击「下一步」，也可切换到手动填写，输入同一应用的 `AppID` 和 `AppSecret`，点击「连接并继续」。
+
+登录后可以用私聊绑定主人。点击「暂不绑定」会保留这份配置。若想放弃本次添加，在绑定前选择「取消」或按 Esc。添加第二个账号时取消，不会删除第一个账号。
 
 <ConsoleFigure class="figure-medium" src="/console/platforms/qq-official.webp" alt="手动填写时使用开放平台应用的 AppID 和 AppSecret。也可切换到手机 QQ 扫码。" />
 
-图片由适配器上传到 QQ 开放平台。若该机器人已经获准发送原生 Markdown，在对应实例开启「原生 Markdown 消息」后，模型可以使用 `<message><qq:markdown>**你好**</qq:markdown></message>`。
+图片由适配器上传到 QQ 开放平台。单聊和群聊可以直接使用 `<message><qq:markdown>**你好**</qq:markdown></message>` 发送原生 Markdown，普通文本仍按原格式发送。频道场景需获得平台邀请，详见 [QQ 开放平台说明](https://bot.q.qq.com/wiki/develop/api-v2/server-inter/message/type/markdown.html)。
+
+向导最后一步可以点「设置对话」，也可以稍后在适配器配置页展开「对话设置」。每份配置可以单独选择聊天模型、思考强度、人格、私聊等待方式和时间提示。点「恢复继承」并保存，就会继续跟随分组或全局设置。
 
 
 登录、连接或绑定遇到问题时，请按所选协议查看[QQ 登录排查](../faq)。

@@ -16,7 +16,36 @@
 
 例如，JSONL 驱动的包名是 `@aurabot-plugin/database-jsonl`，控制台显示名是「JSONL 数据库」，其他插件通过 `ctx.database` 使用它。包名标明具体实现，服务名供调用方声明依赖。
 
-在「模块市场 → 插件市场」选择「服务」，查看同类插件的名称、简述和版本。收录后可以在这里按名称检索自己的服务。
+## 声明需要先安装的插件
+
+仅依赖服务时，在 `package.json` 的 `aurabot.requires` 中列出服务名。市场会列出能提供该服务的插件。确实需要某个插件时，再用 `aurabot.requiredPlugins` 指明它的清单。例如「哔哩哔哩动态订阅」使用「网上冲浪」。
+
+```json
+{
+  "aurabot": {
+    "requires": ["bilibili", "database", "subscriptions"],
+    "requiredPlugins": [
+      "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/bilibili-browse/package.json"
+    ]
+  }
+}
+```
+
+一个仓库只收录了一个插件时，可以填写 GitHub 仓库的 HTTPS 地址。多插件仓库请使用具体的 `package.json` 文件页或对应的原始文件地址。请勿附带令牌、查询参数和片段。
+
+控制台使用市场索引解析名称。点击依赖名称会在市场里搜索对应插件，由用户决定是否安装。链接本身不会被用作下载源。安装后仍需添加配置并启用服务提供者，运行时依赖照常通过 `inject` 声明。
+
+## 选择市场分类
+
+插件在 `package.json` 的 `aurabot.category` 声明一个分类。脚本使用静态字符串声明，例如 `export const category = 'social'`。未声明分类的旧脚本归入工具。
+
+| 分类 | 字段值 | 适合的内容 |
+| --- | --- | --- |
+| 工具 | `tool` | 查询、文件处理、设备控制、控制台外观 |
+| 互动服务 | `social` | 平台接入、消息互动、订阅提醒、语音服务 |
+| 提示词 | `prompt` | 为对话提供指令或语气模板 |
+
+分类仅控制市场展示。插件的 `kind`、服务注册和权限声明保持独立。人格市场无需分类，标签仍可用来搜索。
 
 <ConsoleFigure src="/console/dev/market-services.webp" alt="选中「服务」后，结果只保留服务类模块。卡片上的「配置」表示该模块已有设置入口。" />
 
