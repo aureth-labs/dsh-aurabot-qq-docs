@@ -121,7 +121,7 @@ export function apply(ctx: Ctx) {
 
 ## 按适配器配置作用域与 AI 工具前缀
 
-<ConsoleFigure src="/console/dev/adapter-scope.webp" alt="点击「为适配器单独配置」查看可选实例。这里以沙盒机器人为例，其他未单独配置的账号继续沿用共用设置。" />
+<ConsoleFigure src="/console/dev/adapter-scope.webp" alt="以「聊天 → 单个会话」为例，选择沙盒平台和会话。未改动的项目跟随共用设置。" />
 
 - **按适配器配置作用域**：默认情况下，框架会为插件提供按适配器/机器人隔离的配置覆盖能力；若插件本身为全局服务、控制台主题，或已在内部自行区分机器人账号，请在入口导出 `export const botScoped = false`。
 - **AI 工具前缀**：所有通过 `defineTool` 或 `ctx.tool` 注册的 AI 工具在向模型暴露时都会自动加上 `aura-tool-` 前缀（已有前缀不重复叠加），避免与宿主 DeepSeek Harness 原生工具冲突。

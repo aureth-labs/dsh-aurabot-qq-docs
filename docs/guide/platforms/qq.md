@@ -1,6 +1,6 @@
 # 接入 QQ
 
-在「全局设置 → ＋」添加 QQ 账号。使用本机 QQ 或已有 OneBot 网关时，选择 **OneBot v11**。使用 QQ 开放平台应用时，选择 [QQ 官方开放平台](#qq-官方机器人)。已有 Satori 服务的用户可以[读取服务端账号](./satori)。
+在「全局设置 → 添加配置 → 添加机器人」添加 QQ 账号。使用本机 QQ 或已有 OneBot 网关时，选择 **OneBot v11**。使用 QQ 开放平台应用时，选择 [QQ 官方开放平台](#qq-官方机器人)。已有 Satori 服务的用户可以[读取服务端账号](./satori)。
 
 <ConsoleFigure class="figure-medium" src="/console/platforms/qq-protocol.webp" alt="先按账号的接入方式选协议。普通 QQ 账号和开放平台应用使用不同的配置。" />
 
@@ -8,9 +8,9 @@
 
 选择 OneBot v11 后，按运行环境选择连接方式。
 
-<ConsoleFigure class="figure-medium" src="/console/platforms/onebot-mode.webp" alt="「自动」使用内置实现接入本机 QQ。「手动」连接已经运行的 OneBot v11 服务。" />
+<ConsoleFigure class="figure-medium" src="/console/platforms/onebot-mode.webp" alt="使用本机 QQ 时选择内置协议。已有独立网关时选择「连接已有的 OneBot v11 服务」。" />
 
-**使用本机 QQ 时**，选择「自动」，按向导启动本机 QQ 并登录机器人账号。等待账号上线后再绑定主人。
+**使用本机 QQ 时**，选择「内置协议，接入本机 QQ」，按向导启动本机 QQ 并登录机器人账号。等待账号上线后再绑定主人。
 
 **使用已有网关时**，先在网关登录 QQ，再填写正向 WebSocket 地址和网关设置的访问令牌。填写机器人 QQ 号后，框架会核对登录账号。
 
@@ -27,7 +27,7 @@
 
 ## QQ 官方机器人
 
-在「实时消息」点击「添加机器人」，在预填的「适配器」后输入「QQ」，选择「QQ 官方开放平台」。用手机 QQ 扫码授权后点击「下一步」，也可切换到手动填写，输入同一应用的 `AppID` 和 `AppSecret`，点击「连接并继续」。
+在「实时消息」点击「添加机器人」，搜索「QQ」，选择「QQ 官方开放平台」。用手机 QQ 扫码授权后点击「下一步」，也可切换到手动填写，输入同一应用的 `AppID` 和 `AppSecret`，点击「连接并继续」。
 
 登录后可以用私聊绑定主人。点击「暂不绑定」会保留这份配置。若想放弃本次添加，在绑定前选择「取消」或按 Esc。添加第二个账号时取消，不会删除第一个账号。
 

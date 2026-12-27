@@ -4,14 +4,14 @@
 
 ## Node.js 与 pnpm {#node-js}
 
-开发主框架、编写插件或构建文档时，从 [Node.js 官网](https://nodejs.org/zh-cn/download)安装 22.18 或更高版本，再安装 [pnpm](https://pnpm.io/zh/installation)。本地推荐使用 pnpm 12.x，不锁定具体版本。在仓库根目录检查版本。
+开发主框架、编写插件或构建文档时，从 [Node.js 官网](https://nodejs.org/zh-cn/download)安装 22.22.0 或更高版本，再安装 [pnpm](https://pnpm.io/zh/installation)。本地推荐使用 pnpm 12.x，不锁定具体版本。在仓库根目录检查版本。
 
 ~~~sh
 node --version
 pnpm --version
 ~~~
 
-版本正确后，按[从源码运行](./install-aurabot#source)的步骤获取主框架。
+版本正确后，按[从源码运行](../dev/develop-framework#source)的步骤获取主框架。
 
 ## Python {#python}
 

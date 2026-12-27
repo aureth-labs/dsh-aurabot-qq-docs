@@ -13,23 +13,7 @@
   font: 700 clamp(42px, 6vw, 68px)/1.12 var(--vp-font-family-base);
   letter-spacing: -.045em;
 }
-.home-mark {
-  display: inline-flex;
-  width: .86em;
-  height: .86em;
-  border-radius: 32%;
-  background: #3e599c;
-  justify-content: center;
-  align-items: center;
-  gap: .13em;
-}
-.home-mark::before, .home-mark::after {
-  content: "";
-  width: .09em;
-  height: .29em;
-  border-radius: .1em;
-  background: white;
-}
+.docs-home .docs-glyph { width: 1em; height: 1em; margin: 0; }
 .docs-home p { margin: 20px 0 26px; color: var(--vp-c-text-2); line-height: 1.8; text-wrap: balance; }
 .docs-home a {
   display: inline-flex;
@@ -38,10 +22,10 @@
   padding: 12px 25px;
   font-weight: 600;
   border-radius: 999px;
-  color: white;
-  background: #3e599c;
+  color: var(--acc-ink);
+  background: var(--acc-fill);
 }
-.docs-home a:hover { background: #304982; }
+.docs-home a:hover { background: var(--acc); }
 .docs-home img {
   display: block;
   width: min(100%, 910px);

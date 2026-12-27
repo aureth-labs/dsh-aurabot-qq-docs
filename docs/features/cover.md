@@ -33,7 +33,7 @@
 
 打开「声音」，先选已导入的音色。第一次试唱可保留自动定变调，听过结果后再调整。
 
-<ConsoleFigure src="/console/features/cover-key.webp" alt="① 选择音色。② 核对自动定变调。下方可设置语音条时长和截取位置。" />
+<ConsoleFigure src="/console/features/cover-key.webp" alt="选择音色。核对自动定变调。下方可设置语音条时长和截取位置。" />
 
 ## 触发方式
 

@@ -2,7 +2,7 @@
 
 从模块市场安装社区插件「语音点歌」，在插件配置中选择来源和指令设置。机器人通过 `shangxue_playmusic_search` 查找歌曲，再用 `shangxue_playmusic_sendsong` 提交发送任务。可提供网易云歌曲 ID 或哔哩哔哩 BV 号，减少同名歌曲选错的机会。
 
-<ConsoleFigure src="/console/features/music-search.webp" alt="① 搜索「语音点歌」。② 核对插件来源和所需权限，再安装并启用。" />
+<ConsoleFigure src="/console/features/music-search.webp" alt="搜索「语音点歌」。核对插件来源和所需权限，再安装并启用。" />
 
 发送工具先返回任务结果，下载、转码和投递在后台继续。确认最终效果时，到发起请求的会话查看语音消息。若只收到受理提示，检查音源是否可访问、FFmpeg 是否可用，以及适配器能否投递语音。
 

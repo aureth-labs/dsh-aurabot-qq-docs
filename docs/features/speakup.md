@@ -4,7 +4,7 @@
 
 「主动私聊」用于让机器人在合适的时候主动联系已绑定的主人。先连接机器人并用该账号的私聊验证码完成绑定。在控制台查看主动私聊设置，调整适合接收消息的时段，再用已上线的机器人试发。
 
-<ConsoleFigure src="/console/features/proactive-bot.webp" alt="在「联系主人的机器人」中选择发送账号，再展开下方的推送策略。列表为空时，先检查连接和主人绑定。" />
+<ConsoleFigure src="/console/features/proactive-bot.webp" alt="在「联系主人的机器人」中选择发送账号，保存后再试发。列表为空时，先检查连接和主人绑定。" />
 
 ## 提醒、监督和精确预约
 
@@ -24,7 +24,7 @@
 
 打开「内置插件 → 自主计划 → 节奏与预算」。如果只想避开夜间消息，可以先调整安静时段，再观察实际发送时间。
 
-<ConsoleFigure src="/console/features/plans-budget.webp" alt="① 选择作息预设。② 核对安静时段的起止时间。中间的任务数和步数控制后台工作量。" />
+<ConsoleFigure src="/console/features/plans-budget.webp" alt="选择作息预设。核对计划间隔、每日轮数和每轮的工作量。" />
 
 排查时先确认接收账号，再看插件日志和平台回执。要调整收到消息后的普通回应，见[聊天触发与回复](./chat)。
 

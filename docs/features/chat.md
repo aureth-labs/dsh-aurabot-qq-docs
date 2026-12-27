@@ -28,7 +28,7 @@
 
 打开「共用设置 → 群聊通用设置」。如果希望机器人只在被叫到后继续聊，可以关闭「没人叫时主动插话」，保留「聊起来后继续回应」。
 
-<ConsoleFigure src="/console/features/chat-followup.webp" alt="① 控制是否主动加入新话题。② 控制参与对话后是否继续接话。下方还可限制连续接话次数。" />
+<ConsoleFigure src="/console/features/chat-followup.webp" alt="控制是否主动加入新话题。控制参与对话后是否继续接话。下方还可限制连续接话次数。" />
 
 ## 减少机器人互相接话
 
@@ -46,7 +46,7 @@
 - **多步骤回复**。工具步骤前后的文本可以分别发送。工具执行结果和真实平台回执决定后续回复内容。
 - **文件**。发文件相关的限制集中在聊天配置页，图片也计入文件大小限制。
 
-<ConsoleFigure src="/console/features/chat-triggers.webp" alt="① 响应群内提及。② 响应引用。两项可以分别开启，例如只响应明确的 @。" />
+<ConsoleFigure src="/console/features/chat-triggers.webp" alt="响应群内提及。响应引用。两项可以分别开启，例如只响应明确的 @。" />
 
 调试一次回复时，先看消息有没有进入当前会话，再确认触发条件。如果只有主人私聊能用，优先检查目标群是否已放行。
 

@@ -4,7 +4,7 @@
 
 进入「内置插件 → 表情包」。想让机器人使用已有表情，可以调整自动配图概率。要从新消息中收藏图片，再分别检查群聊和私聊的收藏范围。
 
-<ConsoleFigure src="/console/features/sticker-collect.webp" alt="① 调整回复时使用表情包的概率。② 开启收藏后，再选择允许的消息来源。" />
+<ConsoleFigure src="/console/features/sticker-collect.webp" alt="调整回复时使用表情包的概率。开启收藏后，再选择允许的消息来源。" />
 
 ## 纠正一张表情
 

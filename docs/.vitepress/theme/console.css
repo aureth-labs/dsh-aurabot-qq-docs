@@ -1,49 +1,7 @@
 @import "./home.css";
 @import "./figures.css";
-
-:root {
-  --ab-radius: 12px;
-  --ab-ease: cubic-bezier(.22,1,.36,1);
-  --vp-font-family-base: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-  --vp-c-bg: #f6f7f5;
-  --vp-c-bg-alt: #f2f3ef;
-  --vp-c-bg-soft: #f0f2ee;
-  --vp-c-bg-elv: #fff;
-  --vp-c-text-1: #182220;
-  --vp-c-text-2: #4e5e59;
-  --vp-c-text-3: #64746e;
-  --vp-c-divider: #dce1dc;
-  --vp-c-brand-1: #166858;
-  --vp-c-brand-2: #237360;
-  --vp-c-brand-3: #256b5d;
-  --vp-c-brand-soft: rgb(55 135 112 / 10%);
-  --vp-button-brand-bg: #203a32;
-  --vp-button-brand-hover-bg: #245742;
-  --vp-button-brand-text: #fff;
-  --vp-home-hero-name-color: var(--vp-c-brand-1);
-  --vp-sidebar-bg-color: var(--vp-c-bg-alt);
-  --vp-code-block-bg: var(--vp-c-bg-soft);
-}
-
-.dark {
-  --vp-c-bg: #151917;
-  --vp-c-bg-alt: #141815;
-  --vp-c-bg-soft: #232a25;
-  --vp-c-bg-elv: #1d2320;
-  --vp-c-text-1: #edf1ea;
-  --vp-c-text-2: #bfcbc1;
-  --vp-c-text-3: #a2afa7;
-  --vp-c-divider: #363f39;
-  --vp-c-brand-1: #96d6bf;
-  --vp-c-brand-2: #75bda4;
-  --vp-c-brand-3: #437863;
-  --vp-c-brand-soft: rgb(96 190 151 / 14%);
-  --vp-button-brand-bg: #a4d6bd;
-  --vp-button-brand-hover-bg: #bde8ce;
-  --vp-button-brand-text: #16271d;
-  --vp-button-brand-hover-text: #16271d;
-}
-
+@import "./webui/canvas.css";
+@import "./palette.css";
 
 .VPNavBar .content-body, .VPNavBar:not(.home) .wrapper {
   background: color-mix(in srgb, var(--vp-c-bg) 92%, transparent);
@@ -65,6 +23,8 @@
 .VPSidebarItem.is-active > .item > .indicator { background: var(--vp-c-brand-1); transition: background-color 120ms ease-out; }
 .close-directory { display: none; }
 @media (max-width: 959px) {
+  /* A filtered ancestor would anchor the fixed theme picker to the right side of the nav. */
+  .VPNavBar .content-body { backdrop-filter: none; background: transparent; }
   .close-directory { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 0 8px; color: var(--vp-c-text-2); }
   .close-directory span { font-size: 21px; }
 }
@@ -88,4 +48,16 @@ body, .VPSidebar, .VPNavBar, .figure-trigger {
     100% { mask-image: linear-gradient(to right, black, black); }
   }
   .vp-doc div[class*="language-"] pre { animation: code-scroll-edge linear; animation-timeline: scroll(self x); }
+}
+
+.install-aurabot .vp-doc .language-text .lang { display: none; }
+.install-aurabot .vp-doc .language-text button.copy { opacity: 1; }
+.install-aurabot .vp-doc .language-text pre code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-right: 60px;
+  min-width: 0;
+}
+@media (min-width: 768px) {
+  .install-aurabot .vp-doc .language-text pre code { font-size: 12px; }
 }

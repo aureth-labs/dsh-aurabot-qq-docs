@@ -5,11 +5,13 @@
   "license": "MIT",
   "description": "AuraBot 文档站（VitePress）",
   "scripts": {
+    "sync:webui": "node scripts/sync-webui.mjs",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs"
   },
   "devDependencies": {
+    "preact": "^10.29.8",
     "vitepress": "^1.6.4"
   },
   "devEngines": {

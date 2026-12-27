@@ -6,19 +6,23 @@
 部分社区插件从 GitHub Releases 下载。若下载超时，请确认运行 AuraBot 的设备能访问 GitHub 和发布附件。使用代理时，可开启虚拟网卡（TUN）模式，让下载进程也走代理。
 :::
 
-在 AuraBot 工作台打开「模块市场」，选择「插件市场」，搜索插件的显示名称或完整包名。安装前查看来源、版本、平台要求和依赖；两个插件可以使用相同的中文显示名，完整的 `@scope/name` 能区分它们。
+在 AuraBot 工作台打开「插件市场」，搜索插件的显示名称或完整包名。安装前查看来源、版本、平台要求和依赖；两个插件可以使用相同的中文显示名，完整的 `@scope/name` 能区分它们。
 
 插件列表每页最多显示 **30 个**。列表上方和下方都可以翻页，点击页码能直接跳转。搜索、筛选或修改排序后会回到第一页，搜索范围包括所有页。需要查找提供某项服务的插件时，可以输入 `service:tts` 或 `service:bilibili`。
 
-<ConsoleFigure src="/console/guide/market.webp" alt="① 输入名称或按分类筛选。② 核对卡片上的作者、版本和权限后，再点「安装」。" />
+<ConsoleFigure src="/console/guide/market.webp" alt="输入名称或按分类筛选。核对卡片上的作者、版本和权限后，再点「安装」。" />
 
 安装后进入对应配置页，填写所需参数，保存并启用。插件依赖的服务需要先就绪。自定义配置面板位于设置区；注册了应用页面的插件还会出现在工作台。
 
-找不到配置入口时，打开「插件 → 已安装」，核对插件是否启用。安全模式开启时，用户安装的模块不会加载。
+找不到配置入口时，打开「依赖管理」，核对插件是否启用。安全模式开启时，用户安装的模块不会加载。
 
-<ConsoleFigure src="/console/guide/safe-mode.webp" alt="先检查安全模式的状态。图中本机的模块目录已遮盖。" />
+<ConsoleFigure src="/console/guide/safe-mode.webp" alt="在「依赖管理」核对模块的加载状态。图中为示例目录。" />
 
-若安装下载失败，检查全局设置里的 GitHub 镜像配置和下载地址。编写、构建及收录自己的插件见[模板结构](../dev/anatomy)和[发布到市场](../dev/market-publish)。
+若安装下载失败，核对下载地址及「插件配置 → Clash」中的「GitHub 镜像加速」开关。
+
+<ConsoleFigure src="/console/guide/add-github.webp" alt="Clash 的「插件配置」中可选择代理模式并检查 GitHub 镜像加速。" />
+
+编写、构建及收录自己的插件见[模板结构](../dev/anatomy)和[发布到市场](../dev/market-publish)。
 
 ## 更新社区插件
 

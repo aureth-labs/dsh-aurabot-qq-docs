@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, watch } from 'vue'
 import { useData, useRoute, withBase } from 'vitepress'
+import WebUiGraphic from './components/WebUiGraphic.vue'
+import ThemePicker from './components/ThemePicker.vue'
 import DefaultTheme from 'vitepress/theme'
 
 const route = useRoute()
@@ -30,6 +32,9 @@ watch(() => route.path, async (_path, _previous, onCleanup) => {
 
 <template>
   <DefaultTheme.Layout>
+    <template #layout-top><WebUiGraphic background /></template>
+    <template #nav-bar-title-before><WebUiGraphic favicon /></template>
+    <template #nav-bar-content-after><ThemePicker /></template>
     <template #doc-before>
       <a v-if="section" class="doc-section-link" :href="withBase(section.link)">{{ section.text }}</a>
     </template>

@@ -1,3 +1,5 @@
+import { paint } from './theme/paint'
+import { presets } from './theme/webui/presets'
 import { defineConfig } from 'vitepress'
 
 const guide = [
@@ -89,7 +91,12 @@ export default defineConfig({
   base: '/dsh-aurabot-qq-docs/',
   cleanUrls: true,
   lastUpdated: true,
-  appearance: true,
+  markdown: { codeCopyButtonTitle: '复制到剪贴板' },
+  appearance: false,
+  head: [
+    ['link', { rel: 'icon', href: 'data:,' }],
+    ['script', {}, '(' + paint.toString() + ')(' + JSON.stringify(presets.map(p => p.accent)) + ')'],
+  ],
 
   themeConfig: {
     nav: [
@@ -147,7 +154,6 @@ export default defineConfig({
 
     outline: { level: [2, 3], label: '本页目录' },
     docFooter: { prev: '上一篇', next: '下一篇' },
-    darkModeSwitchLabel: '主题',
     returnToTopLabel: '回到顶部',
     sidebarMenuLabel: '目录',
   },

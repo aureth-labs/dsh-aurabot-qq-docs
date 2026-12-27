@@ -28,13 +28,13 @@
 
 AuraBot 中的模型配置读取 DSH 的提供商列表。先在 DSH 中验证请求，再调整 AuraBot 的模型选择。
 
-<ConsoleFigure src="/console/guide/model-default.webp" alt="在「全局设置」里，① 调整思考强度，② 选择聊天模型。选择「跟随 DSH 默认」可沿用宿主设置。" />
+<ConsoleFigure src="/console/guide/model-default.webp" alt="在「全局设置」调整思考强度和聊天模型。选择「跟随 DSH 默认」可沿用宿主设置。" />
 
 ## 私聊和群聊用不同模型
 
 打开「内置插件 → 模型」，先核对机器人名称，再给私聊和群聊分别选择模型。只改群聊时，私聊可以继续跟随全局设置。
 
-<ConsoleFigure src="/console/guide/model-scope.webp" alt="① 私聊默认模型。② 群聊默认模型。图中两项都跟随全局设置。" />
+<ConsoleFigure src="/console/guide/model-scope.webp" alt="私聊和群聊可分别指定默认模型，图中两项都跟随全局设置。" />
 
 ## 给不同群分配角色
 

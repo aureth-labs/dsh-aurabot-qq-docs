@@ -6,7 +6,7 @@
 
 <ConsoleFigure src="/console/guide/commands.webp" alt="在「控制台 → 管理功能」选择「聊天命令」。右侧显示谁能使用这条指令。" />
 
-指令没有响应时，先看「全局设置 → 称呼与指令」中的前缀，再核对发言人的权限。
+指令没有响应时，先看「全局设置 → 指令」中的前缀，再核对发言人的权限。
 
 <ConsoleFigure src="/console/guide/command-prefix.webp" alt="按列表中的前缀调用指令。例如前缀为 / 时，指令名 ping 对应 /ping。" />
 
