@@ -9,10 +9,27 @@
 .console-figure figcaption {
   margin-top: 8px; color: var(--vp-c-text-2); font-size: 14px; line-height: 1.8;
 }
-.figure-dialog { position: fixed; inset: 0; margin: auto; width: max-content; max-width: calc(100vw - 24px); max-height: 96dvh; padding: 0; overflow: hidden; border: 1px solid var(--vp-c-divider); border-radius: 14px; background: var(--vp-c-bg-elv); color: var(--vp-c-text-1); }
-.figure-dialog::backdrop { background: rgb(12 18 16 / 78%); }
+.figure-dialog {
+  position: fixed; inset: 0; margin: 0; padding: 0; overflow: hidden; border: 0;
+  width: 100vw; height: 100dvh; max-width: none; max-height: none;
+  background: transparent; color: var(--vp-c-text-1);
+}
+.figure-dialog::backdrop { background: rgb(8 12 20 / 92%); }
 html:has(.figure-dialog[open]) { overflow: hidden; }
-.figure-viewer { max-width: calc(100vw - 28px); }
-.figure-viewer button { display: block; margin-left: auto; padding: 0 16px; height: min(44px, 10dvh); }
-.figure-viewer button:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: -4px; }
-.figure-viewer img { display: block; width: 100%; height: auto; }
+.figure-viewer { display: flex; flex-direction: column; height: 100%; }
+.figure-tools {
+  display: flex; align-self: center; gap: 4px; background: var(--vp-c-bg-elv);
+  margin: max(env(safe-area-inset-top), 8px) 0 8px; border-radius: 12px;
+}
+.figure-tools button { min-width: 46px; padding: 0 14px; height: 46px; font-variant-numeric: tabular-nums; }
+.figure-tools button:disabled { opacity: .4; }
+.figure-tools button:last-child { border-left: 1px solid var(--vp-c-divider); }
+.figure-tools button:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: -4px; }
+.figure-stage {
+  flex: 1; min-height: 0; container-type: size; display: grid; place-items: center;
+  overflow: hidden; touch-action: none; user-select: none; cursor: zoom-in;
+}
+.figure-stage.enlarged { cursor: grab; }
+.figure-stage.enlarged:active { cursor: grabbing; }
+.figure-stage .guide-image { pointer-events: none; }
+.figure-stage img { display: block; width: 100%; height: auto; }

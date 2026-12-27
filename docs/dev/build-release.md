@@ -31,9 +31,7 @@ pnpm run dry-run
 模板的自动回复示例有自己的依赖和锁文件。完成根目录安装后，如果想单独运行示例测试，可在插件仓库根目录执行以下命令。
 
 ~~~sh
-pnpm --dir examples/auto-reply install --frozen-lockfile
-pnpm --dir examples/auto-reply run check
-pnpm --dir examples/auto-reply test
+pnpm run check:example
 ~~~
 
 用到数据库类型扩展时，将 `minato` 和 `cordis` 的开发版本与主框架对齐。在扩展 `declare module 'minato'` 前可用 `import type {} from 'minato'` 引入原声明。
@@ -51,19 +49,23 @@ pnpm --dir examples/auto-reply test
 
 模板仓库向 `main` 推送插件、工作流、构建脚本或相关依赖配置变更时，GitHub Actions 会检查 `modules/` 下所有带 `package.json` 的非隐藏插件目录。只改一个插件，也会检查其余插件。
 
-- **示例**位于 `examples/auto-reply/`，默认不加载、不构建、不发布。只改 `examples/` 不会触发发布。新模板的 `modules/` 里只有用于保留空目录的 `.gitkeep`，没有插件时发布脚本会跳过上传。
+- **示例**位于 `examples/auto-reply/`，单独安装依赖、检查类型、构建并测试，不参与插件加载或发行。新模板的 `modules/` 里只有用于保留空目录的 `.gitkeep`，没有插件时发布脚本会跳过上传。
 - **准备发布的插件**使用与 GitHub 仓库所有者一致的包名前缀，例如 `alice/my-bots` 中使用 `@alice/weather`。清单中的 `private: true` 不能阻止 GitHub Release。
-- **判断是否已发布**时，工作流核对 `.aurabot/versions.json` 中的包名、版本、当前仓库的附件地址、大小和 SHA-256 格式。新模板的发布记录为空。
+- **版本号未变**也会重新构建和替换当前版本的 Release。其他版本的 Release 和已有 Git 标签保持不变。查看 Release 说明里的 Source 提交号可以定位实际构建源码。
 
 旧仓库如果仍在 `modules/auto-reply/` 保留未经修改的模板示例，可以把它移到 `examples/auto-reply/`，再运行 `pnpm install`，一并提交目录和锁文件变更。已改成自己插件的目录请保留。
 
 ## GitHub Actions 发布
 
-Release 检出插件仓库和主框架 `v2`，将后者放在 `.aurabot/framework`，把绝对路径写入 `AURABOT_FRAMEWORK_DIR`。工作流依次安装主框架和插件仓库的锁定依赖，检查类型、执行测试并构建所有插件。需要复现时，可在安装主框架的步骤中找到实际使用的提交号。
+模板与社区插件仓库共用[市场发布工作流](https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/blob/main/.github/workflows/plugin-release.yml)。PR 只做检查和打包，向 `main` 推送插件源码或在 `main` 手动运行 Release 才会发布。
 
-`pnpm run dry-run` 在本地生成 ZIP。工作流使用 `--check-unchanged` 重新打包版本未变化的插件，只上传缺少有效发布记录的版本。本地 `dry-run` 会打包全部插件，不代表正式上传名单。发行包里的 `aurabot` 由宿主提供，无需打包主框架源码。后端入口通常为 `lib/index.js`，有自定义面板的插件还需要 `dist/panel.js`。
+工作流检出插件仓库和主框架 `v2`，将后者放在 `.aurabot/framework`，把绝对路径写入 `AURABOT_FRAMEWORK_DIR`。工作流依次安装主框架和插件仓库的锁定依赖，检查类型、执行测试并构建所有插件。需要复现时，可在安装主框架的步骤中找到实际使用的提交号。
 
-发行前核对 ZIP 的 `package.json`、入口、README 和 LICENSE。模板的发布脚本根据插件版本生成 Release 产物，并把下载地址、大小和 SHA-256 写入仓库根目录的 `.aurabot/versions.json`。更新插件时递增该插件的版本号。详见[市场收录](./market-publish)。
+本地运行 `pnpm run preflight` 一次完成类型检查、测试和试打包。在模板仓库中，它还会运行 `pnpm run check:example`，单独验证示例插件。只需生成 ZIP 时可运行 `pnpm run dry-run`。两条命令都不会发布。
+
+发行包里的 `aurabot` 由宿主提供，无需打包主框架源码。后端入口通常为 `lib/index.js`，有自定义面板的插件还需要 `dist/panel.js`。
+
+发行前核对 ZIP 的 `package.json`、入口、README 和 LICENSE。模板的发布脚本根据插件版本生成 Release 产物，并把下载地址、大小和 SHA-256 写入仓库根目录的 `.aurabot/versions.json`。上传的草稿附件通过大小和摘要校验后，工作流删除同版本的旧 Release 并发布新包。请为需要提醒用户升级的改动递增版本号，同版本重建不会改变客户端的版本比较结果。详见[市场收录](./market-publish)。
 
 ## 核对市场里的版本
 
