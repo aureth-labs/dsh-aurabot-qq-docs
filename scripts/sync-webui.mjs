@@ -37,6 +37,15 @@ files.set('canvas.css', [
   part('client/core/ui/visuals.css', '.ab-root > .ab-pointer-layer', '.ab-root .ab-feedback {'),
   part('client/tabs/appearance/panel.css', '.ab-root .window-mini {', '.ab-root .canvas-effects.window-card'),
 ].join('\n\n'))
+// Pages-specific adaptations must survive a refresh of the vendored components.
+files.set("core/ui/CanvasArtwork.tsx", files.get("core/ui/CanvasArtwork.tsx")
+  .replace("if (++index % cycle === 0) reverse = !reverse", "if (++index % cycle === 0) reverse = Math.random() < .5")
+  .replace("    const idle = artworkIdle", "    const visibility = () => {\n      if (document.hidden) motion?.pause()\n      else motion?.play()\n    }\n    document.addEventListener('visibilitychange', visibility)\n    const idle = artworkIdle")
+  .replace("      idle.dispose()", "      document.removeEventListener('visibilitychange', visibility)\n      idle.dispose()")
+  .replace("  const ref = React.useRef(null)\n  React.useEffect(() => {", "  const ref = React.useRef(null)\n  const [quiet, setQuiet] = React.useState(false)\n  React.useEffect(() => {\n    const preference = matchMedia('(prefers-reduced-motion: reduce)')\n    const sync = () => setQuiet(preference.matches)\n    sync()\n    preference.addEventListener('change', sync)\n    return () => preference.removeEventListener('change', sync)\n  }, [])\n  React.useEffect(() => {")
+  .replace("if (!root || !box.animate || matchMedia", "if (quiet || !root || !box.animate || matchMedia")
+  .replace("  }, [accent, dark])", "  }, [accent, dark, quiet])")
+)
 for (const [file, content] of files) {
   const target = join(output, file)
   mkdirSync(dirname(target), { recursive: true })

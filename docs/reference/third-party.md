@@ -85,7 +85,7 @@ SOFTWARE.
 | --- | --- | --- |
 | [AffectUI](https://github.com/flohoeller/affectui) | 适配[免费组件](https://github.com/flohoeller/affectui/tree/1bded5c55fdf6b3328ecb166d84659f5240ca257)，用于人格卡包（Cover Flow）、按钮、弹窗、分段选择和加载状态 | MIT |
 | [React Bits](https://github.com/DavidHDev/react-bits) | 适配页面入场、鼠标光晕、开关回弹、分段选择滑动、聊天发送和插件市场加载动效 | MIT + Commons Clause License Condition v1.0 |
-| [Number Flow](https://github.com/barvian/number-flow) | 通过 `@number-flow/react` 0.6.2 实现数字滚动，用于概览 Token 统计、聊天用量明细、版本号和下载进度 | MIT |
+| [Number Flow](https://github.com/barvian/number-flow) | 控制台与插件市场使用 `@number-flow/react` 0.6.2 展示用量、搜索结果数和下载进度，文档截图查看器使用 `@number-flow/vue` 0.5.2 展示缩放百分比 | MIT |
 
  [OpenAffectUI](https://github.com/DragonCuds/openaffectui)（MIT）组件供控制台和插件面板复用。部分组件改编自 AffectUI，详见[随附的第三方声明](https://github.com/aureth-labs/dsh-aurabot/blob/v2/client/openaffectui/THIRD_PARTY_NOTICES.md)。
 

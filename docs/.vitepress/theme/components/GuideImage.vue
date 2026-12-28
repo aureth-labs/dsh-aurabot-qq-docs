@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { withBase } from 'vitepress'
 import { getCallouts } from '../callouts'
 
 const props = defineProps<{ src: string; alt: string }>()
+const image = ref<HTMLImageElement>()
+const loaded = ref('')
+onMounted(() => { if (image.value?.complete) loaded.value = props.src })
 const layout = computed(() => {
   const shot = getCallouts(props.src)
   if (!shot) return
@@ -19,8 +22,8 @@ const layout = computed(() => {
 </script>
 
 <template>
-  <span class="guide-image">
-    <img :src="withBase(src)" :alt="alt" :width="layout?.width" :height="layout?.height" loading="lazy" decoding="async" />
+  <span class="guide-image" :class="{ pending: loaded !== src }">
+    <img ref="image" @load="loaded = src" @error="loaded = src" :src="withBase(src)" :alt="alt" :width="layout?.width" :height="layout?.height" loading="lazy" decoding="async" />
     <svg v-if="layout" aria-hidden="true" :viewBox="`0 0 ${layout.width} ${layout.height}`" fill="#ef241a">
       <g v-for="(step, index) in layout.steps" :key="index">
         <rect :x="step.x" :y="step.y" :width="step.w" :height="step.h" :rx="layout.radius / 2"
@@ -36,4 +39,7 @@ const layout = computed(() => {
 <style scoped>
 .guide-image { display: block; position: relative; }
 svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+img { transition: opacity var(--motion-change) var(--motion-ease); }
+.pending { background: var(--sunk); }
+.pending img { opacity: .5; }
 </style>

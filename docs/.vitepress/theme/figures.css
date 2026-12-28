@@ -31,5 +31,5 @@ html:has(.figure-dialog[open]) { overflow: hidden; }
 }
 .figure-stage.enlarged { cursor: grab; }
 .figure-stage.enlarged:active { cursor: grabbing; }
-.figure-stage .guide-image { pointer-events: none; }
+.figure-stage .guide-image svg { pointer-events: none; }
 .figure-stage img { display: block; width: 100%; height: auto; }

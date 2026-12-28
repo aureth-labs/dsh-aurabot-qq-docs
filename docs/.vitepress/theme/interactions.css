@@ -1,0 +1,84 @@
+#VPSidebarNav { position: relative; isolation: isolate; }
+#VPSidebarNav::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: 0 auto auto 0;
+  width: var(--row-w);
+  height: var(--row-h);
+  border-radius: 7px;
+  transform: translate3d(var(--row-x),var(--row-y),0);
+  background: color-mix(in srgb, var(--acc) 7%, transparent);
+  opacity: 0;
+  transition: opacity var(--motion-hover);
+}
+#VPSidebarNav[data-hover]::before {
+  opacity: 1;
+  transition: transform var(--motion-change) var(--motion-ease), opacity var(--motion-hover),
+    width var(--motion-hover), height var(--motion-hover);
+}
+.ab-root .VPSidebar {
+  transition: width var(--motion-change) var(--motion-ease), transform var(--motion-change) var(--motion-ease),
+    opacity var(--motion-hover), background-color var(--motion-hover);
+}
+@media (min-width: 960px) {
+  .VPContent.has-sidebar, .VPNavBar.has-sidebar .content { transition: padding-left var(--motion-change) var(--motion-ease); }
+}
+@supports (interpolate-size: allow-keywords) {
+  #VPSidebarNav .VPSidebarItem > .items {
+    display: block;
+    height: auto;
+    overflow: clip;
+    interpolate-size: allow-keywords;
+    transition: height var(--motion-change) var(--motion-ease), visibility var(--motion-change);
+  }
+  #VPSidebarNav .VPSidebarItem.collapsed > .items { visibility: hidden; height: 0; }
+}
+.picker-enter-active, .picker-leave-active {
+  transform-origin: 88% 0;
+  transition: opacity var(--motion-hover), scale var(--motion-change) var(--motion-spring), translate var(--motion-change) var(--motion-ease);
+}
+.picker-leave-active { pointer-events: none; }
+.picker-enter-from, .picker-leave-to { opacity: 0; scale: .94; translate: 0 -7px; }
+.docs-modes {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+}
+.docs-modes button { padding-inline: 6px; white-space: nowrap; }
+.docs-modes button[aria-pressed=true] { background: transparent; }
+.docs-modes::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 3px auto 3px 3px;
+  width: calc((100% - 6px) / 3);
+  background: var(--mode-fill);
+  border-radius: 8px;
+  transition: translate var(--motion-change) var(--motion-spring), scale var(--motion-change) var(--motion-spring);
+}
+.docs-modes[data-mode=dark]::before { translate: 100%; }
+.docs-modes[data-mode=system]::before { translate: 200%; }
+.docs-modes:active::before { scale: 1.08 .93; }
+html[data-ab-palette] :is(body,.VPSidebar,.VPNavBar,.figure-trigger) { transition: none; }
+.figure-dialog[open]::backdrop, .VPLocalSearchBox .backdrop { animation: veil-in var(--motion-change) both; }
+.figure-dialog[data-closing]::backdrop { animation: veil-out var(--motion-change) both; }
+@keyframes veil-in { from { opacity: 0; } }
+@keyframes veil-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .figure-dialog::backdrop { animation: none !important; } }
+.figure-tools button:nth-child(2) { min-width: 78px; }
+.figure-tools button:hover:enabled { color: var(--acc); }
+.figure-stage { cursor: zoom-out; }
+.figure-stage .guide-image { cursor: zoom-in; }
+.figure-stage.enlarged .guide-image { cursor: grab; }
+.figure-stage.enlarged:active .guide-image { cursor: grabbing; }
+.VPLocalSearchBox[inert] { pointer-events: none; }
+.VPLocalSearchBox[inert] .backdrop { animation: veil-out var(--motion-change) both; }
+@media (max-width: 420px) {
+  #docs-palette { padding: 14px; }
+  .docs-modes { flex: 1; }
+  .docs-modes button { padding-inline: 3px; }
+}
