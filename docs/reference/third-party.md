@@ -169,6 +169,19 @@ SOFTWARE.
 | dsh-fish-memory | 记忆组织方式 |
 | [Emotionana](https://github.com/Emotionana) 的 persona-memory | 人物画像、群印象、分层记忆和人物关系 |
 
+### 视频理解与网上冲浪
+
+AuraBot 的视频处理和「网上冲浪」参考了以下项目的交互与取样方法。分镜、选帧、字幕对齐和工具接口由 AuraBot 自行实现，未打包这些插件的源码、模型或视频素材。表中许可指对应的上游项目。
+
+| 项目 | 设计参考 | 上游许可 |
+| --- | --- | --- |
+| [SAOS-3624/dsh-video-storyboard](https://github.com/SAOS-3624/dsh-video-storyboard) | 编号分镜与时间清单对应，按片段回看 | [Apache-2.0](https://github.com/SAOS-3624/dsh-video-storyboard/blob/HEAD/LICENSE) |
+| [QiuYeDx/dsh-bili-eyes](https://github.com/QiuYeDx/dsh-bili-eyes) | 区分普通视频和文字密集的录屏，放大局部细节 | [MIT](https://github.com/QiuYeDx/dsh-bili-eyes/blob/HEAD/LICENSE) |
+| [superZZZ101/bili-lite](https://github.com/superZZZ101/bili-lite) | 按时间顺序将多帧排成网格，长视频分多张图阅读 | [MIT](https://github.com/superZZZ101/bili-lite/blob/HEAD/LICENSE) |
+| [c1overzz/dsh-bili-scroll](https://github.com/c1overzz/dsh-bili-scroll) 与 [holoiallo 分支](https://github.com/holoiallo/dsh-bili-scroll) | 结合平台字幕和进度条预览，减少自动浏览的开销 | [MIT](https://github.com/c1overzz/dsh-bili-scroll/blob/HEAD/LICENSE) |
+| [Sacredbluedragon/dsh-bili-watch](https://github.com/Sacredbluedragon/dsh-bili-watch) | 将字幕、画面文字识别和语音转写分开调用 | [MIT](https://github.com/Sacredbluedragon/dsh-bili-watch/blob/HEAD/LICENSE) |
+| [icyaaaww/dsh-bili-vision](https://github.com/icyaaaww/dsh-bili-vision) | 保留画面的实际时间，区分文字材料与视觉解读 | [MIT](https://github.com/icyaaaww/dsh-bili-vision/blob/HEAD/LICENSE) |
+
 ## 随框架提供的代码与模型
 
 [平台协议说明](https://github.com/aureth-labs/dsh-aurabot/blob/v2/packages/adapters/PROTOCOLS.md)记录了上游版本和适配方式。下表链接到对应目录的许可原文或模型说明。
